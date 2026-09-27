@@ -5,6 +5,7 @@ from functools import cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.domain.loader import DEFAULT_DOMAIN_DIR
@@ -28,6 +29,29 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = []
     log_json: bool = False
+
+    # ---- LLM（docs/m3_ingest.md §6） ----
+    # 既定は replay（記録済みの応答）。キーを入れて gemini にすると実際の API を呼ぶ
+    llm_provider: Literal["gemini", "anthropic", "replay", "fake"] = "replay"
+    llm_model_extract: str = "gemini-flash-lite-latest"
+    llm_model_extract_escalate: str = "gemini-flash-latest"
+    llm_model_anthropic: str = "claude-haiku-4-5-20251001"
+    # キーは標準の名前（GEMINI_API_KEY など）でも KOBAI_ 付きでも読む。ログや画面には出さない
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("KOBAI_GEMINI_API_KEY", "GEMINI_API_KEY")
+    )
+    anthropic_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("KOBAI_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY")
+    )
+    # 1 日（東京）の実 API 呼び出しの上限額（推定、円）。超えたら記録済みの応答だけで動く
+    llm_daily_budget_jpy: float = 100.0
+    llm_timeout_s: float = 60.0
+    # 費用の推定に使う為替（円／ドル）
+    usd_jpy: float = 150.0
+
+    @property
+    def replay_dir(self) -> Path:
+        return self.domain_dir / "replays"
 
 
 @cache

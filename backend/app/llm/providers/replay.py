@@ -1,0 +1,73 @@
+"""記録済みの応答（domain/replays/）。API キーのない環境・CI・公開デモで使う。
+
+1 回の呼び出し ＝ 1 ファイル：replays/<用途>/<鍵>.json。鍵は LLMRequest.cache_key。
+記録は実際に呼んだプロバイダの名前で鍵を作るので、同じ要求なら同じファイルに当たる。
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from app.llm.types import LLMRequest, LLMResponse, ReplayMiss, Usage
+
+
+def provider_for(model: str) -> str:
+    """モデル名から、記録を作ったプロバイダを決める（鍵の一部になる）。"""
+    return "anthropic" if model.startswith("claude") else "gemini"
+
+
+def replay_path(root: Path, req: LLMRequest) -> Path:
+    return root / req.task / f"{req.cache_key(provider_for(req.model))}.json"
+
+
+class ReplayProvider:
+    name = "replay"
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+
+    async def generate(self, req: LLMRequest) -> LLMResponse:
+        path = replay_path(self.root, req)
+        if not path.exists():
+            raise ReplayMiss("この原本の読み取り結果は記録されていません")
+        rec: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        u = rec.get("usage", {})
+        return LLMResponse(
+            data=rec["response"],
+            provider=rec["provider"],
+            model=rec["model"],
+            model_version=rec.get("model_version"),
+            usage=Usage(u.get("input_tokens", 0), u.get("output_tokens", 0)),
+            latency_ms=rec.get("latency_ms", 0),
+            cost_jpy=0.0,  # 記録を読むだけなので費用はかからない
+            source="replay",
+        )
+
+
+def write_replay(root: Path, req: LLMRequest, resp: LLMResponse, meta: dict[str, Any]) -> Path:
+    """実際に呼んだ結果を記録する。meta には原本のファイル名など、人が読むための情報を入れる。"""
+    path = replay_path(root, req)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rec = {
+        "key": path.stem,
+        "task": req.task,
+        "provider": resp.provider,
+        "model": resp.model,
+        "model_version": resp.model_version,
+        "prompt_version": req.prompt_version,
+        "schema_version": req.schema_version,
+        "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "meta": meta,
+        "usage": {
+            "input_tokens": resp.usage.input_tokens,
+            "output_tokens": resp.usage.output_tokens,
+        },
+        "latency_ms": resp.latency_ms,
+        "cost_jpy": resp.cost_jpy,
+        "response": resp.data,
+    }
+    path.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path

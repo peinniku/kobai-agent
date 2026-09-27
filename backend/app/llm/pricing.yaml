@@ -1,0 +1,9 @@
+# モデルごとの単価（ドル／100 万トークン）。費用はここから推定する。
+# checked_on が空の行は仮の値。記録と評価（M3-7）の前に公式の価格表で確かめて日付を入れる。
+#   Gemini：https://ai.google.dev/gemini-api/docs/pricing
+#   Claude：https://docs.claude.com/en/docs/about-claude/pricing
+models:
+  gemini-flash-lite-latest: {input: 0.10, output: 0.40, checked_on: }
+  gemini-flash-latest: {input: 0.30, output: 2.50, checked_on: }
+  claude-haiku-4-5: {input: 1.00, output: 5.00, checked_on: }
+  claude-sonnet-5: {input: 3.00, output: 15.00, checked_on: }
