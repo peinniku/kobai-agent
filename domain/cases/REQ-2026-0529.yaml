@@ -1,0 +1,30 @@
+case_no: REQ-2026-0529
+title: A3 カラー複合機
+department: D-AC
+requester: inoue
+buyer: mizuno
+created_on: 2026-09-29
+status: received
+request:
+  product: P-5001
+  category: OA
+  quantity: 2
+  unit: 台
+  desired_date: 2026-11-30
+  delivery_location: 本社 2F 経理課
+  budget_account: OA 機器費
+  budget_amount: 1000000
+  estimated_unit_price: 450000
+  requirements:
+    - {id: a3color, text: A3 カラー対応}
+    - {id: duplex, text: 両面印刷・ネットワーク対応}
+  priorities: []
+
+quotes: []
+
+expected:
+  judge_date: 2026-10-01
+  quotes: {}
+  case_findings: {R-A1: out_of_scope}
+  recommendation: {hold: true, out_of_scope: true}
+  tier: null

@@ -1,0 +1,56 @@
+# 業務設定の唯一のデータ源（docs/domain/01_company.md・03_masters.md に対応）
+# 日付はすべてデモ基準日 anchor の場合の値。シード投入時に週単位で平行移動する。
+anchor: 2026-10-01
+
+company:
+  name: 朝凪精密工業株式会社
+  name_kana: あさなぎせいみつこうぎょう
+  email_domain: asanagi-seimitsu.example.jp
+  fiscal_year_start: 2026-04-01
+
+departments:
+  - {code: D-IS, name: 情報システム課, parent: 情報システム部}
+  - {code: D-GA, name: 総務課, parent: 管理本部}
+  - {code: D-AC, name: 経理課, parent: 管理本部}
+  - {code: D-PC, name: 生産管理課（静岡工場）, parent: 生産本部}
+  - {code: D-QA, name: 品質保証課, parent: 生産本部}
+  - {code: D-PU, name: 購買課, parent: 管理本部 調達部}
+  - {code: D-PR, name: 調達部, parent: 管理本部}
+  - {code: D-MG, name: 管理本部, parent: 本社}
+  - {code: D-EX, name: 取締役会, parent: 本社}
+
+# role: buyer / approver / requester / admin
+# デモ用パスワードはシード時に環境変数 DEMO_PASSWORD で与える（既定値は README に記載）
+users:
+  - {login: mizuno,   name: 水野 遥,   kana: みずの はるか,   role: buyer,     department: D-PU, title: 購買担当}
+  - {login: kitamura, name: 北村 蓮,   kana: きたむら れん,   role: buyer,     department: D-PU, title: 購買担当}
+  - {login: okada,    name: 岡田 千尋, kana: おかだ ちひろ,   role: approver,  department: D-PU, title: 購買課長,   tier: T1}
+  - {login: ishida,   name: 石田 恭介, kana: いしだ きょうすけ, role: approver, department: D-PR, title: 調達部長,   tier: T2}
+  - {login: matsuura, name: 松浦 美紀, kana: まつうら みき,   role: approver,  department: D-MG, title: 管理本部長, tier: T3}
+  - {login: hori,     name: 堀 正和,   kana: ほり まさかず,   role: approver,  department: D-EX, title: 取締役,     tier: T4}
+  - {login: harada,   name: 原田 翔太, kana: はらだ しょうた, role: requester, department: D-IS, title: 情報システム課}
+  - {login: koike,    name: 小池 里奈, kana: こいけ りな,     role: requester, department: D-GA, title: 総務課}
+  - {login: inoue,    name: 井上 大輔, kana: いのうえ だいすけ, role: requester, department: D-AC, title: 経理課}
+  - {login: sugimoto, name: 杉本 航,   kana: すぎもと わたる, role: requester, department: D-PC, title: 生産管理課}
+  - {login: takano,   name: 高野 美咲, kana: たかの みさき,   role: requester, department: D-QA, title: 品質保証課}
+  - {login: mori,     name: 森 健一,   kana: もり けんいち,   role: admin,     department: D-IS, title: システム管理者}
+
+# 第 18 条 決裁権限（下限以上・上限未満、税抜・円）
+approval_tiers:
+  - {tier: T1, min: 0,        max: 500000,   title: 購買課長}
+  - {tier: T2, min: 500000,   max: 3000000,  title: 調達部長}
+  - {tier: T3, min: 3000000,  max: 10000000, title: 管理本部長}
+  - {tier: T4, min: 10000000, max: null,     title: 取締役}
+
+# As-Is の数字（ヒアリング資料という設定）
+as_is:
+  minutes_per_case:
+    依頼の読解: 8
+    見積依頼: 15
+    見積の読取・転記: 12
+    比較・規程確認: 20
+    決定: 5
+    理由文の作成: 20
+  returns_last_year:
+    total_applications: 1320
+    by_phase: {A: 5, B: 8, C: 61, D: 46, E: 12}

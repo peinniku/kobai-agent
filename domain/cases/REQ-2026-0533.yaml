@@ -1,0 +1,56 @@
+case_no: REQ-2026-0533
+title: 24 インチ液晶モニター
+department: D-IS
+requester: harada
+buyer: mizuno
+created_on: 2026-09-08
+status: approved
+request:
+  product: P-1002
+  category: IT-PER
+  quantity: 10
+  unit: 台
+  desired_date: 2026-09-30
+  delivery_location: 本社（横浜）
+  budget_account: 情報機器費
+  budget_amount: 320000
+  estimated_unit_price: 30000
+  requirements:
+    - {id: size, text: 24 インチ}
+    - {id: usbc, text: USB-C 接続（65W 給電）}
+    - {id: warranty, text: 3 年保証}
+  priorities: []
+
+quotes:
+  - id: Q-0533-01
+    supplier: SUP-101
+    format: xlsx
+    channel: upload
+    quote_no: AB-26-0910
+    issued_on: 2026-09-10
+    valid_until: 2026-10-09
+    lines:
+      - {description: "24型液晶モニター USB-C(65W給電) 3年保証", unit_price: 29800, quantity: 10, amount: 298000}
+    stated_subtotal: 298000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-09-25}
+    requirements: {size: base, usbc: base, warranty: base}
+    options: []
+
+approval:
+  selected_quote: Q-0533-01
+  amount: 298000
+  tier: T1
+  approver: okada
+  approved_on: 2026-09-15
+
+expected:
+  judge_date: 2026-09-15
+  quotes:
+    Q-0533-01:
+      total: 298000
+      arrival: 2026-09-25
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+  case_findings: {R-A1: pass, R-A2: warn, R-A4: pass}
+  recommendation: {quote: Q-0533-01, total: 298000}
+  tier: T1

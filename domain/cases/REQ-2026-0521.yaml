@@ -1,0 +1,76 @@
+case_no: REQ-2026-0521
+title: 段ボール箱 A 式 3 辺計 120cm K5
+department: D-PC
+requester: sugimoto
+buyer: mizuno
+created_on: 2026-09-24
+status: comparing
+request:
+  product: P-3001
+  category: PKG
+  quantity: 800
+  unit: 枚
+  desired_date: 2026-10-15
+  delivery_location: 静岡工場 資材倉庫
+  budget_account: 包装材料費
+  budget_amount: 150000
+  estimated_unit_price: 120
+  requirements:
+    - {id: material, text: 材質 K5×K5 A/F}
+    - {id: plain, text: 無地（印刷なし）}
+    - {id: site, text: 静岡工場着}
+  priorities: []
+
+quotes:
+  - id: Q-0521-01
+    supplier: SUP-106
+    format: csv_sjis
+    channel: upload
+    quote_no: THP-0928-12
+    issued_on: 2026-09-28
+    valid_until: 2026-10-28
+    lines:
+      - {description: "A式ダンボール 3辺計120cm K5×K5 AF 無地", unit_price: 118, quantity: 800, amount: 94400}
+    stated_subtotal: 94400
+    min_order_qty: 1000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-09}
+    requirements: {material: base, plain: base, site: base}
+    options: []
+    document:
+      remarks: [最小ロット1,000枚（1,000枚単位での受注となります）, 静岡工場まで配送料込み]
+      traps: [最小ロットは備考欄だけ。金額欄は依頼数量 800 枚で計算されている]
+
+  - id: Q-0521-02
+    supplier: SUP-107
+    format: mail_body
+    channel: mail
+    quote_no: SR-20260929-01
+    issued_on: 2026-09-29
+    valid_until: 2026-10-13
+    lines:
+      - {description: "段ボール箱 A式 3辺計120cm K5 無地", unit_price: 132, quantity: 800, amount: 105600}
+    stated_subtotal: 105600
+    shipping: {mode: separate, amount: 8000}
+    delivery: {kind: arrival, date: 2026-10-13}
+    requirements: {material: base, plain: base, site: base}
+    options: []
+    document:
+      remarks: [送料は別途8,000円（税抜）を申し受けます。, 本見積の有効期限は10月13日です。]
+
+expected:
+  judge_date: 2026-10-01
+  quotes:
+    Q-0521-01:
+      total: 118000
+      order_quantity: 1000
+      arrival: 2026-10-09
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+    Q-0521-02:
+      total: 113600
+      arrival: 2026-10-13
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: warn, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+  case_findings: {R-A1: pass, R-A2: pass, R-A4: pass}
+  recommendation: {quote: Q-0521-02, total: 113600}
+  tier: T1
+  headline_cheapest: Q-0521-01

@@ -1,0 +1,99 @@
+case_no: REQ-2026-0518
+title: オフィスチェア（可動肘・ランバーサポート）
+department: D-GA
+requester: koike
+buyer: kitamura
+created_on: 2026-09-14
+status: comparing
+request:
+  product: P-2001
+  category: FUR
+  quantity: 20
+  unit: 脚
+  desired_date: 2026-10-30
+  delivery_location: 本社 3F 執務室
+  budget_account: 什器備品費
+  budget_amount: 900000
+  estimated_unit_price: 38000
+  requirements:
+    - {id: armrest, text: 可動肘}
+    - {id: lumbar, text: ランバーサポート}
+    - {id: install, text: 組立・設置込み（本社 3F）}
+  priorities: []
+  note: 3F レイアウト変更に伴う入替え。
+
+quotes:
+  - id: Q-0518-01
+    supplier: SUP-105
+    format: pdf
+    channel: upload
+    quote_no: KW-2026-0924-03
+    issued_on: 2026-09-24
+    valid_until: 2026-10-23
+    lines:
+      - {description: "オフィスチェア KW-500（可動肘・ランバーサポート付）", unit_price: 39800, quantity: 20, amount: 796000}
+    stated_subtotal: 796000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-23}
+    requirements: {armrest: base, lumbar: base, install: base}
+    options: []
+    document:
+      remarks: [組立・設置費、配送料を含みます。]
+
+  - id: Q-0518-02
+    supplier: SUP-104
+    format: xlsx
+    channel: upload
+    quote_no: HK-0924-118
+    issued_on: 2026-09-24
+    valid_until: 2026-10-23
+    lines:
+      - {description: "ワークチェア HC-3（可動肘・ランバーサポート）", unit_price: 35500, quantity: 20, amount: 710000}
+    stated_subtotal: 710000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-20}
+    requirements: {armrest: base, lumbar: base, install: base}
+    options: []
+    document:
+      remarks: [送料・組立設置込]
+
+  - id: Q-0518-03
+    supplier: SUP-113
+    format: docx
+    channel: upload
+    quote_no: YT-26-0925
+    issued_on: 2026-09-25
+    valid_until: 2026-10-26
+    lines:
+      - {description: "エルゴチェア YT-Flex（アジャスタブルアーム・ランバーサポート）", unit_price: 36800, quantity: 20, amount: 736000}
+    stated_subtotal: 736000
+    shipping: {mode: separate, amount: 15000}
+    delivery: {kind: arrival, date: 2026-10-27}
+    requirements: {armrest: base, lumbar: base, install: "option:assembly"}
+    options:
+      - {id: assembly, name: 組立設置, unit_price: 2500, quantity: 20}
+    document:
+      remarks:
+        - 組立設置をご希望の場合は、1脚あたり2,500円を申し受けます。
+        - 配送料 15,000円（税抜）
+      traps: [組立設置が本文の文章中にだけ書かれている]
+
+expected:
+  judge_date: 2026-10-01
+  quotes:
+    Q-0518-01:
+      total: 796000
+      arrival: 2026-10-23
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+    Q-0518-02:
+      total: 710000
+      arrival: 2026-10-20
+      findings: {R-A5: pass, R-B1: pass, R-B2: fail, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+    Q-0518-03:
+      total: 801000
+      arrival: 2026-10-27
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+  case_findings: {R-A1: pass, R-A2: pass, R-A4: pass}
+  recommendation: {quote: Q-0518-01, total: 796000}
+  tier: T2
+  headline_cheapest: Q-0518-02

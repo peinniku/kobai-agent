@@ -1,0 +1,380 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * 色の役割
+ *   accent（藍）: 製品の色。主要な操作・選択中・推薦に使う
+ *   frame / nav: 窓の地とメニュー。内容は一段明るい面に載せ、メニューは地に溶かす
+ *   判定の 4 色: 適合（緑）/ 要確認（琥珀）/ 不適合（赤）/ 情報不足（菫）。
+ *     記号の形でも区別するので、色だけに頼らない
+ */
+:root {
+  --bg: #f2f4f7;
+  --panel: #ffffff;
+  --panel-2: #f8f9fb;
+  --sunken: #eceef3;
+  --ink: #141824;
+  --ink-2: #4b5264;
+  --ink-3: #697084;
+  --line: #e4e7ee;
+  --line-2: #d3d8e2;
+  --focus: #2f5bd3;
+
+  --accent: #2f5bd3;
+  --accent-hover: #264bb4;
+  --accent-ink: #2448b0;
+  --accent-soft: #edf2ff;
+  --accent-line: #c9d6fb;
+
+  --frame: #e8ebf0;
+  --nav-bg: transparent;
+  --nav-ink: #4b5264;
+  --nav-ink-strong: #141824;
+  --nav-active: #ffffff;
+  --nav-hover: rgb(255 255 255 / 0.55);
+  --nav-line: #d3d8e2;
+
+  --pass: #1e8e5a;
+  --pass-ink: #17784b;
+  --pass-soft: #e6f4ec;
+  --warn: #c98311;
+  --warn-ink: #8f5d0a;
+  --warn-soft: #fbf1dd;
+  --fail: #d5473f;
+  --fail-ink: #b3342d;
+  --fail-soft: #fce9e7;
+  --info: #6e56cf;
+  --info-ink: #5b45b8;
+  --info-soft: #efecfb;
+
+  --on-ink: #ffffff;
+  --on-accent: #ffffff;
+  --ink-hover: #2b2e36;
+  --shadow-card: 0 1px 2px rgb(20 24 36 / 0.04), 0 2px 8px -2px rgb(20 24 36 / 0.06);
+  --shadow-pop: 0 1px 2px rgb(20 24 36 / 0.06), 0 12px 32px -8px rgb(20 24 36 / 0.2);
+  --shadow-lift: 0 1px 2px rgb(20 24 36 / 0.05), 0 4px 12px -4px rgb(20 24 36 / 0.1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0f121a;
+  --panel: #171b25;
+  --panel-2: #1b202b;
+  --sunken: #0b0e14;
+  --ink: #e9ecf2;
+  --ink-2: #a9b0c0;
+  --ink-3: #8a91a3;
+  --line: #262c3a;
+  --line-2: #323a4b;
+  --focus: #86a2ff;
+
+  --accent: #6f8fff;
+  --accent-hover: #86a2ff;
+  --accent-ink: #9db3ff;
+  --accent-soft: rgb(111 143 255 / 0.14);
+  --accent-line: rgb(111 143 255 / 0.35);
+
+  --frame: #090b10;
+  --nav-bg: transparent;
+  --nav-ink: #8f97aa;
+  --nav-ink-strong: #ffffff;
+  --nav-active: #1b2130;
+  --nav-hover: rgb(255 255 255 / 0.05);
+  --nav-line: #1d2330;
+
+  --pass: #3db47a;
+  --pass-ink: #5fcb95;
+  --pass-soft: rgb(61 180 122 / 0.14);
+  --warn: #e3a33b;
+  --warn-ink: #efbb63;
+  --warn-soft: rgb(227 163 59 / 0.14);
+  --fail: #f0685f;
+  --fail-ink: #f58a82;
+  --fail-soft: rgb(240 104 95 / 0.14);
+  --info: #9a86f0;
+  --info-ink: #b4a5f6;
+  --info-soft: rgb(154 134 240 / 0.15);
+
+  --on-ink: #0f121a;
+  --on-accent: #0f121a;
+  --ink-hover: #d4d6da;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.5), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -6px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-focus: var(--focus);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-on-accent: var(--on-accent);
+  --color-frame: var(--frame);
+  --color-nav-bg: var(--nav-bg);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-ink: var(--nav-ink);
+  --color-nav-ink-strong: var(--nav-ink-strong);
+  --color-nav-active: var(--nav-active);
+  --color-nav-line: var(--nav-line);
+  --shadow-card: var(--shadow-card);
+  --color-on-ink: var(--on-ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-pass: var(--pass);
+  --color-pass-ink: var(--pass-ink);
+  --color-pass-soft: var(--pass-soft);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-fail: var(--fail);
+  --color-fail-ink: var(--fail-ink);
+  --color-fail-soft: var(--fail-soft);
+  --color-info: var(--info);
+  --color-info-ink: var(--info-ink);
+  --color-info-soft: var(--info-soft);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-lift: var(--shadow-lift);
+}
+
+@theme {
+  /* 欧文と数字は Geist、かなと漢字は LINE Seed JP */
+  --font-sans: "Geist Variable", "LINE Seed JP", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-2xs: 11px;
+  --text-2xs--line-height: 16px;
+  --text-xs: 12px;
+  --text-xs--line-height: 18px;
+  --text-sm: 13.5px;
+  --text-sm--line-height: 21px;
+  --text-base: 15px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 24px;
+  --text-xl--line-height: 32px;
+  --text-2xl: 30px;
+  --text-2xl--line-height: 36px;
+
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 21px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--focus) 22%, transparent);
+  }
+  input,
+  textarea {
+    caret-color: var(--focus);
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  /* スクロールバーも地に合わせる */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+  }
+}
+
+@layer utilities {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* アイコンは少し細い線で、文字の太さに合わせる */
+  .lucide {
+    stroke-width: 1.75;
+  }
+  .press {
+    transition: transform 140ms var(--ease-out);
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not([data-motion="essential"]),
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}
+
+/* ツールチップ・ポップオーバー：引き金の位置から出る */
+.tip,
+.pop {
+  transform-origin: var(--radix-tooltip-content-transform-origin, var(--radix-popper-transform-origin));
+}
+.tip[data-state="delayed-open"],
+.tip[data-state="instant-open"],
+.pop[data-state="open"] {
+  animation: pop-in 150ms var(--ease-out);
+}
+.tip[data-state="instant-open"] {
+  animation-duration: 0ms;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* スマホのメニュー：左から滑り出る */
+.drawer[data-state="open"] {
+  animation: drawer-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.drawer[data-state="closed"] {
+  animation: drawer-out 180ms var(--ease-out);
+}
+.drawer-overlay[data-state="open"] {
+  animation: fade-in 200ms var(--ease-out);
+}
+.drawer-overlay[data-state="closed"] {
+  animation: fade-in 160ms var(--ease-out) reverse;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes drawer-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ページの入り：ほんの少し浮き上がる。1 日に何十回も見るので短く小さく */
+.page-enter {
+  animation: page-in 220ms var(--ease-out);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* 読み込み後に差し替わる中身 */
+.appear {
+  animation: fade-in 220ms var(--ease-out);
+}
+
+/* 量を表す棒は 0 から伸びて、長さを読ませる */
+.grow-x {
+  transform-origin: left;
+  animation: grow-x 700ms var(--ease-out) both;
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+.grow-y {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-y 560ms var(--ease-out) both;
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* 図の点：小さく現れて定位置に着く */
+.dot-in {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-in 420ms var(--ease-out) both;
+}
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.fade-in {
+  animation: fade-in 260ms var(--ease-out) both;
+}
+/* 推薦の点：一度だけ輪が広がって、どれが選ばれたかを示す */
+.ring-once {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-once 900ms var(--ease-out) 320ms both;
+}
+@keyframes ring-once {
+  from {
+    opacity: 0.55;
+    transform: scale(0.45);
+  }
+  to {
+    opacity: 0.16;
+    transform: scale(1);
+  }
+}
+
+/* テーマの切り替えは画面全体をさっと溶かす（View Transitions 対応ブラウザのみ） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* 和文は文節で改行する（対応ブラウザのみ。未対応でも通常の改行になる） */
+h1,
+h2,
+h3,
+p,
+li,
+dd,
+td,
+th {
+  word-break: auto-phrase;
+  line-break: strict; /* 長音「ー」や小書きが行頭に来ないように */
+}

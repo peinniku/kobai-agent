@@ -1,0 +1,64 @@
+import { arrivalCell, budgetCell, type Evaluation, headlineReason, orderQuotes, type QuoteEval, requirementCell } from "./model";
+
+const f = (rule_id: string, result: QuoteEval["findings"][number]["result"], message = "") => ({ rule_id, article: "", title: rule_id, result, message });
+
+function q(over: Partial<QuoteEval> & { id: string }): QuoteEval {
+  return {
+    supplier: { code: over.id, name: over.id, rank: "A", on_time_rate: 95, status: "active" },
+    headline: 0,
+    total: 0,
+    total_lower_bound: 0,
+    arrival: "2026-10-16",
+    status: "candidate",
+    findings: [],
+    options: [],
+    breakdown: [],
+    missing_fields: [],
+    ...over,
+  } as QuoteEval;
+}
+
+const ev = (quotes: QuoteEval[], priority: "cost" | "delivery") =>
+  ({ quotes, recommendation: { priority } }) as unknown as Evaluation;
+
+describe("orderQuotes", () => {
+  const quotes = [
+    q({ id: "tl", total: 2_340_000, status: "excluded" }),
+    q({ id: "gts", total: 2_130_000, arrival: "2026-10-20" }),
+    q({ id: "aoba", total: 2_220_000, arrival: "2026-10-16", status: "recommended" }),
+  ];
+
+  it("puts the recommendation first and excluded quotes last", () => {
+    expect(orderQuotes(ev(quotes, "delivery")).map((x) => x.id)).toEqual(["aoba", "gts", "tl"]);
+  });
+
+  it("orders candidates by arrival under delivery priority and by cost otherwise", () => {
+    const cands = [q({ id: "late-cheap", total: 1, arrival: "2026-10-20" }), q({ id: "early-dear", total: 2, arrival: "2026-10-10" })];
+    expect(orderQuotes(ev(cands, "delivery")).map((x) => x.id)).toEqual(["early-dear", "late-cheap"]);
+    expect(orderQuotes(ev(cands, "cost")).map((x) => x.id)).toEqual(["late-cheap", "early-dear"]);
+  });
+});
+
+describe("cells", () => {
+  it("states budget room or overrun in yen", () => {
+    expect(budgetCell(q({ id: "a", total: 2_220_000 }), 2_300_000)).toMatchObject({ verdict: "pass", sub: "残り 80,000円" });
+    expect(budgetCell(q({ id: "b", total: 2_340_000 }), 2_300_000)).toMatchObject({ verdict: "fail", text: "40,000円 超過" });
+  });
+
+  it("measures delivery slack against the desired date", () => {
+    expect(arrivalCell(q({ id: "a", arrival: "2026-10-16" }), "2026-10-23").sub).toBe("希望納期の 7 日前");
+    expect(arrivalCell(q({ id: "b", arrival: null }), "2026-10-23").verdict).toBe("missing");
+  });
+
+  it("names the option added to meet a requirement", () => {
+    const c = requirementCell(
+      q({ id: "tl", options: [{ id: "w", name: "保証延長", unit_price: 19_000, quantity: 15, required_for: "3 年保証" }] }),
+    );
+    expect(c).toMatchObject({ text: "保証延長を追加", sub: "+285,000円（総額に含む）" });
+  });
+
+  it("explains why a column is out", () => {
+    expect(headlineReason(q({ id: "x", status: "excluded", findings: [f("R-A5", "fail")] }))).toBe("予算超過");
+    expect(headlineReason(q({ id: "y", status: "waiting", missing_fields: ["shipping"] }))).toBe("送料の記載がない");
+  });
+});

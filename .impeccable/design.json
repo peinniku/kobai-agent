@@ -1,0 +1,889 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-27T11:33:09+00:00",
+  "title": "Design System: 購買稟議アシスタント",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Indigo / 藍",
+        "canonical": "#2f5bd3",
+        "oklch": "oklch(51.4% 0.192 265.0)",
+        "dark": "#6f8fff",
+        "tonalRamp": [
+          "#01003a",
+          "#051964",
+          "#183892",
+          "#2f57c2",
+          "#4979f3",
+          "#709fff",
+          "#99c6ff",
+          "#c3edff"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Indigo Hover",
+        "canonical": "#264bb4",
+        "oklch": "oklch(45.3% 0.172 265.2)",
+        "dark": "#86a2ff",
+        "tonalRamp": [
+          "#010035",
+          "#081c5e",
+          "#1d3a8a",
+          "#355ab8",
+          "#4f7be8",
+          "#76a1ff",
+          "#9ec7ff",
+          "#c8edff"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Indigo Ink",
+        "canonical": "#2448b0",
+        "oklch": "oklch(44.3% 0.171 265.3)",
+        "dark": "#9db3ff",
+        "tonalRamp": [
+          "#010035",
+          "#081c5e",
+          "#1e3a89",
+          "#365ab8",
+          "#507be7",
+          "#76a1ff",
+          "#9fc7ff",
+          "#c9edff"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Indigo Wash",
+        "canonical": "#edf2ff",
+        "oklch": "oklch(96.1% 0.018 269.1)",
+        "dark": "rgb(111 143 255 / 0.14)",
+        "tonalRamp": [
+          "#080b13",
+          "#21252e",
+          "#3e424c",
+          "#5d616c",
+          "#7e828e",
+          "#a0a5b1",
+          "#c4c9d5",
+          "#e9eefb"
+        ]
+      },
+      "accent-line": {
+        "role": "primary",
+        "displayName": "Indigo Edge",
+        "canonical": "#c9d6fb",
+        "oklch": "oklch(87.8% 0.053 270.0)",
+        "dark": "rgb(111 143 255 / 0.35)",
+        "tonalRamp": [
+          "#060a18",
+          "#1e2437",
+          "#394159",
+          "#56607d",
+          "#7681a3",
+          "#99a4c4",
+          "#bec9e5",
+          "#e5eeff"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Indigo",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "dark": "#0f121a",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "nav-ink": {
+        "role": "secondary",
+        "displayName": "Nav Ink",
+        "canonical": "#4b5264",
+        "oklch": "oklch(43.9% 0.031 268.4)",
+        "dark": "#8f97aa"
+      },
+      "nav-ink-strong": {
+        "role": "secondary",
+        "displayName": "Nav Ink Strong",
+        "canonical": "#141824",
+        "oklch": "oklch(21.1% 0.025 270.0)",
+        "dark": "#ffffff"
+      },
+      "nav-active": {
+        "role": "secondary",
+        "displayName": "Nav Active",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "dark": "#1b2130"
+      },
+      "nav-line": {
+        "role": "secondary",
+        "displayName": "Nav Rule",
+        "canonical": "#d3d8e2",
+        "oklch": "oklch(88.1% 0.015 264.5)",
+        "dark": "#1d2330"
+      },
+      "pass": {
+        "role": "tertiary",
+        "displayName": "Pass Green / 適合",
+        "canonical": "#1e8e5a",
+        "oklch": "oklch(57.4% 0.126 157.4)",
+        "dark": "#3db47a",
+        "tonalRamp": [
+          "#001301",
+          "#003112",
+          "#00512b",
+          "#097447",
+          "#2e9864",
+          "#63ba89",
+          "#91ddb0",
+          "#beffd8"
+        ]
+      },
+      "pass-ink": {
+        "role": "tertiary",
+        "displayName": "Pass Ink",
+        "canonical": "#17784b",
+        "oklch": "oklch(50.8% 0.112 157.3)",
+        "dark": "#5fcb95",
+        "tonalRamp": [
+          "#001202",
+          "#003015",
+          "#00502e",
+          "#21724a",
+          "#3e9667",
+          "#6cb88c",
+          "#98dbb3",
+          "#c4ffda"
+        ]
+      },
+      "pass-soft": {
+        "role": "tertiary",
+        "displayName": "Pass Soft",
+        "canonical": "#e6f4ec",
+        "oklch": "oklch(95.5% 0.018 161.1)",
+        "dark": "rgb(61 180 122 / 0.14)",
+        "tonalRamp": [
+          "#050e09",
+          "#1d2822",
+          "#3a453f",
+          "#59655e",
+          "#79867f",
+          "#9ca9a1",
+          "#bfcdc5",
+          "#e5f2eb"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Warn Amber / 要確認",
+        "canonical": "#c98311",
+        "oklch": "oklch(66.7% 0.140 70.9)",
+        "dark": "#e3a33b",
+        "tonalRamp": [
+          "#1f0100",
+          "#411800",
+          "#663400",
+          "#8d5100",
+          "#b57100",
+          "#d69743",
+          "#f7bd77",
+          "#ffe4a7"
+        ]
+      },
+      "warn-ink": {
+        "role": "tertiary",
+        "displayName": "Warn Ink",
+        "canonical": "#8f5d0a",
+        "oklch": "oklch(52.1% 0.108 71.8)",
+        "dark": "#efbb63",
+        "tonalRamp": [
+          "#1b0400",
+          "#3b1d00",
+          "#5e3900",
+          "#835713",
+          "#aa7730",
+          "#cb9b5f",
+          "#ecc18b",
+          "#ffe7b8"
+        ]
+      },
+      "warn-soft": {
+        "role": "tertiary",
+        "displayName": "Warn Soft",
+        "canonical": "#fbf1dd",
+        "oklch": "oklch(96.1% 0.028 84.6)",
+        "dark": "rgb(227 163 59 / 0.14)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#2a241a",
+          "#484134",
+          "#686051",
+          "#8a816f",
+          "#aca493",
+          "#d0c8b9",
+          "#f5eee0"
+        ]
+      },
+      "fail": {
+        "role": "tertiary",
+        "displayName": "Fail Red / 不適合",
+        "canonical": "#d5473f",
+        "oklch": "oklch(59.6% 0.180 27.2)",
+        "dark": "#f0685f",
+        "tonalRamp": [
+          "#2a0000",
+          "#520000",
+          "#7d0e10",
+          "#aa2d28",
+          "#d84b43",
+          "#f9786c",
+          "#ffa396",
+          "#ffcec1"
+        ]
+      },
+      "fail-ink": {
+        "role": "tertiary",
+        "displayName": "Fail Ink",
+        "canonical": "#b3342d",
+        "oklch": "oklch(51.6% 0.165 27.6)",
+        "dark": "#f58a82",
+        "tonalRamp": [
+          "#280000",
+          "#4f0000",
+          "#791815",
+          "#a5352e",
+          "#d25348",
+          "#f37d71",
+          "#ffa79a",
+          "#ffd2c5"
+        ]
+      },
+      "fail-soft": {
+        "role": "tertiary",
+        "displayName": "Fail Soft",
+        "canonical": "#fce9e7",
+        "oklch": "oklch(94.9% 0.021 24.8)",
+        "dark": "rgb(240 104 95 / 0.14)",
+        "tonalRamp": [
+          "#100909",
+          "#2c2221",
+          "#4b3f3d",
+          "#6c5d5c",
+          "#8f7e7c",
+          "#b1a19f",
+          "#d4c5c4",
+          "#f8ebea"
+        ]
+      },
+      "info": {
+        "role": "tertiary",
+        "displayName": "Needs-Info Violet / 情報不足",
+        "canonical": "#6e56cf",
+        "oklch": "oklch(54.2% 0.179 288.0)",
+        "dark": "#9a86f0",
+        "tonalRamp": [
+          "#0f0034",
+          "#26105c",
+          "#422d88",
+          "#604bb6",
+          "#806be5",
+          "#a292ff",
+          "#c5baff",
+          "#eae2ff"
+        ]
+      },
+      "info-ink": {
+        "role": "tertiary",
+        "displayName": "Needs-Info Ink",
+        "canonical": "#5b45b8",
+        "oklch": "oklch(48.0% 0.173 286.7)",
+        "dark": "#b4a5f6",
+        "tonalRamp": [
+          "#0d0033",
+          "#25125b",
+          "#402f86",
+          "#5e4db4",
+          "#7e6de2",
+          "#9f94ff",
+          "#c3bbff",
+          "#e8e3ff"
+        ]
+      },
+      "info-soft": {
+        "role": "tertiary",
+        "displayName": "Needs-Info Soft",
+        "canonical": "#efecfb",
+        "oklch": "oklch(95.0% 0.020 295.2)",
+        "dark": "rgb(154 134 240 / 0.15)",
+        "tonalRamp": [
+          "#0b0a10",
+          "#25242b",
+          "#42404a",
+          "#625f6b",
+          "#83808d",
+          "#a5a3af",
+          "#cac7d3",
+          "#efedf7"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Cool Ground / 地",
+        "canonical": "#f2f4f7",
+        "oklch": "oklch(96.6% 0.005 258.3)",
+        "dark": "#0f121a",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242527",
+          "#404244",
+          "#606164",
+          "#818285",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeff2"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Card White / 面",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "dark": "#171b25",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "panel-2": {
+        "role": "neutral",
+        "displayName": "Card Tint",
+        "canonical": "#f8f9fb",
+        "oklch": "oklch(98.2% 0.003 264.5)",
+        "dark": "#1b202b",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a7",
+          "#c8c9cb",
+          "#edeef0"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Sunken",
+        "canonical": "#eceef3",
+        "oklch": "oklch(94.9% 0.007 268.5)",
+        "dark": "#0b0e14",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#242529",
+          "#404246",
+          "#5f6165",
+          "#808287",
+          "#a3a5aa",
+          "#c7c9ce",
+          "#eceef3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink / 墨",
+        "canonical": "#141824",
+        "oklch": "oklch(21.1% 0.025 270.0)",
+        "dark": "#e9ecf2",
+        "tonalRamp": [
+          "#090b11",
+          "#22252e",
+          "#3e424d",
+          "#5c616e",
+          "#7c8292",
+          "#9fa5b3",
+          "#c4c9d6",
+          "#eaeefa"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#4b5264",
+        "oklch": "oklch(43.9% 0.031 268.4)",
+        "dark": "#a9b0c0",
+        "tonalRamp": [
+          "#080b13",
+          "#212530",
+          "#3c4250",
+          "#5a6172",
+          "#7a8295",
+          "#9ea5b7",
+          "#c2c9da",
+          "#e8eefd"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#697084",
+        "oklch": "oklch(54.6% 0.032 270.1)",
+        "dark": "#8a91a3",
+        "tonalRamp": [
+          "#080b13",
+          "#212530",
+          "#3c4250",
+          "#5b6172",
+          "#7b8296",
+          "#9ea5b8",
+          "#c2c9da",
+          "#e8eefe"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e4e7ee",
+        "oklch": "oklch(92.8% 0.010 267.4)",
+        "dark": "#262c3a",
+        "tonalRamp": [
+          "#090b0f",
+          "#23252a",
+          "#404247",
+          "#5f6167",
+          "#808289",
+          "#a2a5ab",
+          "#c6c9d0",
+          "#ebeef5"
+        ]
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#d3d8e2",
+        "oklch": "oklch(88.1% 0.015 264.5)",
+        "dark": "#323a4b",
+        "tonalRamp": [
+          "#080b11",
+          "#21252c",
+          "#3e424a",
+          "#5d616a",
+          "#7e828b",
+          "#a0a5af",
+          "#c4c9d3",
+          "#e9eff9"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus",
+        "canonical": "#2f5bd3",
+        "oklch": "oklch(51.4% 0.192 265.0)",
+        "dark": "#86a2ff",
+        "tonalRamp": [
+          "#01003a",
+          "#051964",
+          "#183892",
+          "#2f57c2",
+          "#4979f3",
+          "#709fff",
+          "#99c6ff",
+          "#c3edff"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "On Ink",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "dark": "#0f121a",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "frame": {
+        "role": "secondary",
+        "displayName": "Frame / 外枠",
+        "canonical": "#e8ebf0",
+        "oklch": "oklch(93.9% 0.007 260.7)",
+        "dark": "#090b10"
+      }
+    },
+    "themes": {
+      "dark": {
+        "selector": "[data-theme=\"dark\"]",
+        "note": "同じトークン名で値を差し替える。-soft と accent-soft/line は本色の透過。frame は地より暗く、nav-bg は透明。",
+        "colors": {
+          "accent": "#6f8fff",
+          "accent-hover": "#86a2ff",
+          "accent-ink": "#9db3ff",
+          "accent-soft": "rgb(111 143 255 / 0.14)",
+          "accent-line": "rgb(111 143 255 / 0.35)",
+          "on-accent": "#0f121a",
+          "nav-ink": "#8f97aa",
+          "nav-ink-strong": "#ffffff",
+          "nav-active": "#1b2130",
+          "nav-line": "#1d2330",
+          "pass": "#3db47a",
+          "pass-ink": "#5fcb95",
+          "pass-soft": "rgb(61 180 122 / 0.14)",
+          "warn": "#e3a33b",
+          "warn-ink": "#efbb63",
+          "warn-soft": "rgb(227 163 59 / 0.14)",
+          "fail": "#f0685f",
+          "fail-ink": "#f58a82",
+          "fail-soft": "rgb(240 104 95 / 0.14)",
+          "info": "#9a86f0",
+          "info-ink": "#b4a5f6",
+          "info-soft": "rgb(154 134 240 / 0.15)",
+          "bg": "#0f121a",
+          "panel": "#171b25",
+          "panel-2": "#1b202b",
+          "sunken": "#0b0e14",
+          "ink": "#e9ecf2",
+          "ink-2": "#a9b0c0",
+          "ink-3": "#8a91a3",
+          "line": "#262c3a",
+          "line-2": "#323a4b",
+          "focus": "#86a2ff",
+          "on-ink": "#0f121a",
+          "frame": "#090b10",
+          "nav-hover": "rgba(255,255,255,0.05)"
+        },
+        "shadows": {
+          "shadow-card": "0 1px 2px rgb(0 0 0 / 0.3)",
+          "shadow-lift": "0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -6px rgb(0 0 0 / 0.5)",
+          "shadow-pop": "0 1px 2px rgb(0 0 0 / 0.5), 0 16px 40px -8px rgb(0 0 0 / 0.7)"
+        }
+      }
+    },
+    "verdictGlyphs": {
+      "pass": "丸にチェック",
+      "warn": "角を丸めた三角に感嘆符",
+      "fail": "角丸の四角にバツ（out_of_scope も同じ）",
+      "missing": "点線の輪と中心の点（色トークンは info）",
+      "na": "line-2 の短い横線"
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "ページタイトル・推薦の社名。案件タイトルは sm 以上で 30px/36px。"
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "比較表の総調達コスト。"
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "推薦カードの 4 つの指標。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "カード見出し。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "アプリの基準サイズ。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "ラベル・補足・チップ・ツールチップ。"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "列頭の状態・小札・ナビのグループ名。"
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "ID 類だけ（案件番号・品目コード・発注番号・ログイン ID）。条文番号には使わない。"
+      }
+    },
+    "typographyRules": {
+      "numerals": "font-variant-numeric: tabular-nums（.num）",
+      "japaneseBreaking": "h1,h2,h3,p,li,dd,td,th { word-break: auto-phrase; line-break: strict; }",
+      "fontLoading": "@fontsource-variable/geist, @fontsource-variable/geist-mono, @fontsource/line-seed-jp 400/700"
+    },
+    "shadows": [
+      {
+        "name": "shadow-card",
+        "value": "0 1px 2px rgb(20 24 36 / 0.04), 0 2px 8px -2px rgb(20 24 36 / 0.06)",
+        "purpose": "すべてのカード。枠線の代わり。"
+      },
+      {
+        "name": "shadow-lift",
+        "value": "0 1px 2px rgb(20 24 36 / 0.05), 0 4px 12px -4px rgb(20 24 36 / 0.1)",
+        "purpose": "セグメントの選択下地、ログインのカード。"
+      },
+      {
+        "name": "shadow-pop",
+        "value": "0 1px 2px rgb(20 24 36 / 0.06), 0 12px 32px -8px rgb(20 24 36 / 0.2)",
+        "purpose": "ツールチップ、メニュー、ドロワー。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "既定のイージング。"
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "トークンとして定義。現行の画面では未使用。"
+      },
+      {
+        "name": "state-color",
+        "value": "150ms",
+        "purpose": "ボタン・ナビ・行ホバーの色変化。"
+      },
+      {
+        "name": "press",
+        "value": "transform 140ms ease-out; :active:not(:disabled) scale(0.97)",
+        "purpose": "押せるものの手応え。"
+      },
+      {
+        "name": "pop-in",
+        "value": "150ms ease-out, from opacity 0 scale(0.96), transform-origin = Radix の引き金側",
+        "purpose": "ツールチップとポップオーバー。続けて出すツールチップは 0ms。待ち 250ms、スキップ 400ms。"
+      },
+      {
+        "name": "segmented-thumb",
+        "value": "transform, width 200ms ease-out",
+        "purpose": "選択下地の移動。"
+      },
+      {
+        "name": "sidebar-width",
+        "value": "width 200ms ease-out",
+        "purpose": "サイドバーの開閉。"
+      },
+      {
+        "name": "drawer",
+        "value": "in 260ms cubic-bezier(0.32, 0.72, 0, 1) / out 180ms ease-out; overlay 200ms / 160ms",
+        "purpose": "スマホのメニュー。"
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce → transition/animation 1ms（data-motion=\"essential\" を除く）",
+        "purpose": "動きを抑える設定の尊重。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ],
+    "layout": {
+      "mainMaxWidth": "1400px",
+      "sidebar": "244px / 64px collapsed",
+      "drawer": "272px",
+      "topbar": "56px",
+      "recommendationChart": "360px (lg+)",
+      "caseAside": "300px (lg+)",
+      "homeAside": "360px (xl+)",
+      "compareTableMin": "720px (md+)",
+      "compareRowLabel": "160px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "藍の塗り。1 画面に 1 つの主要操作。未実装の操作は無効にして注記を添える。",
+      "html": "<div class=\"ds-row\"><button class=\"ds-btn-primary\">この仕入先で申請書を作る</button><button class=\"ds-btn-primary\" disabled>この仕入先で申請書を作る</button><span class=\"ds-note\">申請書の作成は次のリリースで使えます</span></div>",
+      "css": ".ds-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}.ds-note{font:400 12px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;color:var(--ink-3);}.ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:7px;font:500 13.5px/21px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms,transform 140ms cubic-bezier(0.23,1,0.32,1);background:var(--accent);color:var(--on-accent);border:0;}.ds-btn-primary:hover{background:var(--accent-hover);}.ds-btn-primary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-btn-primary:active:not(:disabled){transform:scale(0.97);}.ds-btn-primary:disabled{opacity:0.45;pointer-events:none;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "既定のボタン。白地に濃いめのヘアライン。",
+      "html": "<button class=\"ds-btn-secondary\">もう一度読み込む</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:7px;font:500 13.5px/21px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms,transform 140ms cubic-bezier(0.23,1,0.32,1);background:var(--panel);color:var(--ink);border:1px solid var(--line-2);}.ds-btn-secondary:hover{background:var(--panel-2);border-color:color-mix(in oklab,var(--ink-3) 40%,transparent);}.ds-btn-secondary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-btn-secondary:active{transform:scale(0.97);}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "文字だけの三次操作。",
+      "html": "<button class=\"ds-btn-ghost\">取り消す</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:7px;font:500 13.5px/21px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms,transform 140ms cubic-bezier(0.23,1,0.32,1);background:transparent;color:var(--ink-2);border:0;}.ds-btn-ghost:hover{background:var(--sunken);color:var(--ink);}.ds-btn-ghost:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-btn-ghost:active{transform:scale(0.97);}"
+    },
+    {
+      "name": "Recommendation Chips",
+      "kind": "chip",
+      "refersTo": "recommend-badge",
+      "description": "推薦は藍の塗り、優先は藍の淡色にアイコン。",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-rec\">推薦</span><span class=\"ds-prio\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/></svg>納期優先</span></div>",
+      "css": ".ds-chips{display:flex;gap:8px;align-items:center;}.ds-rec,.ds-prio{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:9999px;font:600 12px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;}.ds-rec{background:var(--accent);color:var(--on-accent);}.ds-prio{font-weight:500;background:var(--accent-soft);color:var(--accent-ink);}"
+    },
+    {
+      "name": "Verdict Pills",
+      "kind": "chip",
+      "refersTo": "verdict-pill-warn",
+      "description": "判定の 4 色。注意が要る所にだけ、必ず記号と対で出す。",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill ds-pill-pass\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"var(--pass)\"/><path d=\"M4.9 8.2l2.1 2.1 4.1-4.4\" fill=\"none\" stroke=\"var(--panel)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>適合</span><span class=\"ds-pill ds-pill-warn\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M6.7 2.2a1.5 1.5 0 0 1 2.6 0l5.5 9.6A1.5 1.5 0 0 1 13.5 14h-11a1.5 1.5 0 0 1-1.3-2.2z\" fill=\"var(--warn)\"/><path d=\"M8 5.8v3.4\" stroke=\"var(--panel)\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"11.4\" r=\"0.95\" fill=\"var(--panel)\"/></svg>要確認</span><span class=\"ds-pill ds-pill-fail\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"1.5\" width=\"13\" height=\"13\" rx=\"3.2\" fill=\"var(--fail)\"/><path d=\"M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8\" stroke=\"var(--panel)\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>不適合</span><span class=\"ds-pill ds-pill-missing\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"6.2\" fill=\"none\" stroke=\"var(--info)\" stroke-width=\"1.8\" stroke-dasharray=\"2.6 2.1\"/><circle cx=\"8\" cy=\"8\" r=\"1.6\" fill=\"var(--info)\"/></svg>情報不足</span></div>",
+      "css": ".ds-pills{display:flex;gap:8px;flex-wrap:wrap;}.ds-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 6px;border-radius:9999px;font:500 12px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;white-space:nowrap;}.ds-pill-pass{background:var(--pass-soft);color:var(--pass-ink);}.ds-pill-warn{background:var(--warn-soft);color:var(--warn-ink);}.ds-pill-fail{background:var(--fail-soft);color:var(--fail-ink);}.ds-pill-missing{background:var(--info-soft);color:var(--info-ink);}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "案件の状態。無彩色、承認待ち・承認済みだけ墨に反転。",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-status\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg>確認・比較中</span><span class=\"ds-status ds-status-strong\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>承認待ち</span></div>",
+      "css": ".ds-badges{display:flex;gap:8px;}.ds-status{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:9999px;font:500 12px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;background:var(--panel);color:var(--ink-2);border:1px solid var(--line-2);}.ds-status-strong{background:var(--ink);color:var(--on-ink);border-color:var(--ink);}"
+    },
+    {
+      "name": "Recommendation Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "推薦カードの本文：推薦＋優先、社名、一行の理由、4 つの指標、申請書に書く理由。",
+      "html": "<section class=\"ds-card\"><div class=\"ds-chips\"><span class=\"ds-rec\">推薦</span><span class=\"ds-prio\">納期優先</span></div><h2 class=\"ds-h\">アオバ情報システム株式会社</h2><p class=\"ds-reason\">納期優先。最安より 90,000円 高いが、5 日早く着く</p><dl class=\"ds-metrics\"><div><dt>総調達コスト</dt><dd>2,220,000円</dd><dd class=\"ds-sub\">最安 +90,000円</dd></div><div><dt>着荷予定</dt><dd>10/9（金）</dd><dd class=\"ds-sub\">希望納期の 10 日前</dd></div><div><dt>予算</dt><dd>予算内</dd><dd class=\"ds-sub\">残り 80,000円</dd></div><div><dt>決裁</dt><dd>調達部長</dd><dd class=\"ds-sub\">石田 恭介</dd></div></dl><div class=\"ds-warnbox\"><div class=\"ds-warnhead\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M6.7 2.2a1.5 1.5 0 0 1 2.6 0l5.5 9.6A1.5 1.5 0 0 1 13.5 14h-11a1.5 1.5 0 0 1-1.3-2.2z\" fill=\"var(--warn)\"/><path d=\"M8 5.8v3.4\" stroke=\"var(--panel)\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"11.4\" r=\"0.95\" fill=\"var(--panel)\"/></svg>申請書に理由を書くこと</div><ul><li>最安ではない理由（納期優先）</li></ul></div></section>",
+      "css": ".ds-card{max-width:620px;padding:24px;border-radius:14px;background:var(--panel);box-shadow:var(--shadow-card);font-family:\"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;color:var(--ink);}.ds-chips{display:flex;gap:8px;}.ds-rec,.ds-prio{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:9999px;font:600 12px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;}.ds-rec{background:var(--accent);color:var(--on-accent);}.ds-prio{font-weight:500;background:var(--accent-soft);color:var(--accent-ink);}.ds-h{margin:12px 0 0;font:600 24px/32px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;letter-spacing:-0.01em;}.ds-reason{margin:4px 0 0;font-size:13.5px;line-height:21px;color:var(--ink-2);}.ds-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px;margin:20px 0 0;}.ds-metrics dt{font-size:12px;line-height:18px;color:var(--ink-3);}.ds-metrics dd{margin:2px 0 0;font:600 18px/26px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;}.ds-metrics dd.ds-sub{margin:0;font:400 12px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;color:var(--ink-2);}.ds-warnbox{margin-top:20px;padding:12px 14px;border-radius:10px;background:var(--warn-soft);}.ds-warnhead{display:flex;align-items:center;gap:6px;font:600 12px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;color:var(--warn-ink);}.ds-warnbox ul{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:21px;}.ds-warnbox li::marker{color:var(--warn);}"
+    },
+    {
+      "name": "Comparison Table",
+      "kind": "custom",
+      "refersTo": "compare-column-recommended",
+      "description": "仕入先を列に、5 行＋その他。推薦列は藍の淡色、問題のセルだけ判定の淡色と記号。",
+      "html": "<table class=\"ds-tbl\"><thead><tr><th></th><th class=\"ds-recol ds-top\"><span class=\"ds-st ds-st-rec\">推薦</span><div class=\"ds-sup\">アオバ情報システム</div></th><th><span class=\"ds-st\">候補</span><div class=\"ds-sup\">グローバルテックサプライ</div></th><th><span class=\"ds-st ds-st-ex\">除外</span><div class=\"ds-sup\">テクノリンク</div></th></tr></thead><tbody><tr><th title=\"依頼書の予算額と比べる（第12条）\">予算</th><td class=\"ds-recol\">予算内<div class=\"ds-sub\">残り 80,000円</div></td><td>予算内<div class=\"ds-sub\">残り 170,000円</div></td><td class=\"ds-fail\"><span class=\"ds-cell\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"1.5\" width=\"13\" height=\"13\" rx=\"3.2\" fill=\"var(--fail)\"/><path d=\"M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8\" stroke=\"var(--panel)\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>40,000円 超過</span></td></tr><tr><th>着荷予定<span class=\"ds-pri\">優先</span></th><td class=\"ds-recol ds-bot\">10/9（金）<div class=\"ds-sub\">希望納期の 10 日前</div></td><td>10/14（水）<div class=\"ds-sub\">希望納期の 5 日前</div></td><td class=\"ds-warn\"><span class=\"ds-cell\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M6.7 2.2a1.5 1.5 0 0 1 2.6 0l5.5 9.6A1.5 1.5 0 0 1 13.5 14h-11a1.5 1.5 0 0 1-1.3-2.2z\" fill=\"var(--warn)\"/><path d=\"M8 5.8v3.4\" stroke=\"var(--panel)\" stroke-width=\"1.7\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"11.4\" r=\"0.95\" fill=\"var(--panel)\"/></svg>10/9（金）</span></td></tr></tbody></table>",
+      "css": ".ds-tbl{border-collapse:separate;border-spacing:0;min-width:640px;font-family:\"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;color:var(--ink);background:var(--panel);text-align:left;}.ds-tbl th,.ds-tbl td{padding:12px;vertical-align:top;font-size:13.5px;line-height:21px;font-variant-numeric:tabular-nums;}.ds-tbl tbody th,.ds-tbl tbody td{border-top:1px solid var(--line);}.ds-tbl tbody th{width:140px;font-weight:400;color:var(--ink-2);cursor:help;}.ds-tbl thead th{font-weight:400;}.ds-sup{margin-top:6px;font-weight:600;}.ds-st{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:9999px;font:600 11px/16px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;background:var(--sunken);color:var(--ink-2);}.ds-st-rec{background:var(--accent);color:var(--on-accent);}.ds-st-ex{background:var(--fail-soft);color:var(--fail-ink);}.ds-recol{background:var(--accent-soft);}.ds-top{border-radius:10px 10px 0 0;}.ds-bot{border-radius:0 0 10px 10px;}.ds-fail{background:var(--fail-soft);}.ds-warn{background:var(--warn-soft);}.ds-cell{display:inline-flex;gap:8px;align-items:center;font-weight:500;}.ds-sub{margin-top:2px;font-size:12px;line-height:18px;color:var(--ink-2);}.ds-pri{display:block;width:fit-content;margin-top:4px;padding:0 6px;border-radius:9999px;background:var(--accent-soft);color:var(--accent-ink);font:500 11px/16px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;}"
+    },
+    {
+      "name": "Sidebar Nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "地を持たず frame に載るサイドバー。現在地だけが nav-active の白い面と shadow-card で浮く。",
+      "html": "<nav class=\"ds-nav\"><div class=\"ds-brand\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" style=\"color:var(--accent)\"><rect x=\"3\" y=\"10\" width=\"15\" height=\"19\" rx=\"3.5\" fill=\"currentColor\" fill-opacity=\"0.22\"/><rect x=\"8.5\" y=\"6.5\" width=\"15\" height=\"19\" rx=\"3.5\" fill=\"currentColor\" fill-opacity=\"0.22\"/><rect x=\"14\" y=\"3\" width=\"15\" height=\"19\" rx=\"3.5\" fill=\"currentColor\"/></svg><span>購買稟議アシスタント</span></div><div class=\"ds-nav-group\">業務</div><a class=\"ds-nav-item\" href=\"#\">ホーム</a><a class=\"ds-nav-item ds-nav-active\" href=\"#\" aria-current=\"page\">案件<span class=\"ds-count\">4</span></a><div class=\"ds-nav-group\">マスタ</div><a class=\"ds-nav-item\" href=\"#\">仕入先</a></nav>",
+      "css": ".ds-nav{width:220px;padding:12px;background:var(--frame);color:var(--nav-ink);font-family:\"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;}.ds-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding:0 6px;font:600 13.5px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;color:var(--nav-ink-strong);}.ds-nav-group{margin:12px 0 4px;padding:0 10px;font:500 11px/16px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;color:color-mix(in oklab,var(--nav-ink) 75%,transparent);}.ds-nav-item{display:flex;align-items:center;height:36px;padding:0 10px;border-radius:8px;font-size:14px;color:var(--nav-ink);text-decoration:none;transition:background-color 150ms,color 150ms,box-shadow 150ms;}.ds-nav-item:hover{background:var(--nav-hover);color:var(--nav-ink-strong);}.ds-nav-item:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}.ds-nav-active{background:var(--nav-active);color:var(--nav-ink-strong);font-weight:500;box-shadow:var(--shadow-card);}.ds-count{margin-left:auto;font-size:12px;font-weight:400;color:var(--nav-ink);font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Tooltip",
+      "kind": "custom",
+      "refersTo": "tooltip",
+      "description": "行ラベルの根拠。条文番号はここにだけ出る。",
+      "html": "<div class=\"ds-tip\">依頼書の予算額と比べる（第12条）</div>",
+      "css": ".ds-tip{display:inline-block;max-width:256px;padding:8px 10px;border-radius:7px;background:var(--ink);color:var(--on-ink);font:400 12px/18px \"Geist Variable\",\"LINE Seed JP\",\"Hiragino Sans\",\"Yu Gothic UI\",system-ui,sans-serif;box-shadow:var(--shadow-pop);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Weighed Recommendation（量った末の推薦）",
+    "overview": "**Creative North Star: \"The Weighed Recommendation\"（量った末の推薦）**\n\nシステムは規程・コスト・依頼の優先を量り、購買担当に推薦 1 社とその理由を手渡す。画面が見せるのは購買担当が実際に判断する 4 つだけ：予算に対する総調達コスト、希望納期に対する着荷、仕入先の状態、必須条件。規程の検査を並べたチェックリストは主役にしない。問題は平易な言葉で、問題のある場所にだけ出る。\n\n世界は冷たく明るい。冷たいグレーの地に、柔らかい影を落とす白いカードが載り、画面の外枠（`frame`）は地より一段沈んだ灰で、サイドバーはその上に地を持たずに載る。本文は外枠から一段浮いた角丸の面（デスクトップ）に収まる。藍の 1 色が製品の声で、ロゴ、主要操作、推薦、優先の印に使う。判定の 4 色（緑・琥珀・赤・菫）は注意が要る所にだけ、薄く塗ったセルかチップとして現れ、必ず固有の記号の形と対になる。\n\n密度は高いが、表の中の順位は太さと濃淡、そして推薦列の藍の下地で付ける。動きは短く静か：押すと縮み、ポップオーバーは引き金から開き、スマホのメニューは左から滑り出る。ライト優先で、同じ規則に従うダークテーマを持つ（`[data-theme=\"dark\"]`、値は `app.css` と sidecar の `themes.dark`）。",
+    "keyCharacteristics": [
+      "藍（accent）は製品の色：ロゴ、主要操作、推薦、優先の印。",
+      "沈んだ外枠の上に、地を持たないサイドバーと、一段浮いた角丸の本文面。現在地だけが白い面で浮く。",
+      "冷たいグレーの地に、柔らかい影（`shadow-card`）の白いカード。",
+      "判定の 4 色は問題のある所にだけ、記号の形と一緒に。適合の行を並べない。",
+      "条文番号は画面に出さない。行ラベルのツールチップにだけ置く。",
+      "数字は常に等幅（tabular）。Geist Mono は案件番号・品目コード・発注番号などの ID だけ。",
+      "和文は文節で改行し、禁則は strict。",
+      "動きは短い ease-out と押下の縮み。低モーション設定を尊重する。"
+    ],
+    "rules": [
+      {
+        "name": "The One Indigo Rule",
+        "body": "藍は製品・操作・推薦・優先のためにある。判定や状態の意味を藍に持たせない。1 画面の藍の塗りは主要ボタンと「推薦」バッジ程度にとどめ、広い面は `accent-soft` で受ける。",
+        "section": "colors"
+      },
+      {
+        "name": "The Attention-Only Verdict Rule",
+        "body": "判定色は注意が要る所にだけ出す：要確認・不適合・情報不足のセルを `-soft` で薄く塗り、記号を添える。適合は色も記号も出さない。適合の記号を行に並べた「チェックの列」は作らない。",
+        "section": "colors"
+      },
+      {
+        "name": "The Shape-Twin Rule",
+        "body": "判定色は必ず判定の記号（丸チェック・三角・角丸四角バツ・点線の輪）と一緒に出す。記号を置けない図では点線の基準線と塗った範囲、点の形（塗り／輪／点線の輪）で手がかりを足す。",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral Status Rule",
+        "body": "案件の状態バッジは無彩色（白地・`line-2` 枠・`ink-2`、lucide の線アイコン）。承認待ちと承認済みだけ `ink` の塗りに反転する。判定色も藍も使わない。",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "金額・件数・率・日付は必ず等幅数字（`.num`）。桁が縦にそろわない数字は置かない。",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono-For-IDs Rule",
+        "body": "Geist Mono は機械が振った識別子だけ。条文番号・金額・日付には使わない。条文番号は画面に出さず、比較表の行ラベルのツールチップ（「依頼書の予算額と比べる（第12条）」）にだけ書く。",
+        "section": "typography"
+      },
+      {
+        "name": "The Phrase-Break Rule",
+        "body": "見出し・段落・リスト・表のセルは `word-break: auto-phrase` と `line-break: strict`。長音や小書きを行頭に送らず、和文を文節で折り返す。",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft-Card Rule",
+        "body": "カードは白地に `shadow-card`、枠線なし。枠だけの白い紙（ヘアラインのみのパネル）には戻さない。色付きの影、ずらした硬い影は使わない。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Nesting Radius Rule",
+        "body": "入れ子の角は外側より小さく。カード（14px）の中にカードを入れない。中の区画は `panel-2` の下地か 10px のタイルで分ける。",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** 主要操作は藍の塗り（`accent`）で、1 画面に 1 つにとどめる。",
+      "**Do** 推薦は藍で示す：「推薦」バッジ、比較表の `accent-soft` の列、図の藍の点。優先はチップと「優先」の小札と図の軸ラベルで。",
+      "**Do** 判定は問題のある所にだけ、`VerdictGlyph` の記号と対の色（`-soft` の下地、`-ink` の文字）で出す。",
+      "**Do** カードは白地・14px 角・`shadow-card`、中の区分けは `line` と `panel-2` で。",
+      "**Do** 金額・件数・日付は等幅数字。Geist Mono は ID だけ（`ink-3`、12px）。",
+      "**Do** 条文などの根拠は行ラベルのツールチップに置く。",
+      "**Do** まだ使えない操作は、無効のボタンに「次のリリースで使えます」を添えて正直に見せる。",
+      "**Do** 見出し・段落・表のセルに `word-break: auto-phrase` と `line-break: strict` を効かせる。",
+      "**Do** 新しい動きは `ease-out` で 260ms 以下に収め、低モーション設定を尊重する。"
+    ],
+    "donts": [
+      "**Don't** 条文番号を画面に出さない。",
+      "**Don't** 適合の記号を行に並べたチェックリストを主役にしない。判定色を状態・種別・装飾に使わない。",
+      "**Don't** 判定を色だけで伝えない（記号・点線の基準線・点の形のどれかを添える）。",
+      "**Don't** 見積金額と総調達コストの切り替えを置かない。比べる金額は総調達コストだけ。",
+      "**Don't** 白い紙に黒い文字だけの画面（枠線だけのパネル、影も色もない）に戻さない。",
+      "**Don't** 状態バッジに色を付けない。強調が要るのは承認待ち・承認済みの `ink` の反転だけ。",
+      "**Don't** 判定色やグラデーションのボタン、紫〜青のグラデーション、ネオンのダーク表現を持ち込まない。",
+      "**Don't** カードの中にカードを入れない。",
+      "**Don't** 注意を引くための動き（跳ねる・揺れる・長いフェード）を足さない。"
+    ]
+  }
+}

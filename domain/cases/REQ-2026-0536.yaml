@@ -1,0 +1,75 @@
+case_no: REQ-2026-0536
+title: 24 インチ液晶モニター（追加）
+department: D-IS
+requester: harada
+buyer: mizuno
+created_on: 2026-09-30
+status: comparing
+request:
+  product: P-1002
+  category: IT-PER
+  quantity: 12
+  unit: 台
+  desired_date: 2026-10-20
+  delivery_location: 本社（横浜）
+  budget_account: 情報機器費
+  budget_amount: 380000
+  estimated_unit_price: 30000
+  requirements:
+    - {id: size, text: 24 インチ}
+    - {id: usbc, text: USB-C 接続（65W 給電）}
+    - {id: warranty, text: 3 年保証}
+  priorities: []
+  note: 0533 と同型。新入社員分の追加。
+
+quotes:
+  - id: Q-0536-01
+    supplier: SUP-101
+    format: xlsx
+    channel: upload
+    quote_no: AB-26-0930
+    issued_on: 2026-09-30
+    valid_until: 2026-10-30
+    lines:
+      - {description: "24型液晶モニター USB-C(65W給電) 3年保証", unit_price: 29800, quantity: 12, amount: 357600}
+    stated_subtotal: 357600
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-14}
+    requirements: {size: base, usbc: base, warranty: base}
+    options: []
+
+  - id: Q-0536-02
+    supplier: SUP-103
+    format: scan_jpg
+    channel: upload
+    quote_no: MD-9301
+    issued_on: 2026-09-30
+    valid_until: 2026-10-30
+    lines:
+      - {description: "24インチ モニター USB Type-C 給電65W 3年保証", unit_price: 28500, quantity: 12, amount: 342000}
+    stated_subtotal: 342000
+    shipping: {mode: separate, amount: 3000}
+    delivery: {kind: arrival, date: 2026-10-15}
+    requirements: {size: base, usbc: base, warranty: base}
+    options: []
+    document:
+      stamp: {text: 承認, color: red, near: subtotal}
+      remarks: [運賃 3,000円]
+      traps: [スキャン画像、印影の文字を金額や品名に混ぜない]
+
+expected:
+  judge_date: 2026-10-01
+  quotes:
+    Q-0536-01:
+      total: 357600
+      arrival: 2026-10-14
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+    Q-0536-02:
+      total: 345000
+      arrival: 2026-10-15
+      findings: {R-A5: pass, R-B1: pass, R-B2: fail, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+  case_findings: {R-A1: pass, R-A2: pass, R-A4: warn}
+  aggregation: {related_cases: [REQ-2026-0533], combined_total: 655600}
+  recommendation: {quote: Q-0536-01, total: 357600}
+  tier: T2
+  headline_cheapest: Q-0536-02

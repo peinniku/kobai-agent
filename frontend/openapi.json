@@ -1,0 +1,2397 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "購買稟議アシスタント API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_auth_login_post",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User-Agent"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/demo-accounts": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Demo Accounts",
+        "operationId": "demo_accounts_api_auth_demo_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoAccountsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": [
+          "masters"
+        ],
+        "summary": "Categories",
+        "operationId": "categories_api_categories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryOut"
+                  },
+                  "type": "array",
+                  "title": "Response Categories Api Categories Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/products": {
+      "get": {
+        "tags": [
+          "masters"
+        ],
+        "summary": "Products",
+        "operationId": "products_api_products_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProductOut"
+                  },
+                  "type": "array",
+                  "title": "Response Products Api Products Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/suppliers": {
+      "get": {
+        "tags": [
+          "masters"
+        ],
+        "summary": "Suppliers",
+        "operationId": "suppliers_api_suppliers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SupplierOut"
+                  },
+                  "type": "array",
+                  "title": "Response Suppliers Api Suppliers Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/suppliers/{code}": {
+      "get": {
+        "tags": [
+          "masters"
+        ],
+        "summary": "Supplier Detail",
+        "operationId": "supplier_detail_api_suppliers__code__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/budgets": {
+      "get": {
+        "tags": [
+          "masters"
+        ],
+        "summary": "Budgets",
+        "operationId": "budgets_api_budgets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BudgetOut"
+                  },
+                  "type": "array",
+                  "title": "Response Budgets Api Budgets Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/approval-tiers": {
+      "get": {
+        "tags": [
+          "masters"
+        ],
+        "summary": "Approval Tiers",
+        "operationId": "approval_tiers_api_approval_tiers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApprovalTierOut"
+                  },
+                  "type": "array",
+                  "title": "Response Approval Tiers Api Approval Tiers Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/cases": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "List Cases",
+        "operationId": "list_cases_api_cases_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaseSummaryOut"
+                  },
+                  "title": "Response List Cases Api Cases Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_no}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Get Case",
+        "operationId": "get_case_api_cases__case_no__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_no}/evaluation": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Case Evaluation",
+        "operationId": "case_evaluation_api_cases__case_no__evaluation_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseEvaluationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/-/overview": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Cases Overview",
+        "description": "一覧・ダッシュボード用：案件ごとの判定の要約。",
+        "operationId": "cases_overview_api_cases___overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseOverviewOut"
+                  },
+                  "type": "array",
+                  "title": "Response Cases Overview Api Cases   Overview Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Users",
+        "operationId": "users_api_admin_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminUserOut"
+                  },
+                  "type": "array",
+                  "title": "Response Users Api Admin Users Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdminUserOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "department_name": {
+            "type": "string",
+            "title": "Department Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "active_sessions": {
+            "type": "integer",
+            "title": "Active Sessions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "login",
+          "name",
+          "email",
+          "role",
+          "title",
+          "tier",
+          "department_name",
+          "is_active",
+          "last_seen_at",
+          "active_sessions"
+        ],
+        "title": "AdminUserOut"
+      },
+      "AggregationOut": {
+        "properties": {
+          "case_nos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Case Nos"
+          },
+          "combined_total": {
+            "type": "integer",
+            "title": "Combined Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_nos",
+          "combined_total"
+        ],
+        "title": "AggregationOut"
+      },
+      "ApprovalTierOut": {
+        "properties": {
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "min_amount": {
+            "type": "integer",
+            "title": "Min Amount"
+          },
+          "max_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Amount"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "approver_name": {
+            "type": "string",
+            "title": "Approver Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier",
+          "min_amount",
+          "max_amount",
+          "title",
+          "approver_name"
+        ],
+        "title": "ApprovalTierOut"
+      },
+      "BudgetOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "fiscal_year": {
+            "type": "integer",
+            "title": "Fiscal Year"
+          },
+          "annual_amount": {
+            "type": "integer",
+            "title": "Annual Amount"
+          },
+          "executed_amount": {
+            "type": "integer",
+            "title": "Executed Amount"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "fiscal_year",
+          "annual_amount",
+          "executed_amount",
+          "rate"
+        ],
+        "title": "BudgetOut"
+      },
+      "CaseDetailOut": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "department_name": {
+            "type": "string",
+            "title": "Department Name"
+          },
+          "requester": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "buyer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Created On"
+          },
+          "desired_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Desired Date"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "budget_amount": {
+            "type": "integer",
+            "title": "Budget Amount"
+          },
+          "product_code": {
+            "type": "string",
+            "title": "Product Code"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "category_code": {
+            "type": "string",
+            "title": "Category Code"
+          },
+          "delivery_location": {
+            "type": "string",
+            "title": "Delivery Location"
+          },
+          "budget_account": {
+            "type": "string",
+            "title": "Budget Account"
+          },
+          "estimated_unit_price": {
+            "type": "integer",
+            "title": "Estimated Unit Price"
+          },
+          "priorities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Priorities"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementOut"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventOut"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no",
+          "title",
+          "status",
+          "status_label",
+          "department_name",
+          "requester",
+          "buyer",
+          "created_on",
+          "desired_date",
+          "quantity",
+          "unit",
+          "budget_amount",
+          "product_code",
+          "product_name",
+          "category_code",
+          "delivery_location",
+          "budget_account",
+          "estimated_unit_price",
+          "priorities",
+          "note",
+          "requirements",
+          "events",
+          "version"
+        ],
+        "title": "CaseDetailOut"
+      },
+      "CaseEvaluationOut": {
+        "properties": {
+          "judge_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Judge Date"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "budget_amount": {
+            "type": "integer",
+            "title": "Budget Amount"
+          },
+          "desired_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Desired Date"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteEvalOut"
+            },
+            "type": "array",
+            "title": "Quotes"
+          },
+          "case_findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "type": "array",
+            "title": "Case Findings"
+          },
+          "recommendation": {
+            "$ref": "#/components/schemas/RecommendationOut"
+          },
+          "decision_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Amount"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "tier_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Title"
+          },
+          "approver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          },
+          "aggregation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AggregationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headline_cheapest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline Cheapest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "judge_date",
+          "rules",
+          "budget_amount",
+          "desired_date",
+          "quantity",
+          "unit",
+          "quotes",
+          "case_findings",
+          "recommendation",
+          "decision_amount",
+          "tier",
+          "tier_title",
+          "approver_name",
+          "aggregation",
+          "headline_cheapest"
+        ],
+        "title": "CaseEvaluationOut"
+      },
+      "CaseOverviewOut": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "quotes": {
+            "type": "integer",
+            "title": "Quotes"
+          },
+          "recommended_supplier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Supplier"
+          },
+          "recommended_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Total"
+          },
+          "hold": {
+            "type": "boolean",
+            "title": "Hold"
+          },
+          "out_of_scope": {
+            "type": "boolean",
+            "title": "Out Of Scope"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "tally": {
+            "$ref": "#/components/schemas/CheckTally"
+          },
+          "attention": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Attention"
+          },
+          "excluded": {
+            "type": "integer",
+            "title": "Excluded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no",
+          "quotes",
+          "recommended_supplier",
+          "recommended_total",
+          "hold",
+          "out_of_scope",
+          "reason",
+          "tier",
+          "tally",
+          "attention",
+          "excluded"
+        ],
+        "title": "CaseOverviewOut"
+      },
+      "CaseSummaryOut": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "department_name": {
+            "type": "string",
+            "title": "Department Name"
+          },
+          "requester": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "buyer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Created On"
+          },
+          "desired_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Desired Date"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "budget_amount": {
+            "type": "integer",
+            "title": "Budget Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no",
+          "title",
+          "status",
+          "status_label",
+          "department_name",
+          "requester",
+          "buyer",
+          "created_on",
+          "desired_date",
+          "quantity",
+          "unit",
+          "budget_amount"
+        ],
+        "title": "CaseSummaryOut"
+      },
+      "CategoryOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "budget_account": {
+            "type": "string",
+            "title": "Budget Account"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "budget_account"
+        ],
+        "title": "CategoryOut"
+      },
+      "CheckTally": {
+        "properties": {
+          "passed": {
+            "type": "integer",
+            "title": "Passed"
+          },
+          "warn": {
+            "type": "integer",
+            "title": "Warn"
+          },
+          "fail": {
+            "type": "integer",
+            "title": "Fail"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passed",
+          "warn",
+          "fail",
+          "missing"
+        ],
+        "title": "CheckTally"
+      },
+      "CostItemOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "amount"
+        ],
+        "title": "CostItemOut"
+      },
+      "DemoAccount": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "login",
+          "name",
+          "role",
+          "title"
+        ],
+        "title": "DemoAccount"
+      },
+      "DemoAccountsOut": {
+        "properties": {
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/DemoAccount"
+            },
+            "type": "array",
+            "title": "Accounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password",
+          "accounts"
+        ],
+        "title": "DemoAccountsOut",
+        "description": "デモ用アカウント。公開デモでは共通パスワードも画面に出す（架空データのみのため）。"
+      },
+      "EvaluationOut": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "orders_count": {
+            "type": "integer",
+            "title": "Orders Count"
+          },
+          "on_time_count": {
+            "type": "integer",
+            "title": "On Time Count"
+          },
+          "on_time_rate": {
+            "type": "integer",
+            "title": "On Time Rate"
+          },
+          "meets_threshold": {
+            "type": "boolean",
+            "title": "Meets Threshold"
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of",
+          "rank",
+          "orders_count",
+          "on_time_count",
+          "on_time_rate",
+          "meets_threshold"
+        ],
+        "title": "EvaluationOut"
+      },
+      "EventOut": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "type",
+          "actor",
+          "data"
+        ],
+        "title": "EventOut"
+      },
+      "FindingOut": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "article": {
+            "type": "string",
+            "title": "Article"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "warn",
+              "fail",
+              "missing",
+              "out_of_scope",
+              "na"
+            ],
+            "title": "Result"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "article",
+          "title",
+          "result",
+          "message"
+        ],
+        "title": "FindingOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "env": {
+            "type": "string",
+            "title": "Env"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "db_ms": {
+            "type": "number",
+            "title": "Db Ms"
+          },
+          "demo_anchor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Anchor"
+          },
+          "demo_shift_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Shift Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "env",
+          "today",
+          "db_ms",
+          "demo_anchor",
+          "demo_shift_days"
+        ],
+        "title": "HealthOut"
+      },
+      "LineOut": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "unit_price",
+          "quantity",
+          "amount"
+        ],
+        "title": "LineOut"
+      },
+      "LoginIn": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "login",
+          "password"
+        ],
+        "title": "LoginIn"
+      },
+      "LoginOut": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "expires_at",
+          "user"
+        ],
+        "title": "LoginOut"
+      },
+      "MonthlyOut": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "on_time": {
+            "type": "integer",
+            "title": "On Time"
+          },
+          "delivered": {
+            "type": "integer",
+            "title": "Delivered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "orders",
+          "amount",
+          "on_time",
+          "delivered"
+        ],
+        "title": "MonthlyOut"
+      },
+      "OptionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "required_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required For"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "unit_price",
+          "quantity",
+          "required_for"
+        ],
+        "title": "OptionOut"
+      },
+      "PersonRef": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "title"
+        ],
+        "title": "PersonRef"
+      },
+      "ProductOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "category_code": {
+            "type": "string",
+            "title": "Category Code"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "standard_unit_price": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Unit Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "category_code",
+          "unit",
+          "standard_unit_price"
+        ],
+        "title": "ProductOut"
+      },
+      "PurchaseOrderOut": {
+        "properties": {
+          "po_no": {
+            "type": "string",
+            "title": "Po No"
+          },
+          "product_code": {
+            "type": "string",
+            "title": "Product Code"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "integer",
+            "title": "Unit Price"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "ordered_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ordered On"
+          },
+          "promised_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Promised On"
+          },
+          "delivered_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "po_no",
+          "product_code",
+          "product_name",
+          "quantity",
+          "unit_price",
+          "amount",
+          "ordered_on",
+          "promised_on",
+          "delivered_on"
+        ],
+        "title": "PurchaseOrderOut"
+      },
+      "QuoteEvalOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierBrief"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "format_label": {
+            "type": "string",
+            "title": "Format Label"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "quote_no": {
+            "type": "string",
+            "title": "Quote No"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued On"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Until"
+          },
+          "delivery_kind": {
+            "type": "string",
+            "title": "Delivery Kind"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "headline": {
+            "type": "integer",
+            "title": "Headline"
+          },
+          "order_quantity": {
+            "type": "integer",
+            "title": "Order Quantity"
+          },
+          "breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/CostItemOut"
+            },
+            "type": "array",
+            "title": "Breakdown"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "total_lower_bound": {
+            "type": "integer",
+            "title": "Total Lower Bound"
+          },
+          "arrival": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival"
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "candidate",
+              "excluded",
+              "waiting"
+            ],
+            "title": "Status"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "type": "array",
+            "title": "Findings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "supplier",
+          "format",
+          "format_label",
+          "channel",
+          "quote_no",
+          "issued_on",
+          "valid_until",
+          "delivery_kind",
+          "lines",
+          "options",
+          "headline",
+          "order_quantity",
+          "breakdown",
+          "total",
+          "total_lower_bound",
+          "arrival",
+          "missing_fields",
+          "eligible",
+          "status",
+          "findings"
+        ],
+        "title": "QuoteEvalOut"
+      },
+      "RecommendationOut": {
+        "properties": {
+          "quote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Id"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "hold": {
+            "type": "boolean",
+            "title": "Hold"
+          },
+          "out_of_scope": {
+            "type": "boolean",
+            "title": "Out Of Scope"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "cost",
+              "delivery"
+            ],
+            "title": "Priority"
+          },
+          "cheapest_quote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cheapest Quote Id"
+          },
+          "premium": {
+            "type": "integer",
+            "title": "Premium"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quote_id",
+          "total",
+          "hold",
+          "out_of_scope",
+          "reason",
+          "priority",
+          "cheapest_quote_id",
+          "premium"
+        ],
+        "title": "RecommendationOut"
+      },
+      "RequirementOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "RequirementOut"
+      },
+      "RuleOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "article": {
+            "type": "string",
+            "title": "Article"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "case",
+              "quote"
+            ],
+            "title": "Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "article",
+          "title",
+          "level"
+        ],
+        "title": "RuleOut"
+      },
+      "SupplierBrief": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "on_time_rate": {
+            "type": "integer",
+            "title": "On Time Rate"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "rank",
+          "on_time_rate",
+          "status"
+        ],
+        "title": "SupplierBrief"
+      },
+      "SupplierDetailOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "suspended_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended Since"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "quote_format": {
+            "type": "string",
+            "title": "Quote Format"
+          },
+          "contact_name": {
+            "type": "string",
+            "title": "Contact Name"
+          },
+          "contact_email": {
+            "type": "string",
+            "title": "Contact Email"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryOut"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent_orders": {
+            "items": {
+              "$ref": "#/components/schemas/PurchaseOrderOut"
+            },
+            "type": "array",
+            "title": "Recent Orders"
+          },
+          "monthly": {
+            "items": {
+              "$ref": "#/components/schemas/MonthlyOut"
+            },
+            "type": "array",
+            "title": "Monthly"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "name_en",
+          "status",
+          "suspended_since",
+          "rank",
+          "quote_format",
+          "contact_name",
+          "contact_email",
+          "categories",
+          "evaluation",
+          "recent_orders",
+          "monthly"
+        ],
+        "title": "SupplierDetailOut"
+      },
+      "SupplierOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "suspended_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended Since"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "quote_format": {
+            "type": "string",
+            "title": "Quote Format"
+          },
+          "contact_name": {
+            "type": "string",
+            "title": "Contact Name"
+          },
+          "contact_email": {
+            "type": "string",
+            "title": "Contact Email"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryOut"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "name_en",
+          "status",
+          "suspended_since",
+          "rank",
+          "quote_format",
+          "contact_name",
+          "contact_email",
+          "categories",
+          "evaluation"
+        ],
+        "title": "SupplierOut"
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kana": {
+            "type": "string",
+            "title": "Kana"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "department_code": {
+            "type": "string",
+            "title": "Department Code"
+          },
+          "department_name": {
+            "type": "string",
+            "title": "Department Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "login",
+          "name",
+          "kana",
+          "email",
+          "role",
+          "title",
+          "tier",
+          "department_code",
+          "department_name"
+        ],
+        "title": "UserOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

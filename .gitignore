@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 環境
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# 設計確認用のスクリーンショット（scripts/capture.mjs で再生成できる）
+.impeccable/review/

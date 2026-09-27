@@ -1,0 +1,290 @@
+{
+  "title": "购买稟议アシスタント：选一个视觉世界",
+  "question": "抽签分配的方向是「チェックが通ったら決裁へ」。保留它、换一个备选，或重新抽签。",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "チェックが通ったら決裁へ（Checks → 決裁）",
+      "kicker": "THE ROLL",
+      "lineage": "代码评审的必需检查（required status checks）语法，移植到采购",
+      "thesis": "每份报价都把规程当成一排看得见的检查跑一遍；检查全部通过，决裁按钮才解锁。",
+      "palette": [
+        "#F5F6F4",
+        "#FFFFFF",
+        "#16181D",
+        "#1E8E5A",
+        "#D08A16",
+        "#D5473F",
+        "#5B5BD6"
+      ],
+      "materials": [
+        "白色面板上的细线分隔",
+        "按形状区分的检查符号",
+        "等宽表格数字"
+      ],
+      "viewport": "案件页：供应商按列并排，每列顶部是总调达成本和一条检查符号带；底部固定决定栏，写明还差什么才能提交。",
+      "risk": "如果文案里漏出 Git 术语，采购担当会觉得像开发者工具。",
+      "raised": [
+        {
+          "from": "jackfield",
+          "raise": "状态由符号形状和线型区分（实心勾、空心圈=信息不足、叉、三角），不只靠颜色。"
+        },
+        {
+          "from": "darkroom",
+          "raise": "提交和承认是不可逆的节点：按下前先预览会锁定什么。"
+        },
+        {
+          "from": "timetable",
+          "raise": "密集表格只用一个字号，层级靠字重和反白，不靠字号跳变。"
+        },
+        {
+          "from": "drawcord-cape",
+          "raise": "一个开关改变整个比较：从「报价金额」切到「总调达成本」，各列带动画重新排序。"
+        }
+      ],
+      "wireframe": {
+        "cols": 12,
+        "rows": 10,
+        "regions": [
+          {
+            "label": "侧栏",
+            "x": 0,
+            "y": 0,
+            "w": 2,
+            "h": 10
+          },
+          {
+            "label": "案件标题 + 流程",
+            "x": 2,
+            "y": 0,
+            "w": 10,
+            "h": 2
+          },
+          {
+            "label": "供应商A 总额+检查带",
+            "x": 2,
+            "y": 2,
+            "w": 3,
+            "h": 6,
+            "accent": true
+          },
+          {
+            "label": "供应商B",
+            "x": 5,
+            "y": 2,
+            "w": 3,
+            "h": 6
+          },
+          {
+            "label": "供应商C",
+            "x": 8,
+            "y": 2,
+            "w": 2,
+            "h": 6
+          },
+          {
+            "label": "规程检查明细",
+            "x": 10,
+            "y": 2,
+            "w": 2,
+            "h": 6
+          },
+          {
+            "label": "决定栏：还差什么才能提交",
+            "x": 2,
+            "y": 8,
+            "w": 10,
+            "h": 2,
+            "accent": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-pick",
+      "label": "会显示算式的账本（Live Ledger）",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "电子表格的公式栏：点任意单元格就看到它怎么算出来",
+      "thesis": "比较表就是一张活的表：点任何金额，公式栏展开它的算式和原文出处。",
+      "palette": [
+        "#FBFBFA",
+        "#1B1D22",
+        "#2A6BF2",
+        "#E7EEFE",
+        "#C23B32"
+      ],
+      "materials": [
+        "单元格网格",
+        "公式栏",
+        "引用高亮"
+      ],
+      "viewport": "报价比较铺成一张表，顶部公式栏常驻；选中「总调达成本」单元格时，引用到的原文行同时高亮。",
+      "risk": "最常见的落点：容易被看成 Airtable 或 Excel 套皮，辨识度偏低。"
+    },
+    {
+      "id": "challenger-jackfield",
+      "label": "跳线盘编排表（Normalled Jackfield）",
+      "verdict": "declined",
+      "lineage": "机房跳线盘的编排表",
+      "thesis": "每个项目用一根连接线表示状态：完整、打叉、断开、双线、开口圈。",
+      "palette": [
+        "#0B0C0E",
+        "#F2A13B"
+      ],
+      "materials": [
+        "黑玻璃",
+        "琥珀色标记线"
+      ],
+      "viewport": "编号通道的网格，左侧固定图例。",
+      "case": "采购担当对它没有认同感，黑底琥珀色又正是你排除的暗黑科技风。",
+      "risk": "与用户明确排除的方向冲突。",
+      "kept": "状态靠形状和线型表达，不只靠颜色。",
+      "hero": "https://impeccable.style/worlds/cards/operate-b-normalled-jackfield-hero.webp"
+    },
+    {
+      "id": "challenger-darkroom",
+      "label": "暗房冲印台（Darkroom）",
+      "verdict": "declined",
+      "lineage": "安全灯下的冲印暗房",
+      "thesis": "工序按固定工位推进，过了标记点就不可逆。",
+      "palette": [
+        "#C8641E",
+        "#1A1A1A",
+        "#E9E6DF"
+      ],
+      "materials": [
+        "琥珀安全灯",
+        "银盐灰阶"
+      ],
+      "viewport": "从构图到干燥的一排工位。",
+      "case": "流程感合适，但整片琥珀暗色不适合白天的办公室和手机审批。",
+      "risk": "画面太暗，业务数字难读。",
+      "kept": "不可逆节点要明确标出，提交前可以预览。",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-darkroom-safelight-bay-hero.webp"
+    },
+    {
+      "id": "challenger-timetable",
+      "label": "航班时刻表玻片（Timetable Rack）",
+      "verdict": "declined",
+      "lineage": "1970 年代口袋航班时刻表",
+      "thesis": "全篇一个字号，层级只靠字重、大小写和反白。",
+      "palette": [
+        "#D9A93A",
+        "#2B2F33",
+        "#F3EEDD",
+        "#C8402E",
+        "#2E6B4A"
+      ],
+      "materials": [
+        "倾斜玻片",
+        "灯箱"
+      ],
+      "viewport": "沿斜轴排列的一排玻片。",
+      "case": "斜切容器会降低表格的可读性，采购担当也不熟悉这个语境。",
+      "risk": "新奇感压过业务。",
+      "kept": "密集表格用单一字号，层级靠字重和反白。",
+      "hero": "https://impeccable.style/worlds/cards/rw-timetable-slide-rack-hero.webp"
+    },
+    {
+      "id": "challenger-cape",
+      "label": "抽绳斗篷（Drawcord Cape）",
+      "verdict": "declined",
+      "lineage": "一拉就成形的丝绸斗篷",
+      "thesis": "一根绳一拉，平面变成立体。",
+      "palette": [
+        "#111111",
+        "#C9A24B",
+        "#5E6670"
+      ],
+      "materials": [
+        "黑丝绸",
+        "金色抽绳"
+      ],
+      "viewport": "半圆布面在一次拉动中收拢成形。",
+      "case": "和采购业务几乎没有关联。",
+      "risk": "纯装饰。",
+      "kept": "一个控件改变整个画面：金额⇄总额切换时整体重排。",
+      "hero": "https://impeccable.style/worlds/cards/textiles-weave-drape-fashion-drawcord-transforming-cape-hero.webp"
+    },
+    {
+      "id": "challenger-deepdive",
+      "label": "深潜剖面（Deep Dive）",
+      "verdict": "declined",
+      "lineage": "火山岛岩壁的技术潜水",
+      "thesis": "一条纵向深度轴统领所有信息。",
+      "palette": [
+        "#0A1E3A",
+        "#35C4D8",
+        "#EEF3F6"
+      ],
+      "materials": [
+        "深蓝渐变",
+        "海雪粒子"
+      ],
+      "viewport": "纵向剖面，随深度变暗。",
+      "case": "隐喻与采购无关，深色大面积也被排除。",
+      "risk": "与任务无关。",
+      "kept": "一条轴统领：各家报价放在同一条金额轴上，预算是一条线。"
+    },
+    {
+      "id": "challenger-eboy",
+      "label": "像素城市（eBoy Pixorama）",
+      "verdict": "declined",
+      "lineage": "等轴像素插画城市",
+      "thesis": "所有东西共用一个硬像素网格。",
+      "palette": [
+        "#FF2E2E",
+        "#00C8FF",
+        "#FFD400",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "像素块",
+        "等轴视角"
+      ],
+      "viewport": "可缩放的像素城市。",
+      "case": "趣味压过严肃的金额判断。",
+      "risk": "像玩具。",
+      "kept": "缩放时不糊：任何宽度下数字和图形都保持清晰。"
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": false
+  },
+  "canon": true,
+  "canonCard": {
+    "label": "业界标准的现代 B2B SaaS",
+    "thesis": "Linear、Stripe 那样的干净中性界面，完成度拉满。",
+    "palette": [
+      "#FFFFFF",
+      "#0F172A",
+      "#2563EB",
+      "#F1F5F9"
+    ],
+    "materials": [
+      "中性灰",
+      "单一蓝色强调",
+      "卡片与表格"
+    ],
+    "viewport": "侧栏 + 标题 + 表格，大家熟悉的排布。",
+    "risk": "和竞品难以区分，正是你说的「套模板 SaaS 感」的风险。"
+  },
+  "steer": true,
+  "seed": {
+    "key": "21fe67b5",
+    "scope": "direction",
+    "mode": "operate",
+    "assignedIndex": 4,
+    "answer": {
+      "optionId": "assigned",
+      "buildPath": "code"
+    }
+  }
+}

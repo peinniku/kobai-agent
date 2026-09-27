@@ -1,0 +1,127 @@
+# 仕入先マスタ＋評価（docs/domain/03_masters.md §3）
+# on_time_rate は直近 12 か月の目標値。発注履歴の生成器がこの値になるよう実着荷日を決める。
+# quote_format は仕入先シミュレータが回答を作るときの形式。
+
+suppliers:
+  - code: SUP-101
+    name: アオバ情報システム株式会社
+    categories: [IT-PC, IT-PER]
+    status: active
+    rank: A
+    on_time_rate: 96
+    quote_format: xlsx
+    contact: {name: 青木 翼, email: aoki@aoba-is.example.jp}
+  - code: SUP-102
+    name: テクノリンク株式会社
+    categories: [IT-PC, IT-PER]
+    status: active
+    rank: B
+    on_time_rate: 88
+    quote_format: pdf
+    contact: {name: 佐野 健, email: sano@technolink.example.jp}
+  - code: SUP-103
+    name: ミナト電機商事株式会社
+    categories: [IT-PC, IT-PER, OA]
+    status: active
+    rank: C
+    on_time_rate: 82
+    quote_format: scan_jpg
+    contact: {name: 港 誠司, email: minato@minato-denki.example.jp}
+  - code: SUP-104
+    name: ひかりオフィス株式会社
+    categories: [FUR, OFS]
+    status: active
+    rank: C
+    on_time_rate: 81
+    quote_format: xlsx
+    contact: {name: 光井 直美, email: mitsui@hikari-office.example.jp}
+  - code: SUP-105
+    name: 協和オフィス家具株式会社
+    categories: [FUR]
+    status: active
+    rank: A
+    on_time_rate: 95
+    quote_format: pdf
+    contact: {name: 協田 和也, email: kyoda@kyowa-kagu.example.jp}
+  - code: SUP-106
+    name: 東邦パッケージ株式会社
+    categories: [PKG]
+    status: active
+    rank: B
+    on_time_rate: 93
+    quote_format: csv_sjis
+    contact: {name: 東 邦彦, email: azuma@toho-pkg.example.jp}
+  - code: SUP-107
+    name: サンライズ梱包資材株式会社
+    categories: [PKG]
+    status: active
+    rank: A
+    on_time_rate: 97
+    quote_format: mail_body
+    contact: {name: 朝日 陽子, email: asahi@sunrise-konpo.example.jp}
+  - code: SUP-108
+    name: 山城ツール商会
+    categories: [TOOL]
+    status: active
+    rank: B
+    on_time_rate: 90
+    quote_format: pdf
+    contact: {name: 山城 剛, email: yamashiro@yamashiro-tool.example.jp}
+  - code: SUP-109
+    name: セーフティワークス株式会社
+    categories: [PPE, TOOL]
+    status: active
+    rank: B
+    on_time_rate: 92
+    quote_format: pdf
+    contact: {name: 安田 守, email: yasuda@safetyworks.example.jp}
+  - code: SUP-110
+    name: グローバルテックサプライ合同会社
+    name_en: Global Tech Supply G.K.
+    categories: [IT-PC, IT-PER]
+    status: active
+    rank: B
+    on_time_rate: 91
+    quote_format: mail_body_en
+    contact: {name: Emily Carter, email: e.carter@globaltechsupply.example.jp}
+  - code: SUP-111
+    name: 新星 OA サービス株式会社
+    categories: [OA]
+    status: active
+    rank: A
+    on_time_rate: 94
+    quote_format: pdf
+    contact: {name: 新井 星也, email: arai@shinsei-oa.example.jp}
+  - code: SUP-112
+    name: ことぶき文具株式会社
+    categories: [OFS]
+    status: suspended
+    suspended_since: 2026-06-01
+    rank: D
+    on_time_rate: 70
+    quote_format: pdf
+    contact: {name: 寿 春子, email: kotobuki@kotobuki-bungu.example.jp}
+  - code: SUP-113
+    name: 山手インテリア株式会社
+    categories: [FUR]
+    status: active
+    rank: B
+    on_time_rate: 90
+    quote_format: docx
+    contact: {name: 手塚 由紀, email: tezuka@yamate-interior.example.jp}
+  - code: SUP-114
+    name: ユニ保安用品株式会社
+    categories: [PPE]
+    status: active
+    rank: B
+    on_time_rate: 89
+    quote_format: xlsx
+    contact: {name: 宇仁 大地, email: uni@uni-hoan.example.jp}
+  - code: SUP-115
+    name: みどり事務用品株式会社
+    categories: [OFS]
+    status: active
+    rank: A
+    on_time_rate: 97
+    quote_format: html
+    contact: {name: 緑川 早苗, email: midorikawa@midori-jimu.example.jp}

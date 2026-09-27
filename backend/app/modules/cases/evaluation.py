@@ -1,0 +1,398 @@
+"""案件の判定：DB の事実から判定エンジンの入力を組み立て、結果を画面向けに返す。"""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core import clock
+from app.domain.rules import (
+    RULES,
+    CaseEvaluation,
+    CaseInput,
+    Finding,
+    QuoteEvaluation,
+    RelatedCase,
+    SupplierFacts,
+    evaluate,
+)
+from app.domain.schema import ApprovalTier as TierSpec
+from app.domain.schema import PurchaseRequest, Quote
+from app.models import ApprovalTier, Case, CaseEvent, CaseQuote, Supplier, User
+from app.modules.auth.deps import CurrentUser, Db
+from app.modules.cases.router import visible_cases
+from app.modules.masters.router import latest_evaluations
+
+router = APIRouter(prefix="/api/cases", tags=["cases"])
+
+FORMAT_LABEL = {
+    "xlsx": "Excel",
+    "pdf": "PDF",
+    "scan_jpg": "スキャン画像",
+    "scan_pdf": "スキャン PDF",
+    "csv_sjis": "CSV",
+    "mail_body": "メール本文",
+    "mail_body_en": "メール本文（英語）",
+    "docx": "Word",
+    "html": "Web 見積",
+}
+
+ResultT = Literal["pass", "warn", "fail", "missing", "out_of_scope", "na"]
+
+
+class RuleOut(BaseModel):
+    id: str
+    article: str
+    title: str
+    level: Literal["case", "quote"]
+
+
+class FindingOut(BaseModel):
+    rule_id: str
+    article: str
+    title: str
+    result: ResultT
+    message: str
+
+
+class SupplierBrief(BaseModel):
+    code: str
+    name: str
+    rank: str
+    on_time_rate: int
+    status: str
+
+
+class LineOut(BaseModel):
+    description: str
+    unit_price: int
+    quantity: int
+    amount: int
+
+
+class OptionOut(BaseModel):
+    id: str
+    name: str
+    unit_price: int
+    quantity: int
+    required_for: str | None  # 必須条件を満たすために加算したなら、その条件
+
+
+class CostItemOut(BaseModel):
+    label: str
+    amount: int | None
+
+
+class QuoteEvalOut(BaseModel):
+    id: str
+    supplier: SupplierBrief
+    format: str
+    format_label: str
+    channel: str
+    quote_no: str
+    issued_on: date
+    valid_until: date
+    delivery_kind: str
+    lines: list[LineOut]
+    options: list[OptionOut]
+    headline: int
+    order_quantity: int
+    breakdown: list[CostItemOut]
+    total: int | None
+    total_lower_bound: int
+    arrival: date | None
+    missing_fields: list[str]
+    eligible: bool
+    # 推薦 / 候補 / 除外（規程で不適合）/ 情報待ち（照会で候補に戻りうる）
+    status: Literal["recommended", "candidate", "excluded", "waiting"]
+    findings: list[FindingOut]
+
+
+class RecommendationOut(BaseModel):
+    quote_id: str | None
+    total: int | None
+    hold: bool
+    out_of_scope: bool
+    reason: str
+    priority: Literal["cost", "delivery"]
+    cheapest_quote_id: str | None
+    premium: int
+
+
+class AggregationOut(BaseModel):
+    case_nos: list[str]
+    combined_total: int
+
+
+class CaseEvaluationOut(BaseModel):
+    judge_date: date
+    rules: list[RuleOut]
+    budget_amount: int
+    desired_date: date
+    quantity: int
+    unit: str
+    quotes: list[QuoteEvalOut]
+    case_findings: list[FindingOut]
+    recommendation: RecommendationOut
+    decision_amount: int | None
+    tier: str | None
+    tier_title: str | None
+    approver_name: str | None
+    aggregation: AggregationOut | None
+    headline_cheapest: str | None
+
+
+def _finding(f: Finding) -> FindingOut:
+    return FindingOut(
+        rule_id=f.rule_id, article=f.article, title=f.title, result=f.result, message=f.message
+    )
+
+
+async def build_input(db: AsyncSession, case: Case) -> tuple[CaseInput, dict[str, CaseQuote]]:
+    rows = (
+        await db.scalars(
+            select(CaseQuote)
+            .where(CaseQuote.case_id == case.id, CaseQuote.status == "active")
+            .order_by(CaseQuote.id)
+        )
+    ).all()
+    evals = await latest_evaluations(db)
+    suppliers = (await db.scalars(select(Supplier))).all()
+    facts = {
+        s.code: SupplierFacts(
+            code=s.code, name=s.name, status=s.status,  # type: ignore[arg-type]
+            categories=frozenset(c.code for c in s.categories), rank=s.rank,  # type: ignore[arg-type]
+            on_time_rate=evals[s.code].on_time_rate if s.code in evals else 0,
+        )
+        for s in suppliers
+    }  # fmt: skip
+    tiers = [
+        TierSpec(tier=t.tier, min=t.min_amount, max=t.max_amount, title=t.title)  # type: ignore[arg-type]
+        for t in (await db.scalars(select(ApprovalTier).order_by(ApprovalTier.tier))).all()
+    ]
+    # 分割発注の合算相手：同一部門・同一品類で決裁済みの案件（決裁額）
+    approved = (
+        await db.execute(
+            select(Case, CaseEvent.data)
+            .join(CaseEvent, CaseEvent.case_id == Case.id)
+            .where(
+                CaseEvent.type == "approval.approved",
+                Case.department_code == case.department_code,
+                Case.category_code == case.category_code,
+                Case.id != case.id,
+            )
+        )
+    ).all()
+    related = [
+        RelatedCase(case_no=c.case_no, department=c.department_code, category=c.category_code,
+                    created_on=c.created_on, amount=int(data["amount"]))
+        for c, data in approved
+    ]  # fmt: skip
+    request = PurchaseRequest(
+        product=case.product_code, category=case.category_code, quantity=case.quantity, unit=case.unit,
+        desired_date=case.desired_date, delivery_location=case.delivery_location,
+        budget_account=case.budget_account, budget_amount=case.budget_amount,
+        estimated_unit_price=case.estimated_unit_price,
+        requirements=[{"id": r.key, "text": r.text} for r in case.requirements],  # type: ignore[misc]
+        priorities=case.priorities, note=case.note,
+    )  # fmt: skip
+    quotes = [Quote.model_validate({**r.data, "id": r.key}) for r in rows]
+    return (
+        CaseInput(
+            case_no=case.case_no, department=case.department_code, created_on=case.created_on,
+            request=request, quotes=quotes, suppliers=facts,
+            standard_unit_price=case.product.standard_unit_price, approval_tiers=tiers,
+            related_cases=related,
+        ),
+        {r.key: r for r in rows},
+    )  # fmt: skip
+
+
+def _status(
+    qid: str, e: QuoteEvaluation, ev: CaseEvaluation
+) -> Literal["recommended", "candidate", "excluded", "waiting"]:
+    if qid == ev.recommendation.quote_id:
+        return "recommended"
+    if e.eligible:
+        return "candidate"
+    return "waiting" if e.blocked_only_by_missing else "excluded"
+
+
+def to_out(
+    c: CaseInput, ev: CaseEvaluation, tier_rows: dict[str, tuple[str, str]]
+) -> CaseEvaluationOut:
+    req_text = {r.id: r.text for r in c.request.requirements}
+    quotes = []
+    for q in c.quotes:
+        e = ev.quotes.get(q.id)
+        if e is None:
+            continue
+        sup = c.suppliers[q.supplier]
+        required = {
+            v.removeprefix("option:"): k
+            for k, v in q.requirements.items()
+            if v.startswith("option:")
+        }
+        quotes.append(
+            QuoteEvalOut(
+                id=q.id,
+                supplier=SupplierBrief(
+                    code=sup.code,
+                    name=sup.name,
+                    rank=sup.rank,
+                    on_time_rate=sup.on_time_rate,
+                    status=sup.status,
+                ),
+                format=q.format,
+                format_label=FORMAT_LABEL.get(q.format, q.format),
+                channel=q.channel,
+                quote_no=q.quote_no,
+                issued_on=q.issued_on,
+                valid_until=q.valid_until,
+                delivery_kind=q.delivery.kind,
+                lines=[LineOut(**line.model_dump()) for line in q.lines],
+                options=[
+                    OptionOut(
+                        id=o.id,
+                        name=o.name,
+                        unit_price=o.unit_price,
+                        quantity=o.quantity,
+                        required_for=req_text.get(required[o.id]) if o.id in required else None,
+                    )
+                    for o in q.options
+                ],
+                headline=e.headline,
+                order_quantity=e.order_quantity,
+                breakdown=[CostItemOut(label=i.label, amount=i.amount) for i in e.breakdown],
+                total=e.total,
+                total_lower_bound=e.total_lower_bound,
+                arrival=e.arrival,
+                missing_fields=e.missing_fields,
+                eligible=e.eligible,
+                status=_status(q.id, e, ev),
+                findings=[_finding(f) for f in e.findings.values()],
+            )
+        )
+    tier_title, approver = tier_rows.get(ev.tier or "", (None, None))
+    r = ev.recommendation
+    return CaseEvaluationOut(
+        judge_date=ev.judge_date,
+        rules=[RuleOut(id=x.id, article=x.article, title=x.title, level=x.level) for x in RULES],
+        budget_amount=c.request.budget_amount, desired_date=c.request.desired_date,
+        quantity=c.request.quantity, unit=c.request.unit,
+        quotes=quotes,
+        case_findings=[_finding(f) for f in ev.case_findings.values()],
+        recommendation=RecommendationOut(quote_id=r.quote_id, total=r.total, hold=r.hold,
+                                         out_of_scope=r.out_of_scope, reason=r.reason, priority=r.priority,
+                                         cheapest_quote_id=r.cheapest_quote_id, premium=r.premium),
+        decision_amount=ev.decision_amount, tier=ev.tier, tier_title=tier_title, approver_name=approver,
+        aggregation=AggregationOut(case_nos=ev.aggregation[0], combined_total=ev.aggregation[1])
+        if ev.aggregation else None,
+        headline_cheapest=ev.headline_cheapest,
+    )  # fmt: skip
+
+
+async def judge_date_for(db: AsyncSession, case: Case) -> date:
+    """決裁済みの案件は決裁した日の判定を見せる（その後の有効期限切れなどで結果が変わらないように）。"""
+    approved_at = await db.scalar(
+        select(CaseEvent.at).where(
+            CaseEvent.case_id == case.id, CaseEvent.type == "approval.approved"
+        )
+    )
+    return approved_at.astimezone(clock.TOKYO).date() if approved_at else clock.today()
+
+
+@router.get("/{case_no}/evaluation", response_model=CaseEvaluationOut)
+async def case_evaluation(case_no: str, db: Db, user: CurrentUser) -> CaseEvaluationOut:
+    case = await db.scalar(visible_cases(user).where(Case.case_no == case_no))
+    if case is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "案件が見つかりません")
+    c, _ = await build_input(db, case)
+    ev = evaluate(c, await judge_date_for(db, case))
+    tier_rows = {
+        t.tier: (t.title, name)
+        for t, name in (
+            await db.execute(
+                select(ApprovalTier, User.name).join(User, User.id == ApprovalTier.approver_id)
+            )
+        ).all()
+    }
+    return to_out(c, ev, tier_rows)
+
+
+class CheckTally(BaseModel):
+    passed: int
+    warn: int
+    fail: int
+    missing: int
+
+
+class CaseOverviewOut(BaseModel):
+    case_no: str
+    quotes: int
+    recommended_supplier: str | None
+    recommended_total: int | None
+    hold: bool
+    out_of_scope: bool
+    reason: str
+    tier: str | None
+    tally: CheckTally
+    # 推薦した見積と案件全体で「要確認」になった検査の名前（人が確かめること）
+    attention: list[str]
+    # 規程で選定の対象から外れた見積の数
+    excluded: int
+
+
+def _tally(ev: CaseEvaluation) -> CheckTally:
+    results = [f.result for f in ev.case_findings.values()]
+    for q in ev.quotes.values():
+        results += [f.result for f in q.findings.values()]
+    return CheckTally(
+        passed=results.count("pass"),
+        warn=results.count("warn"),
+        fail=results.count("fail") + results.count("out_of_scope"),
+        missing=results.count("missing"),
+    )
+
+
+@router.get("/-/overview", response_model=list[CaseOverviewOut])
+async def cases_overview(db: Db, user: CurrentUser) -> list[CaseOverviewOut]:
+    """一覧・ダッシュボード用：案件ごとの判定の要約。"""
+    today = clock.today()
+    out = []
+    for case in (await db.scalars(visible_cases(user).order_by(Case.case_no))).unique():
+        c, _ = await build_input(db, case)
+        ev = evaluate(c, await judge_date_for(db, case) if case.status == "approved" else today)
+        r = ev.recommendation
+        out.append(
+            CaseOverviewOut(
+                case_no=case.case_no,
+                quotes=len(c.quotes),
+                recommended_supplier=c.suppliers[ev.quotes[r.quote_id].supplier].name
+                if r.quote_id
+                else None,
+                recommended_total=r.total,
+                hold=r.hold,
+                out_of_scope=r.out_of_scope,
+                reason=r.reason,
+                tier=ev.tier,
+                tally=_tally(ev),
+                attention=[f.title for f in ev.case_findings.values() if f.result == "warn"]
+                + (
+                    [f.title for f in ev.quotes[r.quote_id].findings.values() if f.result == "warn"]
+                    if r.quote_id
+                    else []
+                ),
+                excluded=sum(
+                    1
+                    for q in ev.quotes.values()
+                    if any(f.result == "fail" for f in q.findings.values())
+                ),
+            )
+        )
+    return out

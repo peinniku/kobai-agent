@@ -1,0 +1,7 @@
+{
+  "plugins": ["react", "typescript", "unicorn", "jsx-a11y"],
+  "rules": {
+    "react/only-export-components": "off",
+    "jsx-a11y/prefer-tag-over-role": "off"
+  }
+}

@@ -1,0 +1,44 @@
+# `docker compose up --build` で全体が起動する → http://localhost:8080
+# 開発時は `docker compose up -d db` で DB だけ起動し、API と画面は手元で動かす（README 参照）。
+name: kobai
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kobai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kobai}
+      POSTGRES_DB: kobai
+      TZ: Asia/Tokyo
+    ports: ["127.0.0.1:${DB_PORT:-54329}:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kobai -d kobai"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment:
+      KOBAI_ENV: ${KOBAI_ENV:-dev}
+      KOBAI_DATABASE_URL: postgresql+asyncpg://kobai:${POSTGRES_PASSWORD:-kobai}@db:5432/kobai
+      KOBAI_DEMO_PASSWORD: ${KOBAI_DEMO_PASSWORD:-kobai-demo}
+    depends_on:
+      db: {condition: service_healthy}
+    restart: unless-stopped
+
+  web:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports: ["${WEB_PORT:-8080}:80"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+
+volumes:
+  db-data:

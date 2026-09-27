@@ -1,0 +1,112 @@
+case_no: REQ-2026-0512
+title: ノート PC 14 インチ（法人モデル）
+department: D-IS
+requester: harada
+buyer: mizuno
+created_on: 2026-09-18
+status: comparing
+request:
+  product: P-1001
+  category: IT-PC
+  quantity: 15
+  unit: 台
+  desired_date: 2026-10-23
+  delivery_location: 本社（横浜）
+  budget_account: 情報機器費
+  budget_amount: 2300000
+  estimated_unit_price: 145000
+  requirements:
+    - {id: memory, text: メモリ 16GB 以上}
+    - {id: ssd, text: SSD 512GB 以上}
+    - {id: os, text: Windows 11 Pro}
+    - {id: warranty, text: 3 年オンサイト保証（翌営業日対応）}
+  priorities: [納期]
+  note: 新入社員と更新対象者向け。10 月末の配属に間に合わせたい。
+
+quotes:
+  - id: Q-0512-01
+    supplier: SUP-101
+    format: xlsx
+    channel: mail
+    quote_no: AB-26-0918
+    issued_on: 2026-09-25
+    valid_until: 2026-10-23
+    lines:
+      - {description: "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）", unit_price: 148000, quantity: 15, amount: 2220000}
+    stated_subtotal: 2220000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-16}
+    requirements: {memory: base, ssd: base, os: base, warranty: base}
+    options: []
+    document:
+      remarks:
+        - 3年間オンサイト保守（翌営業日訪問）を含みます。
+        - 送料無料。
+      delivery_text: 2026年10月16日 貴社着
+
+  - id: Q-0512-02
+    supplier: SUP-102
+    format: pdf
+    channel: mail
+    quote_no: TL-2609-0457
+    issued_on: 2026-09-24
+    valid_until: 2026-10-23
+    lines:
+      - {description: "ビジネスノートPC 14インチ（Core Ultra 5・メモリ16GB・SSD512GB・Windows 11 Pro）", unit_price: 136000, quantity: 15, amount: 2040000}
+    stated_subtotal: 2040000
+    shipping: {mode: separate, amount: 15000}
+    delivery: {kind: shipment, date: 2026-10-14}
+    requirements: {memory: base, ssd: base, os: base, warranty: "option:ext-warranty"}
+    options:
+      - {id: ext-warranty, name: 3年オンサイト保証延長（翌営業日）, unit_price: 19000, quantity: 15}
+      - {id: kitting, name: キッティング（初期設定・資産ラベル貼付）, unit_price: 5000, quantity: 15}
+    document:
+      warranty_text: メーカー標準保証1年（引取修理）
+      remarks:
+        - ※送料別途 15,000円（税抜）を申し受けます。
+        - ご希望に応じて下記オプションを承ります。
+      delivery_text: 2026年10月14日 出荷予定
+      sales_copy: 今なら旧PC下取りキャンペーン実施中！詳しくは担当までお問い合わせください。
+      traps: [合計欄は本体のみ, 送料は備考欄だけ, 営業文言を値引きと読まない]
+
+  - id: Q-0512-03
+    supplier: SUP-110
+    format: mail_body_en
+    channel: mail
+    quote_no: GTS-Q-26-1187
+    issued_on: 2026-09-28
+    valid_until: 2026-10-28
+    lines:
+      - {description: "14\" Business Notebook (Core Ultra 5, 16GB RAM, 512GB SSD, Windows 11 Pro) incl. 3-year on-site NBD warranty", unit_price: 142000, quantity: 15, amount: 2130000}
+    stated_subtotal: 2130000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-20}
+    requirements: {memory: base, ssd: base, os: base, warranty: base}
+    options: []
+    document:
+      language: en
+      delivery_text: "Delivery: to your Yokohama office by Oct 20, 2026"
+      remarks:
+        - "Shipping: included"
+        - "Currency: JPY, excluding consumption tax"
+        - "This quotation is valid for 30 days."
+
+expected:
+  judge_date: 2026-10-01
+  quotes:
+    Q-0512-01:
+      total: 2220000
+      arrival: 2026-10-16
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+    Q-0512-02:
+      total: 2340000
+      arrival: 2026-10-16
+      findings: {R-A5: fail, R-B1: pass, R-B2: pass, R-B3: warn, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+    Q-0512-03:
+      total: 2130000
+      arrival: 2026-10-20
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: pass, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: pass}
+  case_findings: {R-A1: pass, R-A2: pass, R-A4: pass}
+  recommendation: {quote: Q-0512-01, total: 2220000}  # 納期優先（GTS は 90,000 円安いが 4 日遅い）
+  tier: T2
+  headline_cheapest: Q-0512-02

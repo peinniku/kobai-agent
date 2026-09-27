@@ -1,0 +1,179 @@
+import { useQuery } from "@tanstack/react-query";
+import { CalendarClock, type LucideIcon, Package, Wallet } from "lucide-react";
+import { Link, useParams } from "@tanstack/react-router";
+import type { Schemas } from "@/api/client";
+import { useCrumbs } from "@/components/shell/crumbs";
+import { StatusBadge } from "@/components/ui/Badge";
+import { Panel } from "@/components/ui/Panel";
+import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
+import { dueLabel, formatDateLong, formatDateShort, formatDateTime, formatNumber } from "@/lib/format";
+import { q } from "@/lib/queries";
+import { useAuth } from "@/lib/auth";
+import { useToday } from "@/lib/today";
+import { CaseNo, DueText, isOpen } from "./common";
+import { QuoteTable } from "./compare/QuoteTable";
+import { Recommendation } from "./compare/Recommendation";
+
+type CaseDetail = Schemas["CaseDetailOut"];
+
+const TIER_SHORT: Record<string, string> = { T1: "課長", T2: "部長", T3: "本部長", T4: "取締役" };
+
+function describe(e: CaseDetail["events"][number]): string {
+  switch (e.type) {
+    case "case.requested":
+      return "購買依頼を受け付けました";
+    case "case.assigned":
+      return "購買担当を割り当てました";
+    case "approval.approved":
+      return `${TIER_SHORT[String(e.data.tier)] ?? "決裁者"}が承認しました（${formatNumber(Number(e.data.amount))}円）`;
+    default:
+      return e.type;
+  }
+}
+
+// 折り返す幅（スマホ）では区切り点を出さない。行末に点だけ残るのを防ぐ
+const Dot = () => <span aria-hidden className="hidden size-[3px] rounded-full bg-line-2 sm:block" />;
+
+function Fact({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: string; value: string; sub?: string }) {
+  return (
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 px-3.5 py-3 sm:block sm:rounded-lg sm:bg-panel-2">
+      <dt className="flex items-center gap-1.5 text-xs text-ink-3">
+        <Icon className="size-3.5 shrink-0" aria-hidden />
+        {label}
+      </dt>
+      <dd className="num text-right text-base font-semibold text-ink sm:mt-1 sm:text-left">{value}</dd>
+      {sub && <dd className="col-start-2 truncate text-right text-xs text-ink-2 sm:text-left">{sub}</dd>}
+    </div>
+  );
+}
+
+export function CaseDetailPage() {
+  const { caseNo } = useParams({ from: "/app/cases/$caseNo" });
+  useCrumbs([<Link key="l" to="/cases" className="hover:text-ink">案件</Link>, caseNo], caseNo);
+  const today = useToday();
+  const detail = useQuery(q.case(caseNo));
+  const ev = useQuery(q.evaluation(caseNo));
+  const { user } = useAuth();
+  const canAct = user?.role === "buyer";
+
+  if (detail.isPending) {
+    return (
+      <div role="status" aria-label="読み込み中" className="space-y-5">
+        <Skeleton className="h-8 w-80" />
+        <Skeleton className="h-36 w-full rounded-xl" />
+        <Skeleton className="h-[420px] w-full rounded-xl" />
+      </div>
+    );
+  }
+  if (detail.isError) return <ErrorState error={detail.error} onRetry={() => detail.refetch()} />;
+  const c = detail.data;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+      <header className="min-w-0">
+        <h1 className="text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">{c.title}</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-2 sm:gap-x-2.5">
+          <StatusBadge status={c.status} label={c.status_label} />
+          <CaseNo value={c.case_no} />
+          <Dot />
+          <span>{c.department_name}</span>
+          <Dot />
+          <span>担当 {c.buyer?.name ?? "未割当"}</span>
+          <Dot />
+          <span className="num whitespace-nowrap">
+            希望納期 {formatDateLong(c.desired_date)}
+            {isOpen(c.status) && <DueText today={today} date={c.desired_date} />}
+          </span>
+        </div>
+      </header>
+      </div>
+
+      {ev.isPending ? (
+        <Skeleton className="h-36 w-full rounded-xl" />
+      ) : ev.isError ? (
+        <ErrorState error={ev.error} onRetry={() => ev.refetch()} />
+      ) : (
+        <div className="appear space-y-5">
+          <Recommendation ev={ev.data} canAct={canAct} />
+          {ev.data.quotes.length > 0 ? (
+            <QuoteTable ev={ev.data} />
+          ) : (
+            !ev.data.recommendation.out_of_scope && (
+              <Panel title="見積の比較">
+                <EmptyState title="見積はまだ届いていません">仕入先から見積が届くと、ここで総調達コストと規程の検査を見比べられます。</EmptyState>
+              </Panel>
+            )
+          )}
+        </div>
+      )}
+
+      <section className="overflow-hidden rounded-xl bg-panel shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="p-5">
+          <h2 className="text-base font-semibold text-ink">購買依頼</h2>
+          {/* 判断に効く 3 つの事実は大きく */}
+          {/* スマホでは 1 枚の面に行で並べ、広い画面では 3 枚のタイルに */}
+          <dl className="mt-3 grid divide-y divide-line rounded-lg bg-panel-2 sm:grid-cols-3 sm:gap-2 sm:divide-y-0 sm:bg-transparent">
+            <Fact icon={Wallet} label="予算" value={`${formatNumber(c.budget_amount)}円`} sub={c.budget_account} />
+            <Fact
+              icon={CalendarClock}
+              label="希望納期"
+              value={formatDateShort(c.desired_date)}
+              sub={isOpen(c.status) ? dueLabel(today, c.desired_date).text : undefined}
+            />
+            <Fact icon={Package} label="数量" value={`${c.quantity.toLocaleString()} ${c.unit}`} sub={c.delivery_location} />
+          </dl>
+          <div className="mt-4">
+            <div className="text-xs text-ink-3">必須条件</div>
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {c.requirements.map((r) => (
+                <li key={r.key} className="rounded-md bg-sunken px-2 py-1 text-sm text-ink">
+                  {r.text}
+                </li>
+              ))}
+              {c.priorities.map((p) => (
+                <li key={p} className="rounded-md bg-accent-soft px-2 py-1 text-sm text-accent-ink">
+                  優先：{p}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <dl className="mt-4 grid grid-cols-[5rem_1fr] gap-x-4 gap-y-1.5 text-sm">
+            <dt className="text-ink-3">品目</dt>
+            <dd className="text-ink">
+              {c.product_name} <span className="font-mono text-xs whitespace-nowrap text-ink-3">{c.product_code}</span>
+            </dd>
+            <dt className="text-ink-3">依頼者</dt>
+            <dd className="text-ink">{c.requester.name}</dd>
+            {c.note && (
+              <>
+                <dt className="text-ink-3">補足</dt>
+                <dd className="text-ink">{c.note}</dd>
+              </>
+            )}
+          </dl>
+        </div>
+        <aside aria-label="経過" className="border-t border-line bg-panel-2 p-5 lg:border-t-0 lg:border-l">
+          <h2 className="text-sm font-semibold text-ink">経過</h2>
+          <ol className="mt-3">
+            {c.events.map((e, i) => (
+              <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
+                <span aria-hidden className="relative flex w-3 justify-center pt-1.5">
+                  <span className="size-2 rounded-full bg-ink-3" />
+                  {i < c.events.length - 1 && <span className="absolute top-4 bottom-[-4px] w-px bg-line-2" />}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm text-ink">{describe(e)}</div>
+                  <div className="num text-xs text-ink-3">
+                    {formatDateTime(e.at)}
+                    {e.actor && `・${e.actor.name}`}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </section>
+    </div>
+  );
+}

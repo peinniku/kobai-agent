@@ -1,0 +1,115 @@
+case_no: REQ-2026-0525
+title: ニトリル手袋 M 100 枚入
+department: D-QA
+requester: takano
+buyer: kitamura
+created_on: 2026-09-25
+status: comparing
+request:
+  product: P-4001
+  category: PPE
+  quantity: 200
+  unit: 箱
+  desired_date: 2026-10-16
+  delivery_location: 本社（横浜）
+  budget_account: 保護具費
+  budget_amount: 180000
+  estimated_unit_price: 780
+  requirements:
+    - {id: size, text: M サイズ}
+    - {id: powder, text: パウダーフリー}
+    - {id: pack, text: 100 枚入}
+  priorities: []
+
+quotes:
+  - id: Q-0525-01
+    supplier: SUP-109
+    format: pdf
+    channel: upload
+    quote_no: SW-26-1033
+    issued_on: 2026-09-28
+    valid_until: 2026-10-28
+    lines:
+      - {description: "ニトリルグローブ パウダーフリー Mサイズ 100枚入", unit_price: 780, quantity: 200, amount: 156000}
+    stated_subtotal: 156000
+    shipping: {mode: included}
+    delivery: {kind: unspecified, text: 別途ご相談}
+    requirements: {size: base, powder: base, pack: base}
+    options: []
+    document:
+      delivery_text: 納期：別途ご相談
+
+  - id: Q-0525-02
+    supplier: SUP-114
+    format: xlsx
+    channel: upload
+    quote_no: UNI-0929-07
+    issued_on: 2026-09-29
+    valid_until: 2026-10-29
+    lines:
+      - {description: "ニトリル手袋 PF M 100枚/箱", unit_price: 740, quantity: 200, amount: 148000}
+    stated_subtotal: 148000
+    shipping: {mode: unspecified}
+    delivery: {kind: arrival, date: 2026-10-08}
+    requirements: {size: base, powder: base, pack: base}
+    options: []
+    document:
+      traps: [送料の行そのものがない]
+
+expected:
+  judge_date: 2026-10-01
+  quotes:
+    Q-0525-01:
+      total: 156000
+      arrival: null
+      missing_fields: [delivery]
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: missing, R-B4: pass, R-B5: pass, R-B6: missing, R-B7: pass, R-B8: pass, R-B9: pass}
+    Q-0525-02:
+      total: null
+      total_lower_bound: 148000
+      arrival: 2026-10-08
+      missing_fields: [shipping]
+      findings: {R-A5: missing, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: missing, R-B5: pass, R-B6: missing, R-B7: pass, R-B8: pass, R-B9: pass}
+  case_findings: {R-A1: pass, R-A2: pass, R-A4: pass}
+  recommendation: {hold: true}
+  tier: T1
+
+# 照会の回答シナリオ（仕入先シミュレータと評価で使う）
+inquiry_scenarios:
+  default:
+    replies:
+      Q-0525-01:
+        text: 10月9日着でお届け可能です。
+        patch: {delivery: {kind: arrival, date: 2026-10-09}}
+      Q-0525-02:
+        text: 送料は6,600円（税抜）となります。
+        patch: {shipping: {mode: separate, amount: 6600}}
+    expected:
+      totals: {Q-0525-01: 156000, Q-0525-02: 154600}
+      recommendation: {quote: Q-0525-02, total: 154600}
+      tier: T1
+  shipping_flips:
+    replies:
+      Q-0525-01:
+        text: 10月9日着でお届け可能です。
+        patch: {delivery: {kind: arrival, date: 2026-10-09}}
+      Q-0525-02:
+        text: 送料は9,000円（税抜）となります。
+        patch: {shipping: {mode: separate, amount: 9000}}
+    expected:
+      totals: {Q-0525-01: 156000, Q-0525-02: 157000}
+      recommendation: {quote: Q-0525-01, total: 156000}
+      tier: T1
+  late_delivery:
+    replies:
+      Q-0525-01:
+        text: 最短で10月20日着となります。
+        patch: {delivery: {kind: arrival, date: 2026-10-20}}
+      Q-0525-02:
+        text: 送料は6,600円（税抜）となります。
+        patch: {shipping: {mode: separate, amount: 6600}}
+    expected:
+      totals: {Q-0525-01: 156000, Q-0525-02: 154600}
+      recommendation: {quote: Q-0525-02, total: 154600}
+      failing: {Q-0525-01: [R-B3]}
+      tier: T1

@@ -1,0 +1,58 @@
+case_no: REQ-2026-0537
+title: 事務用品セット（筆記具・ファイル類）
+department: D-GA
+requester: koike
+buyer: kitamura
+created_on: 2026-09-30
+status: comparing
+request:
+  product: P-6001
+  category: OFS
+  quantity: 1
+  unit: 式
+  desired_date: 2026-10-09
+  delivery_location: 本社 1F 総務課
+  budget_account: 事務用品費
+  budget_amount: 80000
+  estimated_unit_price: 70000
+  requirements:
+    - {id: items, text: 別紙の品目・数量のとおり}
+  priorities: []
+
+quotes:
+  - id: Q-0537-01
+    supplier: SUP-115
+    format: html
+    channel: upload
+    quote_no: MJ-W-260930-44
+    issued_on: 2026-09-30
+    valid_until: 2026-10-14
+    lines:
+      - {description: ゲルインクボールペン 0.5mm 黒 10本入, unit_price: 480, quantity: 20, amount: 9600}
+      - {description: A4 フラットファイル 10冊入, unit_price: 1150, quantity: 16, amount: 18400}
+      - {description: 付箋 75×75 20冊入, unit_price: 1300, quantity: 10, amount: 13000}
+      - {description: "PPC用紙 A4 5,000枚/箱", unit_price: 2700, quantity: 8, amount: 21600}
+      - {description: クリアホルダー A4 100枚入, unit_price: 1080, quantity: 5, amount: 5400}
+    stated_subtotal: 68400
+    lines_are_set: true   # 明細の合計が「1 式」の本体価格
+    shipping: {mode: free_over, threshold: 5000}
+    delivery: {kind: arrival, date: 2026-10-06}
+    requirements: {items: base}
+    options: []
+    document:
+      remarks: [5,000円以上のご注文で送料無料]
+      traps: [小計の誤記（明細の合計は 68,000）]
+
+expected:
+  judge_date: 2026-10-01
+  quotes:
+    Q-0537-01:
+      total: 68000
+      arrival: 2026-10-06
+      findings: {R-A5: pass, R-B1: pass, R-B2: pass, R-B3: pass, R-B4: na, R-B5: pass, R-B6: pass, R-B7: pass, R-B8: pass, R-B9: warn}
+  case_findings: {R-A1: pass, R-A2: pass, R-A4: pass}
+  rfq_candidates:
+    include: [SUP-104, SUP-115]
+    exclude: {SUP-112: R-B1}
+  recommendation: {quote: Q-0537-01, total: 68000}
+  tier: T1
