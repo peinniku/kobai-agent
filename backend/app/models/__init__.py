@@ -1,6 +1,7 @@
 """全 ORM モデル。Alembic が metadata を集めるため、ここで import しておく。"""
 
 from app.models.base import Base
+from app.models.ingest import QuoteDocument, QuoteExtraction
 from app.models.llm import LlmCall
 from app.models.master import (
     ApprovalTier,
@@ -29,6 +30,8 @@ __all__ = [
     "LlmCall",
     "Product",
     "PurchaseOrder",
+    "QuoteDocument",
+    "QuoteExtraction",
     "Role",
     "Supplier",
     "SupplierEvaluation",

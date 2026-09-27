@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Sequence
 from contextlib import suppress
+from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel
 
@@ -29,7 +31,6 @@ from app.domain.schema import (
     ShippingIncluded,
     ShippingSeparate,
     ShippingUnspecified,
-    Supplier,
 )
 from app.ingest.preprocess import normalize_for_match
 
@@ -215,7 +216,22 @@ def _corp_key(name: str) -> str:
     return _CORP.sub("", unicodedata.normalize("NFKC", name)).lower()
 
 
-def match_supplier(name: str, suppliers: list[Supplier]) -> str | None:
+class SupplierLike(Protocol):
+    """仕入先マスタ（YAML の型でも DB の行でもよい）。"""
+
+    code: str
+    name: str
+    name_en: str | None
+
+
+@dataclass
+class SupplierRef:
+    code: str
+    name: str
+    name_en: str | None
+
+
+def match_supplier(name: str, suppliers: Sequence[SupplierLike]) -> str | None:
     key = _corp_key(name)
     if not key:
         return None
@@ -302,7 +318,7 @@ def build_draft(
     document_text: str | None,
     request_unit: str,
     requirement_ids: list[str],
-    suppliers: list[Supplier],
+    suppliers: Sequence[SupplierLike],
 ) -> QuoteDraft:
     r = _Reader(document_text)
     d = QuoteDraft()

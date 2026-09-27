@@ -19,3 +19,6 @@ dist/
 
 # 設計確認用のスクリーンショット（scripts/capture.mjs で再生成できる）
 .impeccable/review/
+
+# 見積の原本の保存先（開発時）
+backend/var/

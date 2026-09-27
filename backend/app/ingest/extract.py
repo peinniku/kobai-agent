@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Any
 
 from app.core.config import Settings
-from app.domain.schema import PurchaseRequest, Supplier
-from app.ingest.normalize import QuoteDraft, build_draft
+from app.domain.schema import PurchaseRequest
+from app.ingest.normalize import QuoteDraft, SupplierLike, build_draft
 from app.ingest.preprocess import PREPROCESS_VERSION, DocumentView, preprocess
 from app.ingest.prompt import PROMPT_VERSION, SCHEMA, SYSTEM, build_parts, request_context
 from app.llm.service import LLMService, Mode
@@ -36,9 +36,12 @@ class DateTranslation:
         if isinstance(obj, str):
             if self._ISO.match(obj):
                 return self.shift(date.fromisoformat(obj)).isoformat()
-            for before in sorted(self.substitutions, key=len, reverse=True):
-                obj = obj.replace(before, self.substitutions[before])
-            return obj
+            if not self.substitutions:
+                return obj
+            # 一度に置き換える（順に置き換えると、置き換えた後の日付がまた別の日付に置き換わる）
+            keys = sorted(self.substitutions, key=len, reverse=True)
+            pattern = re.compile("|".join(re.escape(k) for k in keys))
+            return pattern.sub(lambda m: self.substitutions[m.group()], obj)
         return obj
 
 
@@ -81,7 +84,7 @@ async def extract_quote(
     filename: str,
     data: bytes,
     request: PurchaseRequest,
-    suppliers: list[Supplier],
+    suppliers: Sequence[SupplierLike],
     llm: LLMService,
     settings: Settings,
     mode: Mode = "auto",

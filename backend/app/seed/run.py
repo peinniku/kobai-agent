@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from datetime import UTC, date, datetime, time
+from typing import Any
 
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,6 +21,7 @@ from app.core.config import get_settings
 from app.core.db import get_sessionmaker
 from app.core.security import hash_password
 from app.domain.loader import World, load_world
+from app.ingest.fixtures import demo_truth, seed_documents
 from app.models import (
     AppMeta,
     ApprovalTier,
@@ -27,7 +29,6 @@ from app.models import (
     BudgetAccount,
     Case,
     CaseEvent,
-    CaseQuote,
     CaseRequirement,
     Category,
     Department,
@@ -179,16 +180,14 @@ async def seed(session: AsyncSession, world: World, on: date | None = None) -> D
                           data={"tier": a.tier, "amount": a.amount, "quote": a.selected_quote})
             )  # fmt: skip
         session.add_all(events)
+        truths: dict[str, dict[str, Any]] = {}
         for q in c.quotes:
-            data = q.model_dump(mode="json", exclude={"document"})
-            data["issued_on"] = d(q.issued_on).isoformat()
-            data["valid_until"] = d(q.valid_until).isoformat() if q.valid_until else None
-            if q.delivery.kind != "unspecified":
-                data["delivery"]["date"] = d(q.delivery.date).isoformat()
-            session.add(
-                CaseQuote(case_id=case.id, key=q.id, supplier_code=q.supplier,
-                          received_at=_at(d(q.issued_on), 14), data=data)
-            )  # fmt: skip
+            truths[q.id] = demo_truth(q, d)
+        # 見積は原本の取り込みを通して作る（原本・読み取り・出所がそろう）
+        await seed_documents(
+            session, world, c, case, d, truths,
+            at={q.id: _at(d(q.issued_on), 14) for q in c.quotes}, settings=settings,
+        )  # fmt: skip
 
     session.add(
         AppMeta(key="demo", value={

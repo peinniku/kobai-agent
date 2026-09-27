@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     # 費用の推定に使う為替（円／ドル）
     usd_jpy: float = 150.0
 
+    # 見積の原本を置く場所
+    storage_dir: Path = Path(__file__).resolve().parents[2] / "var" / "storage"
+
     @property
     def replay_dir(self) -> Path:
         return self.domain_dir / "replays"

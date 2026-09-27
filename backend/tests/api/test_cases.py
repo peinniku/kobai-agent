@@ -13,7 +13,10 @@ async def test_list_and_detail(client: AsyncClient) -> None:
     assert d["status_label"] == "確認・比較中"
     assert d["desired_date"] == "2026-10-23"
     assert [r["key"] for r in d["requirements"]] == ["memory", "ssd", "os", "warranty"]
-    assert [e["type"] for e in d["events"]] == ["case.requested", "case.assigned"]
+    # 見積 3 通は原本の取り込みを通して入る
+    assert [e["type"] for e in d["events"]] == ["case.requested", "case.assigned"] + [
+        "quote.received"
+    ] * 3
 
 
 async def test_filter_by_status(client: AsyncClient) -> None:

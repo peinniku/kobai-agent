@@ -208,3 +208,48 @@ async def test_recorded_answer_is_translated_to_demo_dates(
         assert d.delivery.date == mapper(quote.delivery.date)  # type: ignore[union-attr]
     if out.view.kind == "text":
         assert all(s.verified for s in d.sources.values())
+
+
+def test_date_translation_replaces_all_dates_at_once() -> None:
+    from datetime import date, timedelta
+
+    from app.ingest.extract import DateTranslation
+
+    # 10/23 → 10/20 と 10/20 → 10/15 が両方あるとき、10/23 は 10/20 で止まる（連鎖しない）
+    t = DateTranslation(
+        {"2026年10月23日": "2026年10月20日", "2026年10月20日": "2026年10月15日"},
+        lambda d: d - timedelta(days=3),
+    )
+    assert (
+        t.apply("有効期限 2026年10月23日・納期 2026年10月20日")
+        == "有効期限 2026年10月20日・納期 2026年10月15日"
+    )
+    assert t.apply({"v": "2026-10-23"}) == {"v": date(2026, 10, 20).isoformat()}
+
+
+@pytest.mark.parametrize("demo_day", ["2026-09-28", "2026-12-25", "2027-03-01", "2027-07-15"])
+def test_seeded_reading_matches_the_demo_truth_on_any_day(demo_day: str) -> None:
+    """シードの流れ（基準日の答え → デモの日付へ置き換え → 検証）が、どの日でも正解と一致する。"""
+    from datetime import date
+
+    from app.ingest.extract import DateTranslation
+    from app.ingest.fixtures import _differs, demo_truth
+    from app.ingest.normalize import SupplierRef, build_draft
+    from app.seed.dates import DateMapper
+
+    mapper = DateMapper(WORLD.company.anchor, date.fromisoformat(demo_day))
+    sup = [SupplierRef(s.code, s.name, s.name_en) for s in WORLD.suppliers]
+    for case, q in CASE_QUOTES:
+        anchor, shifted = render(WORLD, case, q), render(WORLD, case, q, mapper)
+        view = preprocess(shifted.filename, shifted.content)
+        answer = oracle_answer(WORLD, case, q, preprocess(anchor.filename, anchor.content))
+        draft = build_draft(
+            DateTranslation(shifted.substitutions, mapper).apply(answer),
+            document_text=view.plain_text() if view.kind == "text" else None,
+            request_unit=case.request.unit,
+            requirement_ids=[r.id for r in case.request.requirements],
+            suppliers=sup,
+        )
+        truth = Quote.model_validate({**demo_truth(q, mapper), "id": q.id})
+        assert _differs(draft, truth) == {}, q.id
+        assert draft.key_issues == [], (q.id, draft.key_issues)

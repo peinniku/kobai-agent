@@ -245,6 +245,191 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{case_no}/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Quotes */
+        get: operations["list_quotes_api_cases__case_no__quotes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Documents
+         * @description 原本を受け付けてすぐ返す。読み取りは裏で進める（一覧を問い合わせると状態が分かる）。
+         */
+        post: operations["upload_documents_api_cases__case_no__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/quotes/{key}/extraction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Extraction */
+        get: operations["get_extraction_api_cases__case_no__quotes__key__extraction_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/quotes/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Quote
+         * @description 確認中の見積の値を直す。直した後の総調達コストと判定をその場で返す。
+         */
+        patch: operations["edit_quote_api_cases__case_no__quotes__key__patch"];
+        trace?: never;
+    };
+    "/api/cases/{case_no}/quotes/{key}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Quote
+         * @description 確認済みにして比較に入れる。
+         */
+        post: operations["confirm_quote_api_cases__case_no__quotes__key__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/quotes/{key}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Quote */
+        post: operations["cancel_quote_api_cases__case_no__quotes__key__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/quotes/{key}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Quote */
+        post: operations["restore_quote_api_cases__case_no__quotes__key__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{document_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document File */
+        get: operations["document_file_api_documents__document_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{document_id}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Document View
+         * @description 前処理したテキストと位置（確認画面で、出所をハイライトするため）。
+         */
+        get: operations["document_view_api_documents__document_id__view_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{document_id}/pages/{n}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Document Page
+         * @description スキャンの原本の n 枚目（1 から）を JPEG で。
+         */
+        get: operations["document_page_api_documents__document_id__pages__n__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -327,6 +512,14 @@ export interface components {
             title: string;
             /** Approver Name */
             approver_name: string;
+        };
+        /** Body_upload_documents_api_cases__case_no__documents_post */
+        Body_upload_documents_api_cases__case_no__documents_post: {
+            /**
+             * Files
+             * @description 見積の原本（複数可）
+             */
+            files: string[];
         };
         /** BudgetOut */
         BudgetOut: {
@@ -534,6 +727,67 @@ export interface components {
             /** Accounts */
             accounts: components["schemas"]["DemoAccount"][];
         };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Id */
+            id: number;
+            /** Filename */
+            filename: string;
+            /** Media Type */
+            media_type: string;
+            /** Format */
+            format: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "image" | "unsupported";
+            /** Size */
+            size: number;
+            /** Pages */
+            pages: number;
+        };
+        /** DocumentViewOut */
+        DocumentViewOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "image" | "unsupported";
+            /** Format */
+            format: string | null;
+            /** Segments */
+            segments: components["schemas"]["SegmentOut"][];
+            /** Pages */
+            pages: number;
+            /** Error */
+            error?: string | null;
+        };
+        /** EditIn */
+        EditIn: {
+            /** Path */
+            path: string;
+            /** Value */
+            value: unknown;
+        };
+        /** EditOut */
+        EditOut: {
+            /** Path */
+            path: string;
+            /** Value */
+            value: unknown;
+            /** Before */
+            before: unknown;
+            /** By */
+            by: string;
+            /** At */
+            at: string;
+        };
+        /** EditsIn */
+        EditsIn: {
+            /** Edits */
+            edits: components["schemas"]["EditIn"][];
+        };
         /** EvaluationOut */
         EvaluationOut: {
             /**
@@ -566,6 +820,56 @@ export interface components {
             data: {
                 [key: string]: unknown;
             };
+        };
+        /** ExtractionMetaOut */
+        ExtractionMetaOut: {
+            /** Source */
+            source: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Model */
+            model: string | null;
+            /** Model Version */
+            model_version: string | null;
+            /** Escalated */
+            escalated: boolean;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Cost Jpy */
+            cost_jpy: number | null;
+            /** Latency Ms */
+            latency_ms: number;
+        };
+        /** ExtractionOut */
+        ExtractionOut: {
+            /** Key */
+            key: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reading" | "review" | "active" | "cancelled";
+            /** Error */
+            error: string | null;
+            document: components["schemas"]["DocumentOut"];
+            /** Draft */
+            draft: {
+                [key: string]: unknown;
+            };
+            /** Issues */
+            issues: components["schemas"]["IssueOut"][];
+            /** Sources */
+            sources: {
+                [key: string]: components["schemas"]["SourceOut"];
+            };
+            /** Edits */
+            edits: components["schemas"]["EditOut"][];
+            meta: components["schemas"]["ExtractionMetaOut"];
+            preview: components["schemas"]["PreviewOut"];
+            /** Can Edit */
+            can_edit: boolean;
         };
         /** FindingOut */
         FindingOut: {
@@ -607,6 +911,15 @@ export interface components {
             demo_anchor: string | null;
             /** Demo Shift Days */
             demo_shift_days: number | null;
+        };
+        /** IssueOut */
+        IssueOut: {
+            /** Field */
+            field: string;
+            /** Kind */
+            kind: string;
+            /** Message */
+            message: string;
         };
         /** LineOut */
         LineOut: {
@@ -671,6 +984,31 @@ export interface components {
             name: string;
             /** Title */
             title: string;
+        };
+        /** PreviewFindingOut */
+        PreviewFindingOut: {
+            /** Rule Id */
+            rule_id: string;
+            /** Result */
+            result: string;
+            /** Message */
+            message: string;
+        };
+        /** PreviewOut */
+        PreviewOut: {
+            /** Ready */
+            ready: boolean;
+            /** Reason */
+            reason?: string | null;
+            /** Total */
+            total?: number | null;
+            /** Arrival */
+            arrival?: string | null;
+            /**
+             * Findings
+             * @default []
+             */
+            findings: components["schemas"]["PreviewFindingOut"][];
         };
         /** ProductOut */
         ProductOut: {
@@ -762,6 +1100,37 @@ export interface components {
             /** Findings */
             findings: components["schemas"]["FindingOut"][];
         };
+        /** QuoteRowOut */
+        QuoteRowOut: {
+            /** Key */
+            key: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reading" | "review" | "active" | "cancelled";
+            /** Supplier Code */
+            supplier_code: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Document Id */
+            document_id: number | null;
+            /** Filename */
+            filename: string | null;
+            /** Format */
+            format: string | null;
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /** Issues */
+            issues: number;
+            /** Error */
+            error: string | null;
+            /** Source */
+            source: string | null;
+        };
         /** RecommendationOut */
         RecommendationOut: {
             /** Quote Id */
@@ -804,6 +1173,31 @@ export interface components {
              * @enum {string}
              */
             level: "case" | "quote";
+        };
+        /** SegmentOut */
+        SegmentOut: {
+            /** Loc */
+            loc: string;
+            /** Text */
+            text: string;
+            /** Page */
+            page: number | null;
+            /** Bbox */
+            bbox: [
+                number,
+                number,
+                number,
+                number
+            ] | null;
+        };
+        /** SourceOut */
+        SourceOut: {
+            /** Quote */
+            quote: string;
+            /** Where */
+            where: string;
+            /** Verified */
+            verified: boolean | null;
         };
         /** SupplierBrief */
         SupplierBrief: {
@@ -1249,6 +1643,326 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseOverviewOut"][];
+                };
+            };
+        };
+    };
+    list_quotes_api_cases__case_no__quotes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteRowOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_documents_api_cases__case_no__documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_documents_api_cases__case_no__documents_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteRowOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_extraction_api_cases__case_no__quotes__key__extraction_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_quote_api_cases__case_no__quotes__key__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_quote_api_cases__case_no__quotes__key__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_quote_api_cases__case_no__quotes__key__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_quote_api_cases__case_no__quotes__key__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_file_api_documents__document_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_view_api_documents__document_id__view_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_page_api_documents__document_id__pages__n__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

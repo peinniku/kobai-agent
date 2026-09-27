@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import ForeignKey, Index, String, func
+from sqlalchemy import ForeignKey, Index, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -108,7 +108,8 @@ class CaseEvent(Base):
 class CaseQuote(Base):
     """案件に取り込んだ見積。内容は判定エンジンの入力（app.domain.schema.Quote）の JSON。
 
-    読み取り値の出所・修正履歴は M3 でこの行にぶら下げる。
+    状態：reading（読み取り中）→ review（確認待ち）→ active（比較に入る）／ cancelled（取消）。
+    data は確定した値、provenance は項目ごとの出所（原本の引用・人の修正）。
     """
 
     __tablename__ = "case_quote"
@@ -117,7 +118,13 @@ class CaseQuote(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     case_id: Mapped[int] = mapped_column(ForeignKey("purchase_case.id", ondelete="CASCADE"))
     key: Mapped[str] = mapped_column(String(24))  # 例：Q-0512-01
-    supplier_code: Mapped[str] = mapped_column(ForeignKey("supplier.code"))
-    status: Mapped[str] = mapped_column(String(16), default="active")  # active / cancelled
+    supplier_code: Mapped[str | None] = mapped_column(ForeignKey("supplier.code"))
+    status: Mapped[str] = mapped_column(String(16), default="active")
     received_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    data: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    data: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    document_id: Mapped[int | None] = mapped_column(
+        ForeignKey("quote_document.id", ondelete="SET NULL")
+    )
+    provenance: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )

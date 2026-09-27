@@ -153,7 +153,23 @@ def _finding(f: Finding) -> FindingOut:
     )
 
 
-async def build_input(db: AsyncSession, case: Case) -> tuple[CaseInput, dict[str, CaseQuote]]:
+def purchase_request(case: Case) -> PurchaseRequest:
+    """DB の案件から、判定と抽出が使う依頼書の型を作る。"""
+    return PurchaseRequest(
+        product=case.product_code, category=case.category_code, quantity=case.quantity, unit=case.unit,
+        desired_date=case.desired_date, delivery_location=case.delivery_location,
+        budget_account=case.budget_account, budget_amount=case.budget_amount,
+        estimated_unit_price=case.estimated_unit_price,
+        requirements=[{"id": r.key, "text": r.text} for r in case.requirements],  # type: ignore[misc]
+        priorities=case.priorities, note=case.note,
+    )  # fmt: skip
+
+
+async def build_input(
+    db: AsyncSession, case: Case, override: dict[str, Quote] | None = None
+) -> tuple[CaseInput, dict[str, CaseQuote]]:
+    """判定の入力。override を渡すと、その見積を加えて（同じ鍵なら置き換えて）判定する
+    （確認画面で、直した値がどう効くかを確定の前に見せるため）。"""
     rows = (
         await db.scalars(
             select(CaseQuote)
@@ -193,15 +209,10 @@ async def build_input(db: AsyncSession, case: Case) -> tuple[CaseInput, dict[str
                     created_on=c.created_on, amount=int(data["amount"]))
         for c, data in approved
     ]  # fmt: skip
-    request = PurchaseRequest(
-        product=case.product_code, category=case.category_code, quantity=case.quantity, unit=case.unit,
-        desired_date=case.desired_date, delivery_location=case.delivery_location,
-        budget_account=case.budget_account, budget_amount=case.budget_amount,
-        estimated_unit_price=case.estimated_unit_price,
-        requirements=[{"id": r.key, "text": r.text} for r in case.requirements],  # type: ignore[misc]
-        priorities=case.priorities, note=case.note,
-    )  # fmt: skip
-    quotes = [Quote.model_validate({**r.data, "id": r.key}) for r in rows]
+    request = purchase_request(case)
+    quotes = [Quote.model_validate({**r.data, "id": r.key}) for r in rows if r.data is not None]
+    if override:
+        quotes = [q for q in quotes if q.id not in override] + list(override.values())
     return (
         CaseInput(
             case_no=case.case_no, department=case.department_code, created_on=case.created_on,
