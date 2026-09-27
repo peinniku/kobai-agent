@@ -182,7 +182,7 @@ async def seed(session: AsyncSession, world: World, on: date | None = None) -> D
         for q in c.quotes:
             data = q.model_dump(mode="json", exclude={"document"})
             data["issued_on"] = d(q.issued_on).isoformat()
-            data["valid_until"] = d(q.valid_until).isoformat()
+            data["valid_until"] = d(q.valid_until).isoformat() if q.valid_until else None
             if q.delivery.kind != "unspecified":
                 data["delivery"]["date"] = d(q.delivery.date).isoformat()
             session.add(

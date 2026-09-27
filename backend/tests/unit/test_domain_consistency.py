@@ -100,6 +100,7 @@ def test_dates_are_business_days(world: World) -> None:
         for q in case.quotes:
             assert is_business_day(q.issued_on), q.id
             # 有効期限も営業日にそろえる（デモ日への写像で前後関係を保つため。app/seed/dates.py）
+            assert q.valid_until is not None, q.id  # 基準案件はすべて有効期限を書く
             assert is_business_day(q.valid_until), q.id
 
 

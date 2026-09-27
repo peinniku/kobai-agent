@@ -28,7 +28,7 @@ def test_identity_on_anchor(world: World) -> None:
 def _all_dates(world: World) -> list[date]:
     out = list(_fixture_business_dates(world))
     for c in world.cases:
-        out += [q.valid_until for q in c.quotes]
+        out += [q.valid_until for q in c.quotes if q.valid_until]
     out.append(world.company.anchor)
     return sorted(set(out))
 

@@ -730,11 +730,8 @@ export interface components {
              * Format: date
              */
             issued_on: string;
-            /**
-             * Valid Until
-             * Format: date
-             */
-            valid_until: string;
+            /** Valid Until */
+            valid_until: string | null;
             /** Delivery Kind */
             delivery_kind: string;
             /** Lines */

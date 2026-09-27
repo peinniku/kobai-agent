@@ -96,7 +96,7 @@ class QuoteEvalOut(BaseModel):
     channel: str
     quote_no: str
     issued_on: date
-    valid_until: date
+    valid_until: date | None
     delivery_kind: str
     lines: list[LineOut]
     options: list[OptionOut]

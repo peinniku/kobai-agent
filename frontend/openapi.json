@@ -1816,8 +1816,15 @@
             "title": "Issued On"
           },
           "valid_until": {
-            "type": "string",
-            "format": "date",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Valid Until"
           },
           "delivery_kind": {

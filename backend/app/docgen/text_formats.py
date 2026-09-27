@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import datetime, time
 from email.message import EmailMessage
-from email.utils import format_datetime
 from html import escape
 from zoneinfo import ZoneInfo
 
@@ -101,8 +99,7 @@ def _mail(v: QuoteView, subject: str, body: str) -> bytes:
     msg["From"] = f"{v.supplier_contact} ({sender}) <{v.supplier_email}>"
     msg["To"] = f"{v.buyer_person} <{v.buyer_email}>"
     msg["Subject"] = subject
-    sent = datetime.combine(v.issued_on, time(10, 12), TOKYO)
-    msg["Date"] = format_datetime(sent)
+    msg["Date"] = v.mail_date
     msg["Message-ID"] = f"<{v.quote_no.lower()}@{v.supplier_email.split('@')[1]}>"
     msg.set_content(body, charset="utf-8", cte="8bit")
     return bytes(msg)

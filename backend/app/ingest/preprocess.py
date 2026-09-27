@@ -49,6 +49,10 @@ class DocumentView:
     images: list[bytes] = field(default_factory=list)  # JPEG（スキャンのみ）
     meta: dict[str, str] = field(default_factory=dict)
 
+    def plain_text(self) -> str:
+        """位置を付けない本文（引用の照合用。行をまたぐ引用も見つかるよう、行を続けてつなぐ）。"""
+        return "\n".join(s.text for s in self.segments)
+
     def prompt_text(self) -> str:
         """LLM に渡す形：1 行 1 片、先頭に位置。"""
         return "\n".join(f"[{s.loc}] {s.text}" for s in self.segments)

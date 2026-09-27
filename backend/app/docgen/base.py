@@ -14,8 +14,10 @@ import re
 import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, time
+from email.utils import format_datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from app.domain.loader import World
 from app.domain.schema import CaseFile, Quote, Supplier
@@ -99,6 +101,14 @@ class Dates:
 
     def slash(self, d: date) -> str:
         return self._emit(d, lambda x: f"{x.year}/{x.month:02d}/{x.day:02d}")
+
+    def mail_header(self, d: date) -> str:
+        """メールの Date ヘッダ（送信は発行日の 10:12、東京）。"""
+
+        def fmt(x: date) -> str:
+            return format_datetime(datetime.combine(x, time(10, 12), ZoneInfo("Asia/Tokyo")))
+
+        return self._emit(d, fmt)
 
     def en(self, d: date) -> str:
         return self._emit(d, lambda x: f"{_EN_MONTHS[x.month - 1]} {x.day}, {x.year}")
@@ -262,6 +272,7 @@ class QuoteView:
     quote_no: str
     issued: str  # 日付は Dates で文字にしたもの
     issued_on: date
+    mail_date: str  # メールの Date ヘッダ
     valid_text: str | None
     delivery_text: str
     buyer_company: str
@@ -356,8 +367,9 @@ def build_view(world: World, case: CaseFile, quote: Quote, dates: Dates) -> Quot
 
     # 有効期限：備考で触れていれば（「30 日間有効」など）欄には書かない
     valid_text = None
-    if not any(_VALIDITY_WORDS.search(r) for r in remarks):
-        valid_text = dates.en(quote.valid_until) if en else dates.ja(quote.valid_until)
+    vu = quote.valid_until
+    if vu is not None and not any(_VALIDITY_WORDS.search(r) for r in remarks):
+        valid_text = dates.en(vu) if en else dates.ja(vu)
 
     if "delivery_text" in hints:
         delivery_text = dates.text(hints["delivery_text"])
@@ -384,6 +396,7 @@ def build_view(world: World, case: CaseFile, quote: Quote, dates: Dates) -> Quot
         quote_no=quote.quote_no,
         issued=issued,
         issued_on=quote.issued_on,
+        mail_date=dates.mail_header(quote.issued_on),
         valid_text=valid_text,
         delivery_text=delivery_text,
         buyer_company=world.company.company.name,

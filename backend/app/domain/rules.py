@@ -245,7 +245,9 @@ def _evaluate_quote(q: Quote, c: CaseInput, judge_date: date) -> QuoteEvaluation
         missing.append("delivery")
     if s.mode == "unspecified":
         missing.append("shipping")
-    labels = {"delivery": "納期", "shipping": "送料の扱い"}
+    if q.valid_until is None:
+        missing.append("valid_until")
+    labels = {"delivery": "納期", "shipping": "送料の扱い", "valid_until": "有効期限"}
     if missing:
         put(
             "R-B6",
@@ -329,7 +331,9 @@ def _evaluate_quote(q: Quote, c: CaseInput, judge_date: date) -> QuoteEvaluation
         put("R-B5", "pass", "依頼数量どおりに発注できます")
 
     # R-B7 有効期限（第 8 条 3 項）
-    if q.valid_until < judge_date:
+    if q.valid_until is None:
+        put("R-B7", "missing", "有効期限の記載がないため判定できません")
+    elif q.valid_until < judge_date:
         put("R-B7", "fail", f"有効期限 {q.valid_until:%-m/%-d} を過ぎています。再見積が必要です")
     else:
         put("R-B7", "pass", f"有効期限 {q.valid_until:%-m/%-d}")
@@ -484,7 +488,7 @@ def evaluate(c: CaseInput, judge_date: date) -> CaseEvaluation:
 
     # R-A2 相見積（第 7 条）
     if amount is not None:
-        valid = sum(1 for q in c.quotes if q.valid_until >= judge_date)
+        valid = sum(1 for q in c.quotes if q.valid_until and q.valid_until >= judge_date)
         need = 1 if amount < 100_000 else 2 if amount < 500_000 else 3
         if valid < need:
             case_findings["R-A2"] = Finding(

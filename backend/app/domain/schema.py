@@ -235,7 +235,7 @@ class Quote(Strict):
     channel: Literal["mail", "upload"]
     quote_no: str
     issued_on: date
-    valid_until: date
+    valid_until: date | None = None  # 読み取れなければ None（R-B6・R-B7 で情報不足）
     lines: list[QuoteLine]
     stated_subtotal: Yen
     lines_are_set: bool = False
