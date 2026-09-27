@@ -40,8 +40,8 @@ quotes:
     requirements: {items: base}
     options: []
     document:
-      remarks: [5,000円以上のご注文で送料無料]
-      traps: [小計の誤記（明細の合計は 68,000）]
+      remarks: ["5,000円以上のご注文で送料無料"]
+      traps: ["小計の誤記（明細の合計は 68,000）"]
 
 expected:
   judge_date: 2026-10-01

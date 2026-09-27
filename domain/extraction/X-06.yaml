@@ -1,0 +1,47 @@
+id: X-06
+title: 2 ページにまたがる明細
+case: REQ-2026-0537
+quote:
+  id: X-06
+  supplier: SUP-104
+  format: pdf
+  channel: upload
+  quote_no: HK-1001-026
+  issued_on: 2026-10-01
+  valid_until: 2026-10-15
+  lines:
+    - {description: "ゲルインクボールペン 0.5mm 黒 10本入", unit_price: 480, quantity: 20, amount: 9600}
+    - {description: "ゲルインクボールペン 0.5mm 赤 10本入", unit_price: 480, quantity: 6, amount: 2880}
+    - {description: "シャープペンシル 0.5mm", unit_price: 180, quantity: 30, amount: 5400}
+    - {description: "シャープ芯 0.5mm HB 40本入", unit_price: 110, quantity: 30, amount: 3300}
+    - {description: "消しゴム 小", unit_price: 60, quantity: 40, amount: 2400}
+    - {description: "蛍光ペン 5色セット", unit_price: 520, quantity: 10, amount: 5200}
+    - {description: "油性マーカー 黒 細字", unit_price: 120, quantity: 24, amount: 2880}
+    - {description: "A4 フラットファイル 10冊入", unit_price: 1150, quantity: 16, amount: 18400}
+    - {description: "A4 クリアホルダー 100枚入", unit_price: 1080, quantity: 5, amount: 5400}
+    - {description: "A4 リングファイル 2穴", unit_price: 340, quantity: 20, amount: 6800}
+    - {description: "付箋 75×75 20冊入", unit_price: 1300, quantity: 10, amount: 13000}
+    - {description: "付箋 50×15 10冊入", unit_price: 420, quantity: 10, amount: 4200}
+    - {description: "ホチキス 10号", unit_price: 650, quantity: 6, amount: 3900}
+    - {description: "ホチキス針 10号 1000本入 10箱", unit_price: 380, quantity: 10, amount: 3800}
+    - {description: "ダブルクリップ 中 10個入", unit_price: 150, quantity: 12, amount: 1800}
+    - {description: "ゼムクリップ 100本入", unit_price: 120, quantity: 10, amount: 1200}
+    - {description: "修正テープ 5mm", unit_price: 240, quantity: 20, amount: 4800}
+    - {description: "スティックのり 中", unit_price: 150, quantity: 20, amount: 3000}
+    - {description: "はさみ 事務用", unit_price: 480, quantity: 6, amount: 2880}
+    - {description: "カッターナイフ 小", unit_price: 220, quantity: 6, amount: 1320}
+    - {description: "PPC用紙 A4 5,000枚/箱", unit_price: 2700, quantity: 8, amount: 21600}
+    - {description: "PPC用紙 A3 1,500枚/箱", unit_price: 3200, quantity: 2, amount: 6400}
+    - {description: "ガムテープ 布 50mm", unit_price: 310, quantity: 12, amount: 3720}
+    - {description: "OPPテープ 48mm 5巻入", unit_price: 980, quantity: 4, amount: 3920}
+    - {description: "封筒 長3 クラフト 100枚入", unit_price: 620, quantity: 5, amount: 3100}
+    - {description: "封筒 角2 クラフト 100枚入", unit_price: 1480, quantity: 3, amount: 4440}
+  stated_subtotal: 145340
+  lines_are_set: true
+  shipping: {mode: free_over, threshold: 10000}
+  delivery: {kind: arrival, date: 2026-10-07}
+  requirements: {items: base}
+  document:
+    unit: 点
+    remarks: ["10,000円以上のご注文で送料無料"]
+expect: {}

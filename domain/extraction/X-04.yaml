@@ -1,0 +1,21 @@
+id: X-04
+title: 値引き行
+case: REQ-2026-0518
+quote:
+  id: X-04
+  supplier: SUP-105
+  format: pdf
+  channel: upload
+  quote_no: KW-2026-1001-07
+  issued_on: 2026-10-01
+  valid_until: 2026-10-30
+  lines:
+    - {description: "オフィスチェア KW-500（可動肘・ランバーサポート付）", unit_price: 39800, quantity: 20, amount: 796000}
+  stated_subtotal: 796000
+  discount: 20000
+  shipping: {mode: included}
+  delivery: {kind: arrival, date: 2026-10-23}
+  requirements: {armrest: base, lumbar: base, install: base}
+  document:
+    remarks: ["組立・設置費、配送料を含みます。", "出精値引きは本見積に限ります。"]
+expect: {}

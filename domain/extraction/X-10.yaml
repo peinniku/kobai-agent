@@ -1,0 +1,21 @@
+id: X-10
+title: かすれたスキャン PDF
+case: REQ-2026-0525
+quote:
+  id: X-10
+  supplier: SUP-103
+  format: scan_pdf
+  channel: upload
+  quote_no: MD-9412
+  issued_on: 2026-10-01
+  valid_until: 2026-10-30
+  lines:
+    - {description: "ニトリル手袋 PF Mサイズ 100枚入", unit_price: 750, quantity: 200, amount: 150000}
+  stated_subtotal: 150000
+  shipping: {mode: separate, amount: 1500}
+  delivery: {kind: shipment, date: 2026-10-07}
+  requirements: {size: base, powder: base, pack: base}
+  document:
+    scan_quality: poor
+    remarks: ["運賃 1,500円"]
+expect: {}

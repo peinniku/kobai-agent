@@ -1,0 +1,20 @@
+id: X-03
+title: 相対の有効期限
+case: REQ-2026-0521
+quote:
+  id: X-03
+  supplier: SUP-107
+  format: mail_body
+  channel: mail
+  quote_no: SR-20261001-03
+  issued_on: 2026-10-01
+  valid_until: 2026-10-31
+  lines:
+    - {description: "段ボール箱 A式 3辺計120cm K5 無地", unit_price: 128, quantity: 800, amount: 102400}
+  stated_subtotal: 102400
+  shipping: {mode: included}
+  delivery: {kind: arrival, date: 2026-10-14}
+  requirements: {material: base, plain: base, site: base}
+  document:
+    remarks: ["静岡工場まで送料込み", "有効期限：発行日より30日間"]
+expect: {}

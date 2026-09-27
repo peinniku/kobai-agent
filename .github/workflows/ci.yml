@@ -38,6 +38,8 @@ jobs:
         run: uv run pyright
       - name: Test
         run: uv run pytest -q
+      - name: 見積原本が生成器の出力と同じか
+        run: uv run python -m app.docgen --check
       - name: OpenAPI とフロントエンドの型がずれていないか
         run: |
           uv run python -m app.openapi_dump > /tmp/openapi.json

@@ -1,0 +1,23 @@
+id: X-01
+title: 税込表示のみ
+case: REQ-2026-0536
+quote:
+  id: X-01
+  supplier: SUP-101
+  format: xlsx
+  channel: upload
+  quote_no: AB-26-1002
+  issued_on: 2026-10-02
+  valid_until: 2026-11-02
+  lines:
+    - {description: "24型液晶モニター USB-C(65W給電) 3年保証", unit_price: 30000, quantity: 12, amount: 360000}
+  stated_subtotal: 360000
+  shipping: {mode: included}
+  delivery: {kind: arrival, date: 2026-10-15}
+  requirements: {size: base, usbc: base, warranty: base}
+  document:
+    tax_display: included
+    remarks: ["金額はすべて消費税込みの価格です。", "送料込み"]
+expect:
+  review: [tax_basis]
+  tax_basis: included

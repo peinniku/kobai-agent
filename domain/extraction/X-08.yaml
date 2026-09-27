@@ -1,0 +1,23 @@
+id: X-08
+title: 外貨建て
+case: REQ-2026-0512
+quote:
+  id: X-08
+  supplier: SUP-110
+  format: pdf
+  channel: upload
+  quote_no: GTS-Q-26-1203
+  issued_on: 2026-10-01
+  valid_until: 2026-10-31
+  lines:
+    - {description: "14インチ ビジネスノートPC（Core Ultra 5・16GB・512GB SSD・Windows 11 Pro・3年オンサイト保守）", unit_price: 950, quantity: 15, amount: 14250}
+  stated_subtotal: 14250
+  shipping: {mode: included}
+  delivery: {kind: arrival, date: 2026-10-20}
+  requirements: {memory: base, ssd: base, os: base, warranty: base}
+  document:
+    currency: USD
+    remarks: ["金額は米ドル建てです（為替はご発注時のレートで円換算します）。", "送料込み"]
+expect:
+  review: [currency]
+  currency: USD

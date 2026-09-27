@@ -54,7 +54,7 @@ quotes:
     requirements: {size: base, powder: base, pack: base}
     options: []
     document:
-      traps: [送料の行そのものがない]
+      traps: ["送料の行そのものがない"]
 
 expected:
   judge_date: 2026-10-01

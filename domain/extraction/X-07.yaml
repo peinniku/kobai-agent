@@ -1,0 +1,21 @@
+id: X-07
+title: 条件が別シート
+case: REQ-2026-0512
+quote:
+  id: X-07
+  supplier: SUP-101
+  format: xlsx
+  channel: upload
+  quote_no: AB-26-1001
+  issued_on: 2026-10-01
+  valid_until: 2026-10-30
+  lines:
+    - {description: "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）", unit_price: 147000, quantity: 15, amount: 2205000}
+  stated_subtotal: 2205000
+  shipping: {mode: separate, amount: 12000}
+  delivery: {kind: arrival, date: 2026-10-16}
+  requirements: {memory: base, ssd: base, os: base, warranty: base}
+  document:
+    conditions_sheet: true
+    remarks: ["3年間オンサイト保守（翌営業日訪問）を含みます。", "送料 12,000円（税抜）を別途申し受けます。"]
+expect: {}

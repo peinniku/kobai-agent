@@ -1,0 +1,22 @@
+id: X-02
+title: 和暦と全角数字
+case: REQ-2026-0525
+quote:
+  id: X-02
+  supplier: SUP-109
+  format: pdf
+  channel: upload
+  quote_no: SW-26-1101
+  issued_on: 2026-10-01
+  valid_until: 2026-10-30
+  lines:
+    - {description: "ニトリル手袋 パウダーフリー Ｍサイズ 100枚入", unit_price: 760, quantity: 200, amount: 152000}
+  stated_subtotal: 152000
+  shipping: {mode: included}
+  delivery: {kind: arrival, date: 2026-10-09}
+  requirements: {size: base, powder: base, pack: base}
+  document:
+    date_style: wareki
+    fullwidth: true
+    remarks: ["送料込み"]
+expect: {}

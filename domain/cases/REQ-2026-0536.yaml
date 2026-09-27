@@ -54,8 +54,8 @@ quotes:
     options: []
     document:
       stamp: {text: 承認, color: red, near: subtotal}
-      remarks: [運賃 3,000円]
-      traps: [スキャン画像、印影の文字を金額や品名に混ぜない]
+      remarks: ["運賃 3,000円"]
+      traps: ["スキャン画像、印影の文字を金額や品名に混ぜない"]
 
 expected:
   judge_date: 2026-10-01

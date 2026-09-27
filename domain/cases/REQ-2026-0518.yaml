@@ -38,7 +38,7 @@ quotes:
     requirements: {armrest: base, lumbar: base, install: base}
     options: []
     document:
-      remarks: [組立・設置費、配送料を含みます。]
+      remarks: ["組立・設置費、配送料を含みます。"]
 
   - id: Q-0518-02
     supplier: SUP-104
@@ -55,7 +55,7 @@ quotes:
     requirements: {armrest: base, lumbar: base, install: base}
     options: []
     document:
-      remarks: [送料・組立設置込]
+      remarks: ["送料・組立設置込"]
 
   - id: Q-0518-03
     supplier: SUP-113
@@ -76,7 +76,8 @@ quotes:
       remarks:
         - 組立設置をご希望の場合は、1脚あたり2,500円を申し受けます。
         - 配送料 15,000円（税抜）
-      traps: [組立設置が本文の文章中にだけ書かれている]
+      options_in_text: true   # オプションの表を作らず、本文の文章でだけ伝える
+      traps: ["組立設置が本文の文章中にだけ書かれている"]
 
 expected:
   judge_date: 2026-10-01

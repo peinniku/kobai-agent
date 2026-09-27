@@ -12,6 +12,7 @@ from app.domain.schema import (
     CaseFile,
     CatalogFile,
     CompanyFile,
+    ExtractionFixture,
     Supplier,
     SuppliersFile,
 )
@@ -25,6 +26,7 @@ class World:
     catalog: CatalogFile
     suppliers: list[Supplier]
     cases: list[CaseFile]
+    fixtures: list[ExtractionFixture]
 
     def supplier(self, code: str) -> Supplier:
         return next(s for s in self.suppliers if s.code == code)
@@ -45,7 +47,17 @@ def load_world(domain_dir: Path = DEFAULT_DOMAIN_DIR) -> World:
     cases = [
         CaseFile.model_validate(_read(p)) for p in sorted((domain_dir / "cases").glob("REQ-*.yaml"))
     ]
-    return World(company=company, catalog=catalog, suppliers=suppliers.suppliers, cases=cases)
+    fixtures = [
+        ExtractionFixture.model_validate(_read(p))
+        for p in sorted((domain_dir / "extraction").glob("X-*.yaml"))
+    ]
+    return World(
+        company=company,
+        catalog=catalog,
+        suppliers=suppliers.suppliers,
+        cases=cases,
+        fixtures=fixtures,
+    )
 
 
 @cache

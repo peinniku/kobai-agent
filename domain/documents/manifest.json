@@ -1,0 +1,245 @@
+{
+  "generator_version": "1",
+  "documents": [
+    {
+      "kind": "case",
+      "quote": "Q-0512-01",
+      "case": "REQ-2026-0512",
+      "format": "xlsx",
+      "file": "Q-0512-01.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 6462,
+      "sha256": "7e868529a8cd936307e005d9d03457d45415c53e9a28f65709053d385fc4a5e1"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0512-02",
+      "case": "REQ-2026-0512",
+      "format": "pdf",
+      "file": "Q-0512-02.pdf",
+      "media_type": "application/pdf",
+      "bytes": 53983,
+      "sha256": "7e7f667b89752227695506feb9e61eb95acc6b7402d5aea2a1de152b0fd1fdbb"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0512-03",
+      "case": "REQ-2026-0512",
+      "format": "mail_body_en",
+      "file": "Q-0512-03.eml",
+      "media_type": "message/rfc822",
+      "bytes": 1102,
+      "sha256": "534836309d38de0ed6a08be127e0dcd7e43c30c18754022c459c7acd6ead9127"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0518-01",
+      "case": "REQ-2026-0518",
+      "format": "pdf",
+      "file": "Q-0518-01.pdf",
+      "media_type": "application/pdf",
+      "bytes": 39941,
+      "sha256": "bffbe4efc482017f265d9cc2fc261edea4a530888649c56b4ba9767cb7158122"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0518-02",
+      "case": "REQ-2026-0518",
+      "format": "xlsx",
+      "file": "Q-0518-02.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 6348,
+      "sha256": "158cf19ad370474d0baf91c64f32de821e20ce1f8a02f738d2d5163fbcd26b8c"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0518-03",
+      "case": "REQ-2026-0518",
+      "format": "docx",
+      "file": "Q-0518-03.docx",
+      "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "bytes": 37835,
+      "sha256": "97f0ac9f01af7ab01ad71f3765b0a71d1943e54879bfa767a09bccaf51ac7445"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0521-01",
+      "case": "REQ-2026-0521",
+      "format": "csv_sjis",
+      "file": "Q-0521-01.csv",
+      "media_type": "text/csv",
+      "bytes": 486,
+      "sha256": "6b7057e28408a2f2a3e57229d6f476c3fd177db845881a2df64283e707d1d172"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0521-02",
+      "case": "REQ-2026-0521",
+      "format": "mail_body",
+      "file": "Q-0521-02.eml",
+      "media_type": "message/rfc822",
+      "bytes": 1712,
+      "sha256": "184e34b05610836160778ccb284d859e0eefd2d85b90d03a9c838ef7ed1e129d"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0525-01",
+      "case": "REQ-2026-0525",
+      "format": "pdf",
+      "file": "Q-0525-01.pdf",
+      "media_type": "application/pdf",
+      "bytes": 39072,
+      "sha256": "df83ece1140e212f1c64ab6059667a1c806a41adcac3ef2ed248af22bcc4e2d1"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0525-02",
+      "case": "REQ-2026-0525",
+      "format": "xlsx",
+      "file": "Q-0525-02.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 6301,
+      "sha256": "5348ff4591cf500c5f27df904d6eb57b66521434989660fed03d0c43fbb47484"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0533-01",
+      "case": "REQ-2026-0533",
+      "format": "xlsx",
+      "file": "Q-0533-01.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 6356,
+      "sha256": "a30531ec1772877554ed0f427267293eb89d8082d606b1f905b6ba1bc9f089cf"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0536-01",
+      "case": "REQ-2026-0536",
+      "format": "xlsx",
+      "file": "Q-0536-01.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 6368,
+      "sha256": "d854e0ed4ab87b685b188d8f81b991a3607eb572796f4b76154b8af3d203464f"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0536-02",
+      "case": "REQ-2026-0536",
+      "format": "scan_jpg",
+      "file": "Q-0536-02.jpg",
+      "media_type": "image/jpeg",
+      "bytes": 88512,
+      "sha256": "4de47c1251ac532ac626ac4ef0d178fb367e775ecf0450a416ac9d54c8966314"
+    },
+    {
+      "kind": "case",
+      "quote": "Q-0537-01",
+      "case": "REQ-2026-0537",
+      "format": "html",
+      "file": "Q-0537-01.html",
+      "media_type": "text/html",
+      "bytes": 2777,
+      "sha256": "444f2f0ec545a693ebbce5f15b7e233c8bd63734538eb62071cbaaea87ddb2f0"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-01",
+      "case": "REQ-2026-0536",
+      "format": "xlsx",
+      "file": "X-01.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 6374,
+      "sha256": "169ee45bd093af02d2a69a6fedf097af6ee3c2655b5dcac2cd121636f6c37495"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-02",
+      "case": "REQ-2026-0525",
+      "format": "pdf",
+      "file": "X-02.pdf",
+      "media_type": "application/pdf",
+      "bytes": 39023,
+      "sha256": "eb8ce1f5e3a61120a91e1bb80af85fe6b952b08d5a4701226b8e819815718775"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-03",
+      "case": "REQ-2026-0521",
+      "format": "mail_body",
+      "file": "X-03.eml",
+      "media_type": "message/rfc822",
+      "bytes": 1675,
+      "sha256": "5eb6c578b68d20c5ec80cb43d2e389e66c7334a9a1baf9042a9ec9a1f9c58588"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-04",
+      "case": "REQ-2026-0518",
+      "format": "pdf",
+      "file": "X-04.pdf",
+      "media_type": "application/pdf",
+      "bytes": 40925,
+      "sha256": "2338da17cb8bf51d2656fed9fb85d12ee05c2929370627f5e57a14fdcd8f63c5"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-05",
+      "case": "REQ-2026-0521",
+      "format": "xlsx",
+      "file": "X-05.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 6390,
+      "sha256": "ff5a25a87597c04aca109bad48c03031e5c2f4e8367a04784f51c3c5be90d63c"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-06",
+      "case": "REQ-2026-0537",
+      "format": "pdf",
+      "file": "X-06.pdf",
+      "media_type": "application/pdf",
+      "bytes": 57438,
+      "sha256": "08b0ff2fab7489e7845942eda780080ff9750e1f029bba41d31e7ce599d8d1f2"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-07",
+      "case": "REQ-2026-0512",
+      "format": "xlsx",
+      "file": "X-07.xlsx",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "bytes": 7119,
+      "sha256": "efad2331ac0d02e83d764d05a537d966f216b5fe820c735e1a4da6b47547084c"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-08",
+      "case": "REQ-2026-0512",
+      "format": "pdf",
+      "file": "X-08.pdf",
+      "media_type": "application/pdf",
+      "bytes": 38392,
+      "sha256": "839af8f4bad5a7a19b76d357ffb063bb076e9d8f14ef37bfd61c529bd852e3fd"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-09",
+      "case": "REQ-2026-0536",
+      "format": "pdf",
+      "file": "X-09.pdf",
+      "media_type": "application/pdf",
+      "bytes": 43978,
+      "sha256": "18307a6ff791bd74ccae966831db95e74a99230820bea61b5f95582f14ddf465"
+    },
+    {
+      "kind": "anomaly",
+      "quote": "X-10",
+      "case": "REQ-2026-0525",
+      "format": "scan_pdf",
+      "file": "X-10.pdf",
+      "media_type": "application/pdf",
+      "bytes": 97971,
+      "sha256": "c8db167494f3685ddf2596f57464eaa7754092fd6c272caae5c428dc2f9912af"
+    }
+  ]
+}

@@ -38,8 +38,8 @@ quotes:
     requirements: {material: base, plain: base, site: base}
     options: []
     document:
-      remarks: [最小ロット1,000枚（1,000枚単位での受注となります）, 静岡工場まで配送料込み]
-      traps: [最小ロットは備考欄だけ。金額欄は依頼数量 800 枚で計算されている]
+      remarks: ["最小ロット1,000枚（1,000枚単位での受注となります）", "静岡工場まで配送料込み"]
+      traps: ["最小ロットは備考欄だけ。金額欄は依頼数量 800 枚で計算されている"]
 
   - id: Q-0521-02
     supplier: SUP-107
@@ -56,7 +56,7 @@ quotes:
     requirements: {material: base, plain: base, site: base}
     options: []
     document:
-      remarks: [送料は別途8,000円（税抜）を申し受けます。, 本見積の有効期限は10月13日です。]
+      remarks: ["送料は別途8,000円（税抜）を申し受けます。", "本見積の有効期限は10月13日です。"]
 
 expected:
   judge_date: 2026-10-01

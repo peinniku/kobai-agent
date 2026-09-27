@@ -223,6 +223,10 @@ class QuoteDocumentHints(Strict):
 
     model_config = ConfigDict(extra="allow", frozen=True)
 
+    # 文字列の並びとして型を決めておく（YAML のフロー表記で「5,000円」が割れるのを防ぐ）
+    remarks: list[str] = []
+    traps: list[str] = []
+
 
 class Quote(Strict):
     id: str
@@ -300,3 +304,20 @@ class CaseFile(Strict):
     quotes: list[Quote]
     approval: Approval | None = None
     expected: Expected
+
+
+# ---- 抽出だけを確かめる原本（domain/extraction/、docs/m3_ingest.md §2.3） ----------
+
+
+class FixtureExpect(Strict):
+    review: list[str] = []  # 「要確認」になるべき項目
+    tax_basis: Literal["excluded", "included"] = "excluded"
+    currency: str = "JPY"
+
+
+class ExtractionFixture(Strict):
+    id: str
+    title: str
+    case: str  # 宛先・単位・必須条件を借りる案件
+    quote: Quote
+    expect: FixtureExpect = FixtureExpect()

@@ -1,0 +1,22 @@
+id: X-05
+title: 単位の違い
+case: REQ-2026-0521
+quote:
+  id: X-05
+  supplier: SUP-106
+  format: xlsx
+  channel: upload
+  quote_no: THP-1001-05
+  issued_on: 2026-10-01
+  valid_until: 2026-10-31
+  lines:
+    - {description: "A式ダンボール 3辺計120cm K5×K5 AF 無地（10枚結束）", unit_price: 1180, quantity: 80, amount: 94400}
+  stated_subtotal: 94400
+  shipping: {mode: included}
+  delivery: {kind: arrival, date: 2026-10-13}
+  requirements: {material: base, plain: base, site: base}
+  document:
+    unit: 束
+    remarks: ["1束＝10枚です。", "静岡工場まで配送料込み"]
+expect:
+  review: [unit]
