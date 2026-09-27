@@ -1,0 +1,189 @@
+{
+  "key": "e65f42f7258cc3f08d1289681f9baeac878f164c3d998b8e3ece5f463f1244c5",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:26:56+00:00",
+  "meta": {
+    "file": "X-05.xlsx",
+    "quote": "X-05",
+    "kind": "anomaly"
+  },
+  "usage": {
+    "input_tokens": 1770,
+    "output_tokens": 1485
+  },
+  "latency_ms": 5301,
+  "cost_jpy": 0.6365,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "東邦パッケージ株式会社",
+      "quote": "東邦パッケージ株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "THP-1001-05",
+      "quote": "THP-1001-05",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-01",
+      "quote": "2026年10月1日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-31",
+      "quote": "2026年10月31日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": ""
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "A式ダンボール 3辺計120cm K5×K5 AF 無地（10枚結束）",
+          "quote": "A式ダンボール 3辺計120cm K5×K5 AF 無地（10枚結束）",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "80",
+          "quote": "80",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "束",
+          "quote": "束",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "1180",
+          "quote": "1,180",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "94400",
+          "quote": "94,400",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "94400",
+      "quote": "94,400",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "静岡工場まで配送料込み",
+        "quote": "静岡工場まで配送料込み",
+        "where": "御見積書!A23"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-13",
+        "quote": "2026年10月13日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月13日 貴社着",
+        "quote": "2026年10月13日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "material",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "A式ダンボール 3辺計120cm K5×K5 AF 無地（10枚結束）",
+          "quote": "A式ダンボール 3辺計120cm K5×K5 AF 無地（10枚結束）",
+          "where": "御見積書!B16"
+        }
+      },
+      {
+        "id": "plain",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "A式ダンボール 3辺計120cm K5×K5 AF 無地（10枚結束）",
+          "quote": "A式ダンボール 3辺計120cm K5×K5 AF 無地（10枚結束）",
+          "where": "御見積書!B16"
+        }
+      },
+      {
+        "id": "site",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "静岡工場 資材倉庫",
+          "quote": "静岡工場 資材倉庫",
+          "where": "御見積書!B9"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "1束＝10枚です。",
+        "where": "御見積書!A22"
+      }
+    ]
+  }
+}

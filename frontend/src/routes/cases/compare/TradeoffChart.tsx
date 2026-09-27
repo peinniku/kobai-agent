@@ -39,6 +39,17 @@ export function TradeoffChart({ ev, className }: { ev: Evaluation; className?: s
   // 社名は法人格だけ外して、途中で切らない
   const short = (name: string) => name.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
   const delivery = ev.recommendation.priority === "delivery";
+  // ラベルは推薦から順に、重ならない場所（右・左・上・下）へ置く
+  const labels = placeLabels(
+    pts.map(({ q, x, y }) => ({
+      id: q.id,
+      cx: sx(x),
+      cy: sy(y),
+      w: short(q.supplier.name).length * LABEL_PX,
+      first: q.status === "recommended",
+    })),
+    { l: PAD.l, r: W - PAD.r, t: PAD.t, b: H - PAD.b },
+  );
 
   return (
     <figure className={cx("relative", className)} aria-label="コストと納期の位置関係">
@@ -80,13 +91,7 @@ export function TradeoffChart({ ev, className }: { ev: Evaluation; className?: s
           const rec = q.status === "recommended";
           const excluded = q.status === "excluded";
           const waiting = q.status === "waiting";
-          // ラベルは右に置き、右端や希望納期の線を越えるなら左へ。どちらも入らなければ点の上に置く
-          const labelW = short(q.supplier.name).length * LABEL_PX;
-          const limitRight = cx_ < sx(desired) ? sx(desired) - 4 : W - PAD.r;
-          const fitsRight = cx_ + 10 + labelW <= limitRight;
-          const fitsLeft = cx_ - 10 - labelW >= PAD.l;
-          const labelLeft = !fitsRight && fitsLeft;
-          const above = !fitsRight && !fitsLeft;
+          const label = labels.get(q.id)!;
           return (
             <g key={q.id}>
               {rec && <circle className="ring-once" cx={cx_} cy={cy_} r="11" fill="var(--accent)" opacity="0.16" />}
@@ -104,12 +109,12 @@ export function TradeoffChart({ ev, className }: { ev: Evaluation; className?: s
               <text
                 className="fade-in"
                 style={{ animationDelay: `${220 + i * 70}ms` }}
-                x={above ? Math.min(Math.max(cx_, PAD.l + labelW / 2), W - PAD.r - labelW / 2) : labelLeft ? cx_ - 10 : cx_ + 10}
-                y={above ? cy_ - 11 : cy_ + 3.5}
+                x={label.x}
+                y={label.y}
                 fontSize="11"
                 fontWeight={rec ? 700 : 500}
                 fill={rec ? "var(--accent-ink)" : excluded ? "var(--fail-ink)" : "var(--ink-2)"}
-                textAnchor={above ? "middle" : labelLeft ? "end" : "start"}
+                textAnchor={label.anchor}
               >
                 {short(q.supplier.name)}
               </text>
@@ -119,4 +124,42 @@ export function TradeoffChart({ ev, className }: { ev: Evaluation; className?: s
       </svg>
     </figure>
   );
+}
+
+type Box = { x0: number; y0: number; x1: number; y1: number };
+export type LabelSpot = { x: number; y: number; anchor: "start" | "end" | "middle" };
+
+const overlap = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+
+/**
+ * 点のラベルの置き場所。推薦を先に、右・左・上・下の順で、枠の中に収まり、
+ * 置いたラベルや他の点と重ならない場所を選ぶ。どこも重なるなら、重なりが一番小さい場所。
+ */
+export function placeLabels(
+  points: { id: string; cx: number; cy: number; w: number; first?: boolean }[],
+  bounds: { l: number; r: number; t: number; b: number },
+): Map<string, LabelSpot> {
+  const dots: Box[] = points.map((p) => ({ x0: p.cx - 7, y0: p.cy - 7, x1: p.cx + 7, y1: p.cy + 7 }));
+  const placed: Box[] = [];
+  const out = new Map<string, LabelSpot>();
+  const order = [...points].sort((a, b) => Number(Boolean(b.first)) - Number(Boolean(a.first)));
+  for (const p of order) {
+    const mid = Math.min(Math.max(p.cx, bounds.l + p.w / 2), bounds.r - p.w / 2);
+    const candidates: { spot: LabelSpot; box: Box }[] = [
+      { spot: { x: p.cx + 10, y: p.cy + 3.5, anchor: "start" }, box: { x0: p.cx + 9, y0: p.cy - 8, x1: p.cx + 10 + p.w, y1: p.cy + 5 } },
+      { spot: { x: p.cx - 10, y: p.cy + 3.5, anchor: "end" }, box: { x0: p.cx - 10 - p.w, y0: p.cy - 8, x1: p.cx - 9, y1: p.cy + 5 } },
+      { spot: { x: mid, y: p.cy - 11, anchor: "middle" }, box: { x0: mid - p.w / 2, y0: p.cy - 21, x1: mid + p.w / 2, y1: p.cy - 8 } },
+      { spot: { x: mid, y: p.cy + 19, anchor: "middle" }, box: { x0: mid - p.w / 2, y0: p.cy + 8, x1: mid + p.w / 2, y1: p.cy + 21 } },
+    ];
+    const cost = (c: (typeof candidates)[number]) => {
+      const inside = c.box.x0 >= bounds.l && c.box.x1 <= bounds.r && c.box.y0 >= bounds.t - 12 && c.box.y1 <= bounds.b;
+      const hits = [...placed, ...dots.filter((_, i) => points[i]!.id !== p.id)].reduce((n, b) => n + overlap(c.box, b), 0);
+      return (inside ? 0 : 1e6) + hits;
+    };
+    const best = candidates.find((c) => cost(c) === 0) ?? candidates.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+    placed.push(best.box);
+    out.set(p.id, best.spot);
+  }
+  return out;
 }

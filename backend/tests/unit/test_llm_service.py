@@ -96,7 +96,7 @@ async def test_retries_transient_errors_with_backoff(tmp_path: Path) -> None:
     fake = FakeProvider(lambda _r: outcomes.pop(0))  # type: ignore[arg-type,return-value]
     svc, _, slept = _svc(tmp_path, fake)
     resp = await svc.generate(_req())
-    assert resp.data == {"n": 3} and len(fake.calls) == 3 and slept == [1.0, 4.0]
+    assert resp.data == {"n": 3} and len(fake.calls) == 3 and slept == [2.0, 8.0]
 
 
 async def test_gives_up_after_retries(tmp_path: Path) -> None:

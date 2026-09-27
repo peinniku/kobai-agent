@@ -408,7 +408,7 @@ function FieldRow({ ctx, label, value, src, issues = [], editor, compact }: {
             type="button"
             onClick={() => setEditing(true)}
             aria-label={`${label}を直す`}
-            className="press -mr-1.5 grid size-7 shrink-0 place-items-center rounded-md text-ink-3 opacity-60 transition-[opacity,background-color,color] duration-150 group-hover:opacity-100 hover:bg-sunken hover:text-ink focus-visible:opacity-100"
+            className="press -mr-1.5 grid size-7 shrink-0 place-items-center rounded-md text-ink-3 transition-[opacity,background-color,color] duration-150 group-hover:opacity-100 hover:bg-sunken hover:text-ink focus-visible:opacity-100 [@media(hover:hover)]:opacity-0"
           >
             <PenLine className="size-3.5" />
           </button>
@@ -629,7 +629,7 @@ function Footer({ ex, busy, saveError, actionError, onConfirm, onCancel, onResto
   return (
     <section
       aria-label="比較に入れたときの結果"
-      className="sticky bottom-3 z-10 rounded-xl bg-panel/95 p-4 shadow-lift ring-1 ring-line backdrop-blur-md"
+      className="rounded-xl bg-panel p-4 shadow-card lg:sticky lg:bottom-3 lg:z-10 lg:bg-panel/95 lg:shadow-lift lg:ring-1 lg:ring-line lg:backdrop-blur-md"
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>

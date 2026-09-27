@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     )
     # 1 日（東京）の実 API 呼び出しの上限額（推定、円）。超えたら記録済みの応答だけで動く
     llm_daily_budget_jpy: float = 100.0
-    llm_timeout_s: float = 60.0
+    llm_timeout_s: float = 120.0
     # 費用の推定に使う為替（円／ドル）
     usd_jpy: float = 150.0
 

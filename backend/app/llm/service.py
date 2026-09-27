@@ -40,7 +40,7 @@ from app.models.llm import LlmCall
 log = logging.getLogger(__name__)
 
 Mode = Literal["auto", "live", "replay"]
-BACKOFF_S = (1.0, 4.0)
+BACKOFF_S = (2.0, 8.0)
 
 
 class CallStore(Protocol):

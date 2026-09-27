@@ -1,0 +1,205 @@
+{
+  "key": "729419fc175df4aec73c2cd1815913c1c969fb71dacf35374d984f4e64b9c38e",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:25:13+00:00",
+  "meta": {
+    "file": "Q-0518-03.docx",
+    "quote": "Q-0518-03",
+    "kind": "case"
+  },
+  "usage": {
+    "input_tokens": 1527,
+    "output_tokens": 1568
+  },
+  "latency_ms": 4763,
+  "cost_jpy": 0.6567,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "山手インテリア株式会社",
+      "quote": "山手インテリア株式会社",
+      "where": "¶5"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "YT-26-0925",
+      "quote": "YT-26-0925",
+      "where": "¶1"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": "¶2"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-26",
+      "quote": "2026年10月26日",
+      "where": "¶16"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "表1 R1"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "小計",
+      "where": "表1 R3"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "エルゴチェア YT-Flex（アジャスタブルアーム・ランバーサポート）",
+          "quote": "エルゴチェア YT-Flex（アジャスタブルアーム・ランバーサポート）",
+          "where": "表1 R2"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "表1 R2"
+        },
+        "unit": {
+          "found": true,
+          "value": "脚",
+          "quote": "脚",
+          "where": "表1 R2"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "36800",
+          "quote": "36,800",
+          "where": "表1 R2"
+        },
+        "amount": {
+          "found": true,
+          "value": "736000",
+          "quote": "736,000",
+          "where": "表1 R2"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "736000",
+      "quote": "736,000",
+      "where": "表1 R3"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "15000",
+        "quote": "15,000円",
+        "where": "¶18"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "配送料 15,000円（税抜）。",
+        "quote": "配送料 15,000円（税抜）。",
+        "where": "¶18"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-27",
+        "quote": "2026年10月27日",
+        "where": "¶15"
+      },
+      "evidence": {
+        "found": true,
+        "value": "納期：2026年10月27日 貴社着",
+        "quote": "納期：2026年10月27日 貴社着",
+        "where": "¶15"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [
+      {
+        "name": {
+          "found": true,
+          "value": "組立設置",
+          "quote": "組立設置",
+          "where": "¶18"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "2500",
+          "quote": "2,500円",
+          "where": "¶18"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "表1 R2"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "armrest",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "エルゴチェア YT-Flex（アジャスタブルアーム・ランバーサポート）",
+          "quote": "エルゴチェア YT-Flex（アジャスタブルアーム・ランバーサポート）",
+          "where": "表1 R2"
+        }
+      },
+      {
+        "id": "lumbar",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "エルゴチェア YT-Flex（アジャスタブルアーム・ランバーサポート）",
+          "quote": "エルゴチェア YT-Flex（アジャスタブルアーム・ランバーサポート）",
+          "where": "表1 R2"
+        }
+      },
+      {
+        "id": "install",
+        "status": "option",
+        "option_name": "組立設置",
+        "evidence": {
+          "found": true,
+          "value": "なお、組立設置をご希望の場合は、1脚あたり2,500円を申し受けます。",
+          "quote": "なお、組立設置をご希望の場合は、1脚あたり2,500円を申し受けます。",
+          "where": "¶18"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

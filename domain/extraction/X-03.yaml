@@ -10,7 +10,7 @@ quote:
   issued_on: 2026-10-01
   valid_until: 2026-10-31
   lines:
-    - {description: "段ボール箱 A式 3辺計120cm K5 無地", unit_price: 128, quantity: 800, amount: 102400}
+    - {description: "段ボール箱 A式 3辺計120cm K5×K5 AF 無地", unit_price: 128, quantity: 800, amount: 102400}
   stated_subtotal: 102400
   shipping: {mode: included}
   delivery: {kind: arrival, date: 2026-10-14}

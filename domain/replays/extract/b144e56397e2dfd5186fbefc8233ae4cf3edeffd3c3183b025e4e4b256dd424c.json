@@ -1,0 +1,184 @@
+{
+  "key": "b144e56397e2dfd5186fbefc8233ae4cf3edeffd3c3183b025e4e4b256dd424c",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:26:25+00:00",
+  "meta": {
+    "file": "X-01.xlsx",
+    "quote": "X-01",
+    "kind": "anomaly"
+  },
+  "usage": {
+    "input_tokens": 1723,
+    "output_tokens": 1452
+  },
+  "latency_ms": 5110,
+  "cost_jpy": 0.622,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "アオバ情報システム株式会社",
+      "quote": "アオバ情報システム株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "AB-26-1002",
+      "quote": "AB-26-1002",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-02",
+      "quote": "2026年10月2日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-11-02",
+      "quote": "2026年11月2日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "396,000",
+      "where": "御見積書!F16"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "included",
+      "quote": "金額はすべて消費税込みの価格です。",
+      "where": "御見積書!A21"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24型液晶モニター USB-C(65W給電) 3年保証",
+          "quote": "24型液晶モニター USB-C(65W給電) 3年保証",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "12",
+          "quote": "12",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "33000",
+          "quote": "33,000",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "396000",
+          "quote": "396,000",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "396000",
+      "quote": "396,000",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "御見積書!A22"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-15",
+        "quote": "2026年10月15日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月15日 貴社着",
+        "quote": "2026年10月15日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "size",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24型液晶モニター USB-C(65W給電) 3年保証",
+          "quote": "24型液晶モニター USB-C(65W給電) 3年保証",
+          "where": "御見積書!B16"
+        }
+      },
+      {
+        "id": "usbc",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24型液晶モニター USB-C(65W給電) 3年保証",
+          "quote": "24型液晶モニター USB-C(65W給電) 3年保証",
+          "where": "御見積書!B16"
+        }
+      },
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24型液晶モニター USB-C(65W給電) 3年保証",
+          "quote": "24型液晶モニター USB-C(65W給電) 3年保証",
+          "where": "御見積書!B16"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

@@ -31,6 +31,7 @@ from app.eval.oracle import oracle_answer
 from app.ingest.extract import Extraction, extract_quote, prompt_version
 from app.ingest.normalize import QuoteDraft, SupplierRef, build_draft
 from app.ingest.preprocess import preprocess
+from app.llm.pricing import estimate_jpy
 from app.llm.providers.fake import FakeProvider
 from app.llm.service import LLMService, MemoryCallStore
 from app.llm.types import LLMError
@@ -209,6 +210,15 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
             res.output_tokens = sum(x.response.usage.output_tokens for x in out.attempts)
             res.latency_ms = sum(x.response.latency_ms for x in out.attempts)
             res.cost_jpy = 0.0 if args.oracle else round(out.cost_jpy, 4)
+            if args.mode == "replay":
+                # 記録を読むだけなら費用はかからないが、報告には記録したときの費用（推定）を載せる
+                res.cost_jpy = round(
+                    sum(
+                        estimate_jpy(x.response.model, x.response.usage, settings.usd_jpy) or 0
+                        for x in out.attempts
+                    ),
+                    4,
+                )
             if args.oracle:
                 res.input_tokens = res.output_tokens = 0
         except LLMError as e:

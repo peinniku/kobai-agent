@@ -1,0 +1,962 @@
+{
+  "key": "fa5f625eb5a276e91b53afe4d42dda97c0b2b2e66b4bfb35f4cded264c9b7cd5",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:27:18+00:00",
+  "meta": {
+    "file": "X-06.pdf",
+    "quote": "X-06",
+    "kind": "anomaly"
+  },
+  "usage": {
+    "input_tokens": 2384,
+    "output_tokens": 7605
+  },
+  "latency_ms": 19945,
+  "cost_jpy": 2.9592,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ひかりオフィス株式会社",
+      "quote": "ひかりオフィス株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "HK-1001-026",
+      "quote": "HK-1001-026",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-01",
+      "quote": "2026年10月1日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-15",
+      "quote": "2026年10月15日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ゲルインクボールペン 0.5mm 黒 10本入",
+          "quote": "ゲルインクボールペン 0.5mm 黒 10本入",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "480",
+          "quote": "480",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "9600",
+          "quote": "9,600",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "ゲルインクボールペン 0.5mm 赤 10本入",
+          "quote": "ゲルインクボールペン 0.5mm 赤 10本入",
+          "where": "p1 L16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "6",
+          "quote": "6",
+          "where": "p1 L16"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "480",
+          "quote": "480",
+          "where": "p1 L16"
+        },
+        "amount": {
+          "found": true,
+          "value": "2880",
+          "quote": "2,880",
+          "where": "p1 L16"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "シャープペンシル 0.5mm",
+          "quote": "シャープペンシル 0.5mm",
+          "where": "p1 L17"
+        },
+        "quantity": {
+          "found": true,
+          "value": "30",
+          "quote": "30",
+          "where": "p1 L17"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L17"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "180",
+          "quote": "180",
+          "where": "p1 L17"
+        },
+        "amount": {
+          "found": true,
+          "value": "5400",
+          "quote": "5,400",
+          "where": "p1 L17"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "シャープ芯 0.5mm HB 40本入",
+          "quote": "シャープ芯 0.5mm HB 40本入",
+          "where": "p1 L18"
+        },
+        "quantity": {
+          "found": true,
+          "value": "30",
+          "quote": "30",
+          "where": "p1 L18"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L18"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "110",
+          "quote": "110",
+          "where": "p1 L18"
+        },
+        "amount": {
+          "found": true,
+          "value": "3300",
+          "quote": "3,300",
+          "where": "p1 L18"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "消しゴム 小",
+          "quote": "消しゴム 小",
+          "where": "p1 L19"
+        },
+        "quantity": {
+          "found": true,
+          "value": "40",
+          "quote": "40",
+          "where": "p1 L19"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L19"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "60",
+          "quote": "60",
+          "where": "p1 L19"
+        },
+        "amount": {
+          "found": true,
+          "value": "2400",
+          "quote": "2,400",
+          "where": "p1 L19"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "蛍光ペン 5色セット",
+          "quote": "蛍光ペン 5色セット",
+          "where": "p1 L20"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "p1 L20"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L20"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "520",
+          "quote": "520",
+          "where": "p1 L20"
+        },
+        "amount": {
+          "found": true,
+          "value": "5200",
+          "quote": "5,200",
+          "where": "p1 L20"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "油性マーカー 黒 細字",
+          "quote": "油性マーカー 黒 細字",
+          "where": "p1 L21"
+        },
+        "quantity": {
+          "found": true,
+          "value": "24",
+          "quote": "24",
+          "where": "p1 L21"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L21"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "120",
+          "quote": "120",
+          "where": "p1 L21"
+        },
+        "amount": {
+          "found": true,
+          "value": "2880",
+          "quote": "2,880",
+          "where": "p1 L21"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "A4 フラットファイル 10冊入",
+          "quote": "A4 フラットファイル 10冊入",
+          "where": "p1 L22"
+        },
+        "quantity": {
+          "found": true,
+          "value": "16",
+          "quote": "16",
+          "where": "p1 L22"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L22"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "1150",
+          "quote": "1,150",
+          "where": "p1 L22"
+        },
+        "amount": {
+          "found": true,
+          "value": "18400",
+          "quote": "18,400",
+          "where": "p1 L22"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "A4 クリアホルダー 100枚入",
+          "quote": "A4 クリアホルダー 100枚入",
+          "where": "p1 L23"
+        },
+        "quantity": {
+          "found": true,
+          "value": "5",
+          "quote": "5",
+          "where": "p1 L23"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L23"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "1080",
+          "quote": "1,080",
+          "where": "p1 L23"
+        },
+        "amount": {
+          "found": true,
+          "value": "5400",
+          "quote": "5,400",
+          "where": "p1 L23"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "A4 リングファイル 2穴",
+          "quote": "A4 リングファイル 2穴",
+          "where": "p1 L24"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "p1 L24"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L24"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "340",
+          "quote": "340",
+          "where": "p1 L24"
+        },
+        "amount": {
+          "found": true,
+          "value": "6800",
+          "quote": "6,800",
+          "where": "p1 L24"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "付箋 75×75 20冊入",
+          "quote": "付箋 75×75 20冊入",
+          "where": "p1 L25"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "p1 L25"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L25"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "1300",
+          "quote": "1,300",
+          "where": "p1 L25"
+        },
+        "amount": {
+          "found": true,
+          "value": "13000",
+          "quote": "13,000",
+          "where": "p1 L25"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "付箋 50×15 10冊入",
+          "quote": "付箋 50×15 10冊入",
+          "where": "p1 L26"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "p1 L26"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L26"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "420",
+          "quote": "420",
+          "where": "p1 L26"
+        },
+        "amount": {
+          "found": true,
+          "value": "4200",
+          "quote": "4,200",
+          "where": "p1 L26"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "ホチキス 10号",
+          "quote": "ホチキス 10号",
+          "where": "p1 L27"
+        },
+        "quantity": {
+          "found": true,
+          "value": "6",
+          "quote": "6",
+          "where": "p1 L27"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L27"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "650",
+          "quote": "650",
+          "where": "p1 L27"
+        },
+        "amount": {
+          "found": true,
+          "value": "3900",
+          "quote": "3,900",
+          "where": "p1 L27"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "ホチキス針 10号 1000本入",
+          "quote": "ホチキス針 10号 1000本入",
+          "where": "p1 L28"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "p1 L28"
+        },
+        "unit": {
+          "found": true,
+          "value": "箱",
+          "quote": "箱",
+          "where": "p1 L28"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "380",
+          "quote": "380",
+          "where": "p1 L28"
+        },
+        "amount": {
+          "found": true,
+          "value": "3800",
+          "quote": "3,800",
+          "where": "p1 L28"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "ダブルクリップ 中 10個入",
+          "quote": "ダブルクリップ 中 10個入",
+          "where": "p1 L29"
+        },
+        "quantity": {
+          "found": true,
+          "value": "12",
+          "quote": "12",
+          "where": "p1 L29"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L29"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "150",
+          "quote": "150",
+          "where": "p1 L29"
+        },
+        "amount": {
+          "found": true,
+          "value": "1800",
+          "quote": "1,800",
+          "where": "p1 L29"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "ゼムクリップ 100本入",
+          "quote": "ゼムクリップ 100本入",
+          "where": "p1 L30"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "p1 L30"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L30"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "120",
+          "quote": "120",
+          "where": "p1 L30"
+        },
+        "amount": {
+          "found": true,
+          "value": "1200",
+          "quote": "1,200",
+          "where": "p1 L30"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "修正テープ 5mm",
+          "quote": "修正テープ 5mm",
+          "where": "p1 L31"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "p1 L31"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L31"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "240",
+          "quote": "240",
+          "where": "p1 L31"
+        },
+        "amount": {
+          "found": true,
+          "value": "4800",
+          "quote": "4,800",
+          "where": "p1 L31"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "スティックのり 中",
+          "quote": "スティックのり 中",
+          "where": "p1 L32"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "p1 L32"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L32"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "150",
+          "quote": "150",
+          "where": "p1 L32"
+        },
+        "amount": {
+          "found": true,
+          "value": "3000",
+          "quote": "3,000",
+          "where": "p1 L32"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "はさみ 事務用",
+          "quote": "はさみ 事務用",
+          "where": "p1 L33"
+        },
+        "quantity": {
+          "found": true,
+          "value": "6",
+          "quote": "6",
+          "where": "p1 L33"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p1 L33"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "480",
+          "quote": "480",
+          "where": "p1 L33"
+        },
+        "amount": {
+          "found": true,
+          "value": "2880",
+          "quote": "2,880",
+          "where": "p1 L33"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "カッターナイフ 小",
+          "quote": "カッターナイフ 小",
+          "where": "p2 L3"
+        },
+        "quantity": {
+          "found": true,
+          "value": "6",
+          "quote": "6",
+          "where": "p2 L3"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p2 L3"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "220",
+          "quote": "220",
+          "where": "p2 L3"
+        },
+        "amount": {
+          "found": true,
+          "value": "1320",
+          "quote": "1,320",
+          "where": "p2 L3"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "PPC用紙 A4 5,000枚/箱",
+          "quote": "PPC用紙 A4 5,000枚/箱",
+          "where": "p2 L4"
+        },
+        "quantity": {
+          "found": true,
+          "value": "8",
+          "quote": "8",
+          "where": "p2 L4"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p2 L4"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "2700",
+          "quote": "2,700",
+          "where": "p2 L4"
+        },
+        "amount": {
+          "found": true,
+          "value": "21600",
+          "quote": "21,600",
+          "where": "p2 L4"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "PPC用紙 A3 1,500枚/箱",
+          "quote": "PPC用紙 A3 1,500枚/箱",
+          "where": "p2 L5"
+        },
+        "quantity": {
+          "found": true,
+          "value": "2",
+          "quote": "2",
+          "where": "p2 L5"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p2 L5"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "3200",
+          "quote": "3,200",
+          "where": "p2 L5"
+        },
+        "amount": {
+          "found": true,
+          "value": "6400",
+          "quote": "6,400",
+          "where": "p2 L5"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "ガムテープ 布 50mm",
+          "quote": "ガムテープ 布 50mm",
+          "where": "p2 L6"
+        },
+        "quantity": {
+          "found": true,
+          "value": "12",
+          "quote": "12",
+          "where": "p2 L6"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p2 L6"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "310",
+          "quote": "310",
+          "where": "p2 L6"
+        },
+        "amount": {
+          "found": true,
+          "value": "3720",
+          "quote": "3,720",
+          "where": "p2 L6"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "OPPテープ 48mm 5巻入",
+          "quote": "OPPテープ 48mm 5巻入",
+          "where": "p2 L7"
+        },
+        "quantity": {
+          "found": true,
+          "value": "4",
+          "quote": "4",
+          "where": "p2 L7"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p2 L7"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "980",
+          "quote": "980",
+          "where": "p2 L7"
+        },
+        "amount": {
+          "found": true,
+          "value": "3920",
+          "quote": "3,920",
+          "where": "p2 L7"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "封筒 長3 クラフト 100枚入",
+          "quote": "封筒 長3 クラフト 100枚入",
+          "where": "p2 L8"
+        },
+        "quantity": {
+          "found": true,
+          "value": "5",
+          "quote": "5",
+          "where": "p2 L8"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p2 L8"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "620",
+          "quote": "620",
+          "where": "p2 L8"
+        },
+        "amount": {
+          "found": true,
+          "value": "3100",
+          "quote": "3,100",
+          "where": "p2 L8"
+        }
+      },
+      {
+        "description": {
+          "found": true,
+          "value": "封筒 角2 クラフト 100枚入",
+          "quote": "封筒 角2 クラフト 100枚入",
+          "where": "p2 L9"
+        },
+        "quantity": {
+          "found": true,
+          "value": "3",
+          "quote": "3",
+          "where": "p2 L9"
+        },
+        "unit": {
+          "found": true,
+          "value": "点",
+          "quote": "点",
+          "where": "p2 L9"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "1480",
+          "quote": "1,480",
+          "where": "p2 L9"
+        },
+        "amount": {
+          "found": true,
+          "value": "4440",
+          "quote": "4,440",
+          "where": "p2 L9"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "145340",
+      "quote": "145,340",
+      "where": "p2 L10"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "free_over",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": true,
+        "value": "10000",
+        "quote": "10,000円",
+        "where": "p2 L14"
+      },
+      "evidence": {
+        "found": true,
+        "value": "10,000円以上のご注文で送料無料",
+        "quote": "10,000円以上のご注文で送料無料",
+        "where": "p2 L14"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-07",
+        "quote": "2026年10月7日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月7日 貴社着",
+        "quote": "2026年10月7日 貴社着",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "items",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "見積書の明細に記載がある",
+          "quote": "下記のとおりお見積り申し上げます。",
+          "where": "p1 L8"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

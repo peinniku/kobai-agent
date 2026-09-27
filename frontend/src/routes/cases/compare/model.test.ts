@@ -62,3 +62,26 @@ describe("cells", () => {
     expect(headlineReason(q({ id: "y", status: "waiting", missing_fields: ["shipping"] }))).toBe("送料の記載がない");
   });
 });
+
+describe("placeLabels", () => {
+  it("近い 2 点のラベルは重ならない場所に分かれる", async () => {
+    const { placeLabels } = await import("./TradeoffChart");
+    const spots = placeLabels(
+      [
+        { id: "a", cx: 150, cy: 100, w: 80, first: true },
+        { id: "b", cx: 160, cy: 98, w: 70 },
+      ],
+      { l: 40, r: 330, t: 28, b: 226 },
+    );
+    // ラベルの箱を描画と同じ規則で作り、2 つが重ならないこと
+    const box = (s: { x: number; y: number; anchor: string }, w: number) => {
+      const x0 = s.anchor === "start" ? s.x : s.anchor === "end" ? s.x - w : s.x - w / 2;
+      return { x0, x1: x0 + w, y0: s.y - 11.5, y1: s.y + 1.5 };
+    };
+    const a = box(spots.get("a")!, 80);
+    const b = box(spots.get("b")!, 70);
+    const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+    const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+    expect(ox <= 0 || oy <= 0).toBe(true);
+  });
+});

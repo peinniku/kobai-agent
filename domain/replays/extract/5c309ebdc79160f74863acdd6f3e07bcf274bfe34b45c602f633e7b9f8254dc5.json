@@ -1,0 +1,189 @@
+{
+  "key": "5c309ebdc79160f74863acdd6f3e07bcf274bfe34b45c602f633e7b9f8254dc5",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:26:49+00:00",
+  "meta": {
+    "file": "X-04.pdf",
+    "quote": "X-04",
+    "kind": "anomaly"
+  },
+  "usage": {
+    "input_tokens": 1519,
+    "output_tokens": 1447
+  },
+  "latency_ms": 5324,
+  "cost_jpy": 0.611,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "協和オフィス家具株式会社",
+      "quote": "協和オフィス家具株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "KW-2026-1001-07",
+      "quote": "KW-2026-1001-07",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-01",
+      "quote": "2026年10月1日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-30",
+      "quote": "2026年10月30日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "オフィスチェア KW-500（可動肘・ランバーサポート付）",
+          "quote": "オフィスチェア KW-500（可動肘・ランバーサポート付）",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "脚",
+          "quote": "脚",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "39800",
+          "quote": "39,800",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "796000",
+          "quote": "796,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "796000",
+      "quote": "796,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": true,
+      "value": "20000",
+      "quote": "-20,000",
+      "where": "p1 L17"
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "配送料を含みます。",
+        "quote": "配送料を含みます。",
+        "where": "p1 L21"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-23",
+        "quote": "2026年10月23日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月23日 貴社着",
+        "quote": "2026年10月23日 貴社着",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "armrest",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "オフィスチェア KW-500（可動肘・ランバーサポート付）",
+          "quote": "オフィスチェア KW-500（可動肘・ランバーサポート付）",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "id": "lumbar",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "オフィスチェア KW-500（可動肘・ランバーサポート付）",
+          "quote": "オフィスチェア KW-500（可動肘・ランバーサポート付）",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "id": "install",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "組立・設置費、配送料を含みます。",
+          "quote": "組立・設置費、配送料を含みます。",
+          "where": "p1 L21"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "出精値引きは本見積に限ります。",
+        "where": "p1 L22"
+      }
+    ]
+  }
+}

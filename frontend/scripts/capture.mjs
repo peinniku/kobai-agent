@@ -11,6 +11,7 @@ const PAGES = [
   ["home-collapsed", "/", "mizuno", { "kobai.sidebar.collapsed": "1" }],
   ["cases", "/cases", "mizuno"],
   ["case-0512", "/cases/REQ-2026-0512", "mizuno"],
+  ["case-0518", "/cases/REQ-2026-0518", "kitamura"],
   ["case-0525", "/cases/REQ-2026-0525", "kitamura"],
   ["case-0536", "/cases/REQ-2026-0536", "mizuno"],
   ["case-0521", "/cases/REQ-2026-0521", "mizuno"],

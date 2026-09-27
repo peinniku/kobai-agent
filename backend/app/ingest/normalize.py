@@ -342,7 +342,7 @@ def build_draft(
     else:
         r.issue("supplier_name", "unknown_supplier", "発行元が読めません。仕入先を選んでください")
     if got := r.fact(raw.get("quote_no"), "quote_no"):
-        d.quote_no = got[0] or got[1]
+        d.quote_no = unicodedata.normalize("NFKC", got[0] or got[1])  # 全角の番号も半角にそろえる
     d.issued_on = r.day(raw.get("issued_on"), "issued_on", ref=None)
 
     # 有効期限：相対の表現ならコードで絶対日付にする

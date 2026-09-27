@@ -1,0 +1,184 @@
+{
+  "key": "85d133497672da9401e6cced74820c9a4d7fc2c47ec2a61e34022897b25811bd",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:26:34+00:00",
+  "meta": {
+    "file": "X-02.pdf",
+    "quote": "X-02",
+    "kind": "anomaly"
+  },
+  "usage": {
+    "input_tokens": 1452,
+    "output_tokens": 1377
+  },
+  "latency_ms": 6772,
+  "cost_jpy": 0.5817,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "セーフティワークス株式会社",
+      "quote": "セーフティワークス株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "SW-26-1101",
+      "quote": "SW－２６－１１０１",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-01",
+      "quote": "令和８年１０月１日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-30",
+      "quote": "令和８年１０月３０日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ニトリル手袋 パウダーフリー Ｍサイズ １００枚入",
+          "quote": "ニトリル手袋 パウダーフリー Ｍサイズ １００枚入",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "200",
+          "quote": "２００",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "箱",
+          "quote": "箱",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "760",
+          "quote": "７６０",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "152000",
+          "quote": "１５２，０００",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "152000",
+      "quote": "１５２，０００",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "p1 L20"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-09",
+        "quote": "令和８年１０月９日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "令和８年１０月９日 貴社着",
+        "quote": "令和８年１０月９日 貴社着",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "size",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ニトリル手袋 パウダーフリー Ｍサイズ １００枚入",
+          "quote": "ニトリル手袋 パウダーフリー Ｍサイズ １００枚入",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "id": "powder",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ニトリル手袋 パウダーフリー Ｍサイズ １００枚入",
+          "quote": "ニトリル手袋 パウダーフリー Ｍサイズ １００枚入",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "id": "pack",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ニトリル手袋 パウダーフリー Ｍサイズ １００枚入",
+          "quote": "ニトリル手袋 パウダーフリー Ｍサイズ １００枚入",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

@@ -78,8 +78,8 @@
       "format": "mail_body",
       "file": "Q-0521-02.eml",
       "media_type": "message/rfc822",
-      "bytes": 1712,
-      "sha256": "184e34b05610836160778ccb284d859e0eefd2d85b90d03a9c838ef7ed1e129d"
+      "bytes": 1719,
+      "sha256": "ea0d2f2d18080831daebefc77e2e04f14df31c8bc5eddf10e22d4e7563ce4aec"
     },
     {
       "kind": "case",
@@ -168,8 +168,8 @@
       "format": "mail_body",
       "file": "X-03.eml",
       "media_type": "message/rfc822",
-      "bytes": 1675,
-      "sha256": "5eb6c578b68d20c5ec80cb43d2e389e66c7334a9a1baf9042a9ec9a1f9c58588"
+      "bytes": 1682,
+      "sha256": "454004296d4187248ad403793e2c5bb09e6aceb9cdb2211c1c991e78f7bde35a"
     },
     {
       "kind": "anomaly",

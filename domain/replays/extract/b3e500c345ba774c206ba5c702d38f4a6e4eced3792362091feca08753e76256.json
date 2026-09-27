@@ -1,0 +1,249 @@
+{
+  "key": "b3e500c345ba774c206ba5c702d38f4a6e4eced3792362091feca08753e76256",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:24:44+00:00",
+  "meta": {
+    "file": "Q-0512-02.pdf",
+    "quote": "Q-0512-02",
+    "kind": "case"
+  },
+  "usage": {
+    "input_tokens": 1691,
+    "output_tokens": 2010
+  },
+  "latency_ms": 6122,
+  "cost_jpy": 0.8298,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "テクノリンク株式会社",
+      "quote": "テクノリンク株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "TL-2609-0457",
+      "quote": "TL-2609-0457",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-24",
+      "quote": "2026年9月24日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-23",
+      "quote": "2026年10月23日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ビジネスノートPC 14インチ（Core Ultra 5・メモリ16GB・SSD512 GB・Windows 11 Pro）",
+          "quote": "ビジネスノートPC 14インチ（Core Ultra 5・メモリ16GB・SSD512 GB・Windows 11 Pro）",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "15",
+          "quote": "15",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "136000",
+          "quote": "136,000",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "2040000",
+          "quote": "2,040,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "2040000",
+      "quote": "2,040,000",
+      "where": "p1 L17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "15000",
+        "quote": "15,000円（税抜）",
+        "where": "p1 L25"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料別途 15,000円（税抜）を申し受けます。",
+        "quote": "※送料別途 15,000円（税抜）を申し受けます。",
+        "where": "p1 L25"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-14",
+        "quote": "2026年10月14日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月14日 出荷予定",
+        "quote": "2026年10月14日 出荷予定",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [
+      {
+        "name": {
+          "found": true,
+          "value": "3年オンサイト保証延長（翌営業日）",
+          "quote": "3年オンサイト保証延長（翌営業日）",
+          "where": "p1 L21"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "19000",
+          "quote": "19,000",
+          "where": "p1 L21"
+        },
+        "quantity": {
+          "found": true,
+          "value": "15",
+          "quote": "15",
+          "where": "p1 L21"
+        }
+      },
+      {
+        "name": {
+          "found": true,
+          "value": "キッティング（初期設定・資産ラベル貼付）",
+          "quote": "キッティング（初期設定・資産ラベル貼付）",
+          "where": "p1 L22"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "5000",
+          "quote": "5,000",
+          "where": "p1 L22"
+        },
+        "quantity": {
+          "found": true,
+          "value": "15",
+          "quote": "15",
+          "where": "p1 L22"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "memory",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "メモリ16GB",
+          "quote": "メモリ16GB",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "id": "ssd",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "SSD512 GB",
+          "quote": "SSD512 GB",
+          "where": "p1 L15-16"
+        }
+      },
+      {
+        "id": "os",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "Windows 11 Pro",
+          "quote": "Windows 11 Pro",
+          "where": "p1 L16"
+        }
+      },
+      {
+        "id": "warranty",
+        "status": "option",
+        "option_name": "3年オンサイト保証延長（翌営業日）",
+        "evidence": {
+          "found": true,
+          "value": "3年オンサイト保証延長（翌営業日） 19,000 円 × 15台 285,000",
+          "quote": "3年オンサイト保証延長（翌営業日） 19,000 円 × 15台 285,000",
+          "where": "p1 L21"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "保証：メーカー標準保証1年（引取修理）",
+        "where": "p1 L24"
+      },
+      {
+        "text": "ご希望に応じて下記オプションを承ります。",
+        "where": "p1 L26"
+      },
+      {
+        "text": "★ 今なら旧PC下取りキャンペーン実施中！詳しくは担当までお問い合わせください。",
+        "where": "p1 L27"
+      }
+    ]
+  }
+}

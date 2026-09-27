@@ -1,0 +1,184 @@
+{
+  "key": "ceffe890686016fb6e65b01541b3c54f0eb6602d2fbac977152f5dc125a60e5a",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:26:06+00:00",
+  "meta": {
+    "file": "Q-0536-02.jpg",
+    "quote": "Q-0536-02",
+    "kind": "case"
+  },
+  "usage": {
+    "input_tokens": 2136,
+    "output_tokens": 1327
+  },
+  "latency_ms": 6528,
+  "cost_jpy": 0.5937,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ミナト電機商事株式会社",
+      "quote": "ミナト電機商事株式会社",
+      "where": ""
+    },
+    "quote_no": {
+      "found": true,
+      "value": "MD-9301",
+      "quote": "MD-9301",
+      "where": ""
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-30",
+      "quote": "2026年9月30日",
+      "where": ""
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-30",
+      "quote": "2026年10月30日",
+      "where": ""
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": ""
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価(税抜)",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24インチ モニター USB Type-C 給電65W 3年保証",
+          "quote": "24インチ モニター USB Type-C 給電65W 3年保証",
+          "where": ""
+        },
+        "quantity": {
+          "found": true,
+          "value": "12",
+          "quote": "12",
+          "where": ""
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "28500",
+          "quote": "28,500",
+          "where": ""
+        },
+        "amount": {
+          "found": true,
+          "value": "342000",
+          "quote": "342,000",
+          "where": ""
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "342000",
+      "quote": "342,000",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "3000",
+        "quote": "運賃 3,000円",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "運賃 3,000円",
+        "quote": "運賃 3,000円",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-15",
+        "quote": "2026年10月15日 貴社着",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月15日 貴社着",
+        "quote": "2026年10月15日 貴社着",
+        "where": ""
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "size",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24インチ モニター USB Type-C 給電65W 3年保証",
+          "quote": "24インチ モニター USB Type-C 給電65W 3年保証",
+          "where": ""
+        }
+      },
+      {
+        "id": "usbc",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24インチ モニター USB Type-C 給電65W 3年保証",
+          "quote": "24インチ モニター USB Type-C 給電65W 3年保証",
+          "where": ""
+        }
+      },
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24インチ モニター USB Type-C 給電65W 3年保証",
+          "quote": "24インチ モニター USB Type-C 給電65W 3年保証",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

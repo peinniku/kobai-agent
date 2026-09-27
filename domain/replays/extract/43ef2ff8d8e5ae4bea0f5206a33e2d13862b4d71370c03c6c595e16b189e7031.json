@@ -1,0 +1,195 @@
+{
+  "key": "43ef2ff8d8e5ae4bea0f5206a33e2d13862b4d71370c03c6c595e16b189e7031",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:24:52+00:00",
+  "meta": {
+    "file": "Q-0512-03.eml",
+    "quote": "Q-0512-03",
+    "kind": "case"
+  },
+  "usage": {
+    "input_tokens": 1518,
+    "output_tokens": 1551
+  },
+  "latency_ms": 5476,
+  "cost_jpy": 0.6499,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "Global Tech Supply G.K.",
+      "quote": "Global Tech Supply G.K.",
+      "where": "[H:Subject]"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "GTS-Q-26-1187",
+      "quote": "GTS-Q-26-1187",
+      "where": "[L5]"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-28",
+      "quote": "Sep 28, 2026",
+      "where": "[L6]"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "",
+      "quote": "This quotation is valid for 30 days.",
+      "where": "[L17]"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "JPY",
+      "where": "[L16]"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "excluding consumption tax",
+      "where": "[L16]"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "14\" Business Notebook (Core Ultra 5, 16GB RAM, 512GB SSD, Windows 11 Pro) incl. 3-year on-site NBD warranty",
+          "quote": "- 14\" Business Notebook (Core Ultra 5, 16GB RAM, 512GB SSD, Windows 11 Pro) incl. 3-year on-site NBD warranty",
+          "where": "[L8]"
+        },
+        "quantity": {
+          "found": true,
+          "value": "15",
+          "quote": "15",
+          "where": "[L9]"
+        },
+        "unit": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "142000",
+          "quote": "JPY 142,000",
+          "where": "[L9]"
+        },
+        "amount": {
+          "found": true,
+          "value": "2130000",
+          "quote": "JPY 2,130,000",
+          "where": "[L9]"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "2130000",
+      "quote": "JPY 2,130,000",
+      "where": "[L11]"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "included",
+        "quote": "* Shipping: included",
+        "where": "[L15]"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-20",
+        "quote": "Oct 20, 2026",
+        "where": "[L12]"
+      },
+      "evidence": {
+        "found": true,
+        "value": "to your Yokohama office by Oct 20, 2026",
+        "quote": "Delivery: to your Yokohama office by Oct 20, 2026",
+        "where": "[L12]"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "memory",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "16GB RAM",
+          "quote": "14\" Business Notebook (Core Ultra 5, 16GB RAM, 512GB SSD, Windows 11 Pro) incl. 3-year on-site NBD warranty",
+          "where": "[L8]"
+        }
+      },
+      {
+        "id": "ssd",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "512GB SSD",
+          "quote": "14\" Business Notebook (Core Ultra 5, 16GB RAM, 512GB SSD, Windows 11 Pro) incl. 3-year on-site NBD warranty",
+          "where": "[L8]"
+        }
+      },
+      {
+        "id": "os",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "Windows 11 Pro",
+          "quote": "14\" Business Notebook (Core Ultra 5, 16GB RAM, 512GB SSD, Windows 11 Pro) incl. 3-year on-site NBD warranty",
+          "where": "[L8]"
+        }
+      },
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "3-year on-site NBD warranty",
+          "quote": "14\" Business Notebook (Core Ultra 5, 16GB RAM, 512GB SSD, Windows 11 Pro) incl. 3-year on-site NBD warranty",
+          "where": "[L8]"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

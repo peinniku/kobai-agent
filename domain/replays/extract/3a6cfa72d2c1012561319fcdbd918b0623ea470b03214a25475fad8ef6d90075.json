@@ -1,0 +1,184 @@
+{
+  "key": "3a6cfa72d2c1012561319fcdbd918b0623ea470b03214a25475fad8ef6d90075",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:25:33+00:00",
+  "meta": {
+    "file": "Q-0525-01.pdf",
+    "quote": "Q-0525-01",
+    "kind": "case"
+  },
+  "usage": {
+    "input_tokens": 1448,
+    "output_tokens": 1328
+  },
+  "latency_ms": 4497,
+  "cost_jpy": 0.5632,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "セーフティワークス株式会社",
+      "quote": "セーフティワークス株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "SW-26-1033",
+      "quote": "SW-26-1033",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-28",
+      "quote": "2026年9月28日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-28",
+      "quote": "2026年10月28日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ニトリルグローブ パウダーフリー Mサイズ 100枚入",
+          "quote": "ニトリルグローブ パウダーフリー Mサイズ 100枚入",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "200",
+          "quote": "200",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "箱",
+          "quote": "箱",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "780",
+          "quote": "780",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "156000",
+          "quote": "156,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "156000",
+      "quote": "156,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "p1 L20"
+      }
+    },
+    "delivery": {
+      "kind": "unspecified",
+      "date": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "納期：別途ご相談",
+        "quote": "納期：別途ご相談",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "size",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ニトリルグローブ パウダーフリー Mサイズ 100枚入",
+          "quote": "ニトリルグローブ パウダーフリー Mサイズ 100枚入",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "id": "powder",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ニトリルグローブ パウダーフリー Mサイズ 100枚入",
+          "quote": "ニトリルグローブ パウダーフリー Mサイズ 100枚入",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "id": "pack",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ニトリルグローブ パウダーフリー Mサイズ 100枚入",
+          "quote": "ニトリルグローブ パウダーフリー Mサイズ 100枚入",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

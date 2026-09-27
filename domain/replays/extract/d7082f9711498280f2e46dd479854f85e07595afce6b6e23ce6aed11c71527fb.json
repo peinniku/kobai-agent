@@ -1,0 +1,195 @@
+{
+  "key": "d7082f9711498280f2e46dd479854f85e07595afce6b6e23ce6aed11c71527fb",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-09-27T16:24:36+00:00",
+  "meta": {
+    "file": "Q-0512-01.xlsx",
+    "quote": "Q-0512-01",
+    "kind": "case"
+  },
+  "usage": {
+    "input_tokens": 1805,
+    "output_tokens": 1686
+  },
+  "latency_ms": 5180,
+  "cost_jpy": 0.7135,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "アオバ情報システム株式会社",
+      "quote": "アオバ情報システム株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "AB-26-0918",
+      "quote": "AB-26-0918",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-23",
+      "quote": "2026年10月23日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "2,442,000",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）",
+          "quote": "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "15",
+          "quote": "15",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "148000",
+          "quote": "148,000",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "2220000",
+          "quote": "2,220,000",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "2220000",
+      "quote": "2,220,000",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料無料。",
+        "quote": "送料無料。",
+        "where": "御見積書!A23"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-16",
+        "quote": "2026年10月16日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月16日 貴社着",
+        "quote": "2026年10月16日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "memory",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）",
+          "quote": "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）",
+          "where": "御見積書!B16"
+        }
+      },
+      {
+        "id": "ssd",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）",
+          "quote": "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）",
+          "where": "御見積書!B16"
+        }
+      },
+      {
+        "id": "os",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）",
+          "quote": "ノートPC 14型 Core Ultra 5 / 16GB / SSD 512GB / Win11 Pro（3年オンサイト保守込）",
+          "where": "御見積書!B16"
+        }
+      },
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "3年間オンサイト保守（翌営業日訪問）を含みます。",
+          "quote": "3年間オンサイト保守（翌営業日訪問）を含みます。",
+          "where": "御見積書!A22"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

@@ -61,7 +61,10 @@ def _differs(draft: QuoteDraft, truth: Quote) -> dict[str, Any]:
         got = draft.lines[i] if i < len(draft.lines) else None
         for f in ("quantity", "unit_price", "amount"):
             cmp(f"lines[{i}].{f}", getattr(got, f, None), getattr(want, f))
-    cmp("stated_subtotal", draft.stated_subtotal, truth.stated_subtotal)
+    # 小計の欄がない原本（メールなど）では、判定と同じく明細の合計を小計とみなす
+    lines_sum = sum(li.amount or 0 for li in draft.lines)
+    subtotal = draft.stated_subtotal if draft.stated_subtotal is not None else lines_sum
+    cmp("stated_subtotal", subtotal, truth.stated_subtotal)
     cmp("discount", draft.discount, truth.discount)
     cmp("min_order_qty", draft.min_order_qty, truth.min_order_qty)
     cmp("shipping", draft.shipping, truth.shipping)
