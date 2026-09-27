@@ -203,7 +203,13 @@ def render_pdf(v: QuoteView, *, stamp: bool = False) -> bytes:
     rows.append(("合計（税込）" if v.currency == "JPY" else "合計", v.total))
     for k, val in rows:
         txt(cols[4] + 4, y - 8, k, 8.5)
-        txt(cols[6] - 6, y - 8, v.money(val, symbol=False) if val >= 0 else "-" + v.money(-val, symbol=False), 8.5, right=True)
+        txt(
+            cols[6] - 6,
+            y - 8,
+            v.money(val, symbol=False) if val >= 0 else "-" + v.money(-val, symbol=False),
+            8.5,
+            right=True,
+        )
         c.line(cols[4], y - 14, R, y - 14)
         y -= row_h
 
