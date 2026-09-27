@@ -1,9 +1,13 @@
-# モデルごとの単価（ドル／100 万トークン）。費用はここから推定する。
-# checked_on が空の行は仮の値。記録と評価（M3-7）の前に公式の価格表で確かめて日付を入れる。
+# モデルごとの単価（ドル／100 万トークン、有料枠の標準価格）。費用はここから推定する。
+# checked_on が空の行は仮の値。公式の価格表を見て更新する。
 #   Gemini：https://ai.google.dev/gemini-api/docs/pricing
 #   Claude：https://docs.claude.com/en/docs/about-claude/pricing
+# 無料枠で呼んだ場合も、有料枠ならいくらかかるかの目安として同じ単価で数える。
 models:
-  gemini-flash-lite-latest: {input: 0.10, output: 0.40, checked_on: }
-  gemini-flash-latest: {input: 0.30, output: 2.50, checked_on: }
+  gemini-3.5-flash-lite: {input: 0.30, output: 2.50, checked_on: 2026-09-28}
+  # 2027-01-01 から入力 1.50・出力 7.50 に上がる（公式の価格表の注記）
+  gemini-3.8-flash: {input: 0.75, output: 3.75, checked_on: 2026-09-28}
+  gemini-2.5-flash-lite: {input: 0.10, output: 0.40, checked_on: 2026-09-28}
+  gemini-2.5-flash: {input: 0.30, output: 2.50, checked_on: 2026-09-28}
   claude-haiku-4-5: {input: 1.00, output: 5.00, checked_on: }
   claude-sonnet-5: {input: 3.00, output: 15.00, checked_on: }

@@ -27,8 +27,8 @@ services:
       KOBAI_ENV: ${KOBAI_ENV:-dev}
       KOBAI_DATABASE_URL: postgresql+asyncpg://kobai:${POSTGRES_PASSWORD:-kobai}@db:5432/kobai
       KOBAI_DEMO_PASSWORD: ${KOBAI_DEMO_PASSWORD:-kobai-demo}
-      # LLM：キーがなければ記録済みの応答（replay）だけで動く
-      KOBAI_LLM_PROVIDER: ${KOBAI_LLM_PROVIDER:-replay}
+      # LLM：キーがあれば新しい原本を実際の API で読む。なければ記録済みの応答（replay）だけで動く
+      KOBAI_LLM_PROVIDER: ${KOBAI_LLM_PROVIDER:-auto}
       KOBAI_LLM_DAILY_BUDGET_JPY: ${KOBAI_LLM_DAILY_BUDGET_JPY:-100}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     volumes:

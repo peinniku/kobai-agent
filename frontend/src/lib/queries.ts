@@ -37,6 +37,32 @@ export const q = {
       queryKey: ["cases", "overview"],
       queryFn: async () => unwrap(await api.GET("/api/cases/-/overview")),
     }),
+  quotes: (caseNo: string) =>
+    queryOptions({
+      queryKey: ["case", caseNo, "quotes"],
+      queryFn: async () =>
+        unwrap(await api.GET("/api/cases/{case_no}/quotes", { params: { path: { case_no: caseNo } } })),
+      // 読み取り中の原本があるあいだだけ、短い間隔で問い合わせる
+      refetchInterval: (query) => (query.state.data?.some((r) => r.status === "reading") ? 1500 : false),
+    }),
+  extraction: (caseNo: string, key: string) =>
+    queryOptions({
+      queryKey: ["case", caseNo, "quotes", key],
+      queryFn: async () =>
+        unwrap(
+          await api.GET("/api/cases/{case_no}/quotes/{key}/extraction", {
+            params: { path: { case_no: caseNo, key } },
+          }),
+        ),
+      refetchInterval: (query) => (query.state.data?.status === "reading" ? 1500 : false),
+    }),
+  documentView: (id: number) =>
+    queryOptions({
+      queryKey: ["document", id, "view"],
+      queryFn: async () =>
+        unwrap(await api.GET("/api/documents/{document_id}/view", { params: { path: { document_id: id } } })),
+      staleTime: Number.POSITIVE_INFINITY,
+    }),
   suppliers: () =>
     queryOptions({
       queryKey: ["suppliers"],

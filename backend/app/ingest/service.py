@@ -91,10 +91,11 @@ async def receive(
             q.received_at = received_at
         db.add(q)
         db.add(QuoteExtraction(document_id=doc.id, status="reading", edits=[]))
-        db.add(
-            CaseEvent(case_id=case.id, actor_id=user.id if user else None, type="quote.received",
-                      data={"quote": q.key, "file": filename})
-        )  # fmt: skip
+        event = CaseEvent(case_id=case.id, actor_id=user.id if user else None, type="quote.received",
+                          data={"quote": q.key, "file": filename})  # fmt: skip
+        if received_at:
+            event.at = received_at  # シードの原本は、デモの世界で届いた日時に
+        db.add(event)
         await db.flush()
         out.append(q)
     return out
@@ -212,7 +213,12 @@ def set_path(obj: Any, path: str, value: Any) -> Any:
     return before
 
 
+# 画面で直す場所と、読み取りの項目の名前が違うもの（仕入先は名前を読んでコードを選ぶ）
+_ALIASES = {"supplier_code": "supplier_name"}
+
+
 def _covers(path: str, field: str) -> bool:
+    path = _ALIASES.get(path, path)
     return (
         field == path
         or field.startswith(path + ".")

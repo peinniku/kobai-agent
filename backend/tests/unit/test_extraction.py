@@ -253,3 +253,22 @@ def test_seeded_reading_matches_the_demo_truth_on_any_day(demo_day: str) -> None
         truth = Quote.model_validate({**demo_truth(q, mapper), "id": q.id})
         assert _differs(draft, truth) == {}, q.id
         assert draft.key_issues == [], (q.id, draft.key_issues)
+
+
+async def test_tax_included_claim_is_rejected_when_tax_is_listed_separately(tmp_path: Path) -> None:
+    """「税込」と読んでも、原本に小計の 1 割の消費税の行があれば換算しない（税抜のまま、要確認）。"""
+    case, quote = _q("Q-0536-01")
+    r = render(WORLD, case, quote)
+    bad = copy.deepcopy(oracle_answer(WORLD, case, quote, preprocess(r.filename, r.content)))
+    bad["tax_basis"]["value"] = "included"
+    out, _ = await _extract(case, quote, tmp_path, answer=bad, escalate=False)
+    d = out.draft
+    assert d.tax_basis == "excluded" and d.lines[0].unit_price == 29800
+    assert [i.kind for i in d.issues] == ["tax_conflict"]
+
+
+async def test_truly_tax_included_quote_is_converted(tmp_path: Path) -> None:
+    case, quote = _q("X-01")
+    out, _ = await _extract(case, quote, tmp_path)
+    assert out.draft.tax_basis == "included" and out.draft.lines[0].unit_price == 30000
+    assert [i.kind for i in out.draft.issues] == ["tax_converted"]

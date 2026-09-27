@@ -182,11 +182,15 @@ def _pdf_pages_to_jpeg(data: bytes) -> list[bytes]:
     import pypdfium2 as pdfium
 
     out = []
-    for page in pdfium.PdfDocument(data):
-        img = page.render(scale=2).to_pil()
-        buf = io.BytesIO()
-        img.convert("RGB").save(buf, "PNG")
-        out.append(_jpeg(buf.getvalue()))
+    doc = pdfium.PdfDocument(data)
+    try:
+        for page in doc:
+            img = page.render(scale=2).to_pil()
+            buf = io.BytesIO()
+            img.convert("RGB").save(buf, "PNG")
+            out.append(_jpeg(buf.getvalue()))
+    finally:
+        doc.close()
     return out
 
 

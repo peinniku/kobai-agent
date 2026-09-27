@@ -19,7 +19,10 @@ SCALE = 2  # 144 dpi 相当
 
 def render_scan_image(v: QuoteView) -> Image.Image:
     pdf = pdfium.PdfDocument(render_pdf(v, stamp=True))
-    img = pdf[0].render(scale=SCALE).to_pil().convert("RGB")
+    try:
+        img = pdf[0].render(scale=SCALE).to_pil().convert("RGB")
+    finally:
+        pdf.close()
     rng = random.Random(v.quote_id)  # 見積ごとに決まった揺らぎ
 
     # 紙のわずかな黄ばみ

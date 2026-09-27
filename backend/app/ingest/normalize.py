@@ -46,10 +46,17 @@ IssueKind = Literal[
     "delivery_kind",  # 着荷／出荷の読み分けが怪しい
     "option_link",  # 必須条件を満たすオプションが見つからない
     "unreadable",  # 必要な値が読めない
+    "tax_conflict",  # 税込と読んだが、原本には別に消費税の行がある
 ]
 
 # 総調達コストと判定に効く項目。ここに問題があれば上位モデルでやり直し、確定の前に人が見る
-KEY_KINDS = {"not_in_document", "value_not_in_quote", "line_arithmetic", "unreadable"}
+KEY_KINDS = {
+    "not_in_document",
+    "value_not_in_quote",
+    "line_arithmetic",
+    "unreadable",
+    "tax_conflict",
+}
 
 
 class Source(BaseModel):
@@ -423,6 +430,12 @@ def build_draft(
 
     d.other_notes = [str(n.get("text", "")) for n in raw.get("other_notes") or [] if n.get("text")]
 
+    # 「税込」と読んだのに、原本に小計の約 1 割の消費税の行がある：明細は税抜なので換算しない
+    if d.tax_basis == "included" and _has_separate_tax(document_text, d.stated_subtotal):
+        d.tax_basis = "excluded"
+        r.issue(
+            "tax_basis", "tax_conflict", "原本に消費税の行があるため、金額は税抜として扱いました"
+        )
     # 税込でだけ書かれた見積：税抜に換算する（1 円未満切り捨て）
     if d.tax_basis == "included":
         _to_tax_excluded(d)
@@ -502,3 +515,17 @@ def _to_tax_excluded(d: QuoteDraft) -> None:
     d.options = [o.model_copy(update={"unit_price": ex(o.unit_price)}) for o in d.options]
     if isinstance(d.shipping, ShippingSeparate):
         d.shipping = ShippingSeparate(mode="separate", amount=ex(d.shipping.amount) or 0)
+
+
+def _has_separate_tax(document_text: str | None, subtotal: int | None) -> bool:
+    """「消費税」の近くに、小計の 10% 前後の金額が書かれているか。"""
+    if document_text is None or not subtotal:
+        return False
+    text = unicodedata.normalize("NFKC", document_text)
+    want = subtotal // 10
+    # Excel では「消費税」と金額が隣のセル（次の行）になるので、次の行までを見る
+    for m in re.finditer(r"消費税[^\n]{0,24}(?:\n[^\n]{0,24})?", text):
+        for n in re.findall(r"\d[\d,]*", m.group()):
+            if abs(int(n.replace(",", "")) - want) <= 1:
+                return True
+    return False

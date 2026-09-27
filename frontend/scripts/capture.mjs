@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 
 const BASE = process.env.BASE ?? "http://localhost:5173";
 const OUT = process.argv[2] ?? "../.impeccable/review";
+const ONLY = process.env.ONLY?.split(",");
 const PAGES = [
   ["login", "/login", null],
   ["home", "/", "mizuno"],
@@ -13,6 +14,11 @@ const PAGES = [
   ["case-0525", "/cases/REQ-2026-0525", "kitamura"],
   ["case-0536", "/cases/REQ-2026-0536", "mizuno"],
   ["case-0521", "/cases/REQ-2026-0521", "mizuno"],
+  ["review-pdf", "/cases/REQ-2026-0512/quotes/Q-0512-02", "mizuno"],
+  ["review-xlsx", "/cases/REQ-2026-0512/quotes/Q-0512-01", "mizuno"],
+  ["review-mail", "/cases/REQ-2026-0512/quotes/Q-0512-03", "mizuno"],
+  ["review-scan", "/cases/REQ-2026-0536/quotes/Q-0536-02", "mizuno"],
+  ["review-docx", "/cases/REQ-2026-0518/quotes/Q-0518-03", "kitamura"],
   ["suppliers", "/suppliers", "mizuno"],
   ["supplier-103", "/suppliers/SUP-103", "mizuno"],
 ];
@@ -33,7 +39,7 @@ async function token(login) {
 const browser = await chromium.launch();
 for (const theme of (process.env.THEMES ?? "light").split(",")) {
   for (const [vp, size] of VIEWPORTS) {
-    for (const [name, path, who, extra] of PAGES) {
+    for (const [name, path, who, extra] of PAGES.filter(([n]) => !ONLY || ONLY.includes(n))) {
       const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 2, colorScheme: theme, reducedMotion: "reduce" });
       const page = await ctx.newPage();
       if (who) {

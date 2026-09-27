@@ -12,7 +12,7 @@ from app.domain.schema import PurchaseRequest
 from app.ingest.preprocess import DocumentView
 from app.llm.types import ImagePart, Part, TextPart
 
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"
 
 
 def _fact(desc: str) -> dict[str, Any]:
@@ -117,12 +117,16 @@ SYSTEM = """あなたは製造業の購買課で、取引先から届いた見�
   - 有効期限が「発行日より30日間」「valid for 30 days」のような相対の表現なら、value は空文字にし、quote に原文を入れる。
 
 ## 読み方の決まり
-1. 金額は書かれたとおりに入れる。税込で書かれていれば税込のまま入れ、tax_basis を included にする。自分で計算・換算・合計の検算をしない。
+1. 金額は書かれたとおりに入れる。自分で計算・換算・合計の検算をしない。
+   tax_basis は「明細の単価・金額」が税抜か税込か：見出しや注記に（税抜）とある、または小計のあとに消費税の行がある → excluded。
+   明細の単価・金額そのものが税込で書かれている（「税込価格」「消費税込み」と明記、消費税の行がない）→ included。
+   「御見積金額（税込）」「合計（税込）」の欄があるだけでは included にしない（それは合計欄の話で、明細は税抜のことが多い）。
 2. lines には本体の明細だけを入れる。送料・値引き・オプション・消費税・小計・合計の行は入れない。
 3. stated_subtotal は本体の明細の小計（値引き前）。「合計」「御見積金額（税込）」の欄ではない。小計の欄がなければ found=false。
 4. 送料：込み・無料 → included、金額が別途 → separate（amount）、一定額以上で無料 → free_over（threshold、満たさないときの送料が書いてあれば amount）、送料についての記載がどこにもない → unspecified。備考や本文の文章の中も探す。
 5. 納期：着荷（貴社着・納品日・delivered by）→ arrival、出荷（出荷予定・発送・ships on）→ shipment、日付がない（別途ご相談など）→ unspecified。
 6. options は、依頼者が追加で選べる有料の品目・作業。表になっていなくても、本文の文章の中に書かれていれば入れる。
+   「1台あたり」「1脚あたり」のように数量ごとの単価なら、quantity は依頼数量（下の【依頼書】）とし、quote にはその単価の原文を入れる。
 7. requirements は、依頼書の必須条件の id ごとに 1 つ：本体の仕様・価格に含まれる → base、有料オプションを付ければ満たす → option（option_name にそのオプションの名称）、満たせないと書かれている → unsatisfiable、判断できない → unknown。evidence に根拠の原文。
 8. 最小発注数量（最小ロット）は備考にだけ書かれていることがある。見落とさない。
 9. 宣伝文句（キャンペーン・下取りなど）は値引きではない。discount には見積として明記された値引き額だけを入れる。

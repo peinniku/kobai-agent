@@ -31,10 +31,12 @@ class Settings(BaseSettings):
     log_json: bool = False
 
     # ---- LLM（docs/m3_ingest.md §6） ----
-    # 既定は replay（記録済みの応答）。キーを入れて gemini にすると実際の API を呼ぶ
-    llm_provider: Literal["gemini", "anthropic", "replay", "fake"] = "replay"
-    llm_model_extract: str = "gemini-flash-lite-latest"
-    llm_model_extract_escalate: str = "gemini-flash-latest"
+    # auto：キーがあれば実際の API（モデル名で Gemini / Claude を選ぶ）、なければ記録済みの応答だけ。
+    # replay：キーがあっても API を呼ばない（公開デモ・CI）
+    llm_provider: Literal["auto", "gemini", "anthropic", "replay", "fake"] = "auto"
+    # 結果を再現できるよう、別名（-latest）ではなく版を決めて使う（M3-7 の評価で決めた）
+    llm_model_extract: str = "gemini-3.5-flash-lite"
+    llm_model_extract_escalate: str = "gemini-3.8-flash"
     llm_model_anthropic: str = "claude-haiku-4-5-20251001"
     # キーは標準の名前（GEMINI_API_KEY など）でも KOBAI_ 付きでも読む。ログや画面には出さない
     gemini_api_key: SecretStr | None = Field(

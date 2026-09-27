@@ -1,4 +1,5 @@
-import { Award, CalendarClock, ListChecks, type LucideIcon, TriangleAlert, Wallet, Wallet2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Award, CalendarClock, ListChecks, type LucideIcon, TriangleAlert, Wallet, Wallet2, FileText } from "lucide-react";
 import { Tip } from "@/components/ui/Tooltip";
 import { type Verdict, VerdictGlyph } from "@/components/ui/Verdict";
 import { cx } from "@/lib/cx";
@@ -77,7 +78,7 @@ function Notes({ q }: { q: QuoteEval }) {
 }
 
 /** 見積の比較：仕入先を列に、購買担当が見る項目を行に並べる。問題のあるセルだけ色が付く。 */
-export function QuoteTable({ ev }: { ev: Evaluation }) {
+export function QuoteTable({ ev, caseNo }: { ev: Evaluation; caseNo: string }) {
   const quotes = orderQuotes(ev);
   const cheapest = ev.recommendation.cheapest_quote_id;
   const earliest = quotes
@@ -104,7 +105,7 @@ export function QuoteTable({ ev }: { ev: Evaluation }) {
               {quotes.map((q) => (
                 <th key={q.id} scope="col" className={cx("px-3 pt-3 pb-3 align-top font-normal", q.status === "recommended" && "rounded-t-lg bg-accent-soft")}>
                   <span className={cx("inline-flex h-5 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>
-                  <div className="mt-1.5 text-sm leading-5 font-semibold text-ink">{q.supplier.name}</div>
+                  <SupplierLink caseNo={caseNo} quoteKey={q.id} name={q.supplier.name} className="mt-1.5" />
                   <div className="mt-0.5 text-xs text-ink-3">
                     {headlineReason(q) ?? `${q.format_label}の見積`}
                   </div>
@@ -169,7 +170,7 @@ export function QuoteTable({ ev }: { ev: Evaluation }) {
           <li key={q.id} className={cx("rounded-lg border p-4", q.status === "recommended" ? "border-accent-line bg-accent-soft" : "border-line")}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-ink">{q.supplier.name}</div>
+                <SupplierLink caseNo={caseNo} quoteKey={q.id} name={q.supplier.name} />
                 <div className="text-xs text-ink-3">{headlineReason(q) ?? `${q.format_label}の見積`}</div>
               </div>
               <span className={cx("inline-flex h-5 shrink-0 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>
@@ -207,5 +208,20 @@ export function QuoteTable({ ev }: { ev: Evaluation }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** 仕入先名から、その見積の原本と読み取り結果（確認画面）へ。 */
+function SupplierLink({ caseNo, quoteKey, name, className }: { caseNo: string; quoteKey: string; name: string; className?: string }) {
+  return (
+    <Link
+      to="/cases/$caseNo/quotes/$key"
+      params={{ caseNo, key: quoteKey }}
+      title="原本と読み取り結果を見る"
+      className={cx("group/sup flex items-start gap-1 text-sm leading-5 font-semibold text-ink hover:text-accent-ink", className)}
+    >
+      <span className="underline-offset-2 group-hover/sup:underline">{name}</span>
+      <FileText className="mt-0.5 size-3.5 shrink-0 text-ink-3 transition-colors duration-150 group-hover/sup:text-accent-ink" aria-hidden />
+    </Link>
   );
 }

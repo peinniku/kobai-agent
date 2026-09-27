@@ -13,6 +13,8 @@ import { useToday } from "@/lib/today";
 import { CaseNo, DueText, isOpen } from "./common";
 import { QuoteTable } from "./compare/QuoteTable";
 import { Recommendation } from "./compare/Recommendation";
+import { QuoteInbox } from "./quotes/QuoteInbox";
+import { formatLabel } from "./quotes/model";
 
 type CaseDetail = Schemas["CaseDetailOut"];
 
@@ -24,6 +26,14 @@ function describe(e: CaseDetail["events"][number]): string {
       return "購買依頼を受け付けました";
     case "case.assigned":
       return "購買担当を割り当てました";
+    case "quote.received":
+      return `見積の原本が届きました（${formatLabel(null, String(e.data.file ?? ""))}）`;
+    case "quote.confirmed":
+      return `見積 ${String(e.data.quote)} を確認して比較に入れました`;
+    case "quote.cancelled":
+      return `見積 ${String(e.data.quote)} を取り消しました`;
+    case "quote.restored":
+      return `見積 ${String(e.data.quote)} を元に戻しました`;
     case "approval.approved":
       return `${TIER_SHORT[String(e.data.tier)] ?? "決裁者"}が承認しました（${formatNumber(Number(e.data.amount))}円）`;
     default:
@@ -53,6 +63,7 @@ export function CaseDetailPage() {
   const today = useToday();
   const detail = useQuery(q.case(caseNo));
   const ev = useQuery(q.evaluation(caseNo));
+  const quotes = useQuery(q.quotes(caseNo));
   const { user } = useAuth();
   const canAct = user?.role === "buyer";
 
@@ -67,6 +78,8 @@ export function CaseDetailPage() {
   }
   if (detail.isError) return <ErrorState error={detail.error} onRetry={() => detail.refetch()} />;
   const c = detail.data;
+  const canEditQuotes = user?.role === "admin" || (user?.role === "buyer" && c.buyer?.id === user.id);
+  const inboxFirst = (quotes.data ?? []).some((r) => r.status === "reading" || r.status === "review");
 
   return (
     <div className="space-y-5">
@@ -95,16 +108,22 @@ export function CaseDetailPage() {
         <ErrorState error={ev.error} onRetry={() => ev.refetch()} />
       ) : (
         <div className="appear space-y-5">
+          {/* 読み取り中・確認待ちの原本があれば、次にやることとして一番上に */}
+          {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
           <Recommendation ev={ev.data} canAct={canAct} />
           {ev.data.quotes.length > 0 ? (
-            <QuoteTable ev={ev.data} />
+            <QuoteTable ev={ev.data} caseNo={c.case_no} />
           ) : (
-            !ev.data.recommendation.out_of_scope && (
+            !ev.data.recommendation.out_of_scope &&
+            !inboxFirst && (
               <Panel title="見積の比較">
-                <EmptyState title="見積はまだ届いていません">仕入先から見積が届くと、ここで総調達コストと規程の検査を見比べられます。</EmptyState>
+                <EmptyState title="見積はまだ届いていません">
+                  仕入先から見積が届いたら、下の「見積の原本」に入れてください。読み取った値で総調達コストと規程の検査を見比べられます。
+                </EmptyState>
               </Panel>
             )
           )}
+          {!inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
         </div>
       )}
 

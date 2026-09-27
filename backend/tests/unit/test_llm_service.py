@@ -28,7 +28,7 @@ SCHEMA = {"type": "object", "properties": {"n": {"type": "integer"}}, "required"
 def _req(text: str = "見積", identity: str | None = None) -> LLMRequest:
     return LLMRequest(
         task="extract",
-        model="gemini-flash-lite-latest",
+        model="gemini-3.5-flash-lite",
         system="読む",
         parts=[TextPart(text)],
         schema=SCHEMA,
@@ -116,7 +116,7 @@ def test_cache_key_follows_content_or_identity() -> None:
     img = LLMRequest("extract", "m", "s", [ImagePart(b"\xff\xd8")], SCHEMA, "1")
     assert img.cache_key("gemini") != _req().cache_key("gemini")
     changed = LLMRequest(
-        "extract", "gemini-flash-lite-latest", "読む", [TextPart("見積")], {"type": "object"}, "1"
+        "extract", "gemini-3.5-flash-lite", "読む", [TextPart("見積")], {"type": "object"}, "1"
     )
     assert changed.cache_key("gemini") != _req().cache_key("gemini")  # 型が変われば別の鍵
 
@@ -133,8 +133,8 @@ def test_keys_are_read_from_standard_names_and_never_printed(
     s = Settings(llm_provider="gemini")
     assert isinstance(s.gemini_api_key, SecretStr)
     assert "test-not-a-real-key" not in repr(s)
-    assert live_provider(s, "gemini-flash-lite-latest") is not None
-    assert live_provider(Settings(llm_provider="replay"), "gemini-flash-lite-latest") is None
+    assert live_provider(s, "gemini-3.5-flash-lite") is not None
+    assert live_provider(Settings(llm_provider="replay"), "gemini-3.5-flash-lite") is None
 
 
 def test_write_replay_is_stable_json(tmp_path: Path) -> None:

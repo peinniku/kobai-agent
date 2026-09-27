@@ -44,6 +44,8 @@ class GeminiProvider:
             max_output_tokens=req.max_output_tokens,
             response_mime_type="application/json",
             response_json_schema=req.schema,
+            # 道具（関数呼び出し）は使わない
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         )
         t0 = time.perf_counter()
         try:
