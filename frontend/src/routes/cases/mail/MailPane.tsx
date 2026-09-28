@@ -1,0 +1,142 @@
+import { ArrowDownLeft, ArrowUpRight, ChevronDown, Inbox, Languages, Paperclip } from "lucide-react";
+import { useState } from "react";
+import { cx } from "@/lib/cx";
+import { formatDateTime } from "@/lib/format";
+import type { Mail, Rfq } from "./useRfq";
+
+const shortName = (n: string) => n.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
+
+const KIND: Record<string, string> = { rfq: "見積依頼", inquiry: "照会", quote: "見積", answer: "照会の回答", other: "" };
+
+/** 右のパネル（メール）：送る前の依頼メール（仕入先ごと、直せる）か、送ったメールと返信の流れ。 */
+export function MailPane({ r, header }: { r: Rfq; header?: React.ReactNode }) {
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <header className="flex min-h-11 items-center gap-2 border-b border-line px-4 py-2">
+        {header ?? <h2 className="text-sm font-semibold text-ink">{r.drafts ? "依頼メールの確認" : "メール"}</h2>}
+        {r.drafts && <span className="text-xs text-ink-3">{r.drafts.length} 通・送る前に直せます</span>}
+      </header>
+      {r.drafts ? <Drafts r={r} /> : <Thread mails={r.mails} />}
+    </div>
+  );
+}
+
+function Drafts({ r }: { r: Rfq }) {
+  const drafts = r.drafts ?? [];
+  const [picked, setPicked] = useState<string | null>(null);
+  const cur = drafts.find((d) => d.supplier_code === picked) ?? drafts[0];
+  if (r.reviewing && !drafts.length) return <p className="p-6 text-sm text-ink-2">下書きを作っています…</p>;
+  if (!cur) return <p className="p-6 text-sm text-ink-2">左で依頼先を選んでください。</p>;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div role="tablist" aria-label="宛先" className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-2">
+        {drafts.map((d) => {
+          const on = d.supplier_code === cur.supplier_code;
+          return (
+            <button
+              key={d.supplier_code}
+              role="tab"
+              type="button"
+              aria-selected={on}
+              onClick={() => setPicked(d.supplier_code)}
+              className={cx(
+                "-mb-px inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm transition-colors duration-150",
+                on ? "border-accent font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink",
+              )}
+            >
+              {shortName(d.supplier_name)}
+              {d.language === "en" && <Languages className="size-3.5 text-ink-3" aria-label="英語" />}
+              {d.edited && <span aria-label="直しました" className="size-1.5 rounded-full bg-accent" />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-4">
+        <dl className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 text-sm">
+          <dt className="text-xs text-ink-3">宛先</dt>
+          <dd className="truncate text-ink">
+            {cur.to_name} <span className="text-ink-3">&lt;{cur.to_addr}&gt;</span>
+          </dd>
+        </dl>
+        <label className="block">
+          <span className="text-xs text-ink-3">件名</span>
+          <input
+            value={cur.subject}
+            onChange={(e) => r.editDraft(cur.supplier_code, { subject: e.target.value })}
+            className="mt-1 h-9 w-full rounded-lg border border-line-2 bg-panel px-3 text-sm text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent-line"
+          />
+        </label>
+        <label className="flex min-h-0 flex-1 flex-col">
+          <span className="text-xs text-ink-3">本文</span>
+          <textarea
+            value={cur.body}
+            onChange={(e) => r.editDraft(cur.supplier_code, { body: e.target.value })}
+            spellCheck={false}
+            className="mt-1 min-h-[22rem] w-full flex-1 resize-none rounded-lg border border-line-2 bg-panel px-3 py-2.5 text-sm leading-6 text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent-line"
+          />
+        </label>
+        {r.dueChanged && cur.edited && (
+          <p className="rounded-md bg-warn-soft px-3 py-2 text-xs leading-5 text-warn-ink">回答期限を変えました。この下書きは直してあるので残しています。本文の期限を直してください。</p>
+        )}
+        {r.error && <p role="alert" className="text-sm text-fail-ink">{r.error}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Thread({ mails }: { mails: Mail[] }) {
+  if (!mails.length) {
+    return (
+      <div className="grid flex-1 place-items-center px-8 text-center">
+        <div>
+          <Inbox className="mx-auto size-6 text-ink-3" aria-hidden />
+          <p className="mt-3 text-sm text-ink-2">まだメールはありません。</p>
+          <p className="mt-1 text-xs leading-5 text-ink-3">左で依頼先を選び、下のバーの「依頼メールを確かめる」で下書きを作ります。</p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <ol className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-4">
+      {[...mails].reverse().map((m) => (
+        <MailCard key={m.id} m={m} />
+      ))}
+    </ol>
+  );
+}
+
+function MailCard({ m }: { m: Mail }) {
+  const [open, setOpen] = useState(false);
+  const out = m.direction === "out";
+  const who = m.supplier_name ? shortName(m.supplier_name) : m.from_addr;
+  return (
+    <li className="rounded-lg bg-panel-2 ring-1 ring-line">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left">
+        <span aria-hidden className={cx("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full", out ? "bg-sunken text-ink-2" : "bg-accent-soft text-accent-ink")}>
+          {out ? <ArrowUpRight className="size-3" /> : <ArrowDownLeft className="size-3" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline gap-2">
+            <span className="truncate text-sm font-medium text-ink">{out ? `${who}へ` : `${who}から`}</span>
+            {KIND[m.kind] && <span className="shrink-0 text-2xs text-ink-3">{KIND[m.kind]}</span>}
+            <span className="num ml-auto shrink-0 text-2xs text-ink-3">{m.at ? formatDateTime(m.at) : ""}</span>
+          </span>
+          <span className="mt-0.5 block truncate text-xs text-ink-2">{m.subject}</span>
+          {m.attachments.length > 0 && (
+            <span className="mt-1 flex flex-wrap gap-1.5">
+              {m.attachments.map((a, i) => (
+                <span key={i} className="inline-flex items-center gap-1 rounded bg-panel px-1.5 py-px text-2xs text-ink-2 ring-1 ring-line">
+                  <Paperclip className="size-3" aria-hidden />
+                  {String(a.filename ?? "添付")}
+                  {a.quote ? <span className="text-ink-3">→ {String(a.quote)}</span> : null}
+                </span>
+              ))}
+            </span>
+          )}
+        </span>
+        <ChevronDown className={cx("mt-1 size-3.5 shrink-0 text-ink-3 transition-transform duration-200", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && <pre className="border-t border-line px-3.5 py-3 font-sans text-sm leading-6 whitespace-pre-wrap text-ink">{m.body}</pre>}
+    </li>
+  );
+}

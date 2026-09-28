@@ -415,6 +415,38 @@ def _evaluate_quote(q: Quote, c: CaseInput, judge_date: date) -> QuoteEvaluation
 # ---- 案件全体 --------------------------------------------------------------
 
 
+def quotes_needed(amount: int) -> int:
+    """第 7 条：相見積の必要社数（10 万円未満 1 社、50 万円未満 2 社、それ以上 3 社）。"""
+    return 1 if amount < 100_000 else 2 if amount < 500_000 else 3
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """見積依頼の候補（docs/m5_mail.md §3）。note があれば依頼はできるが注意が要る。"""
+
+    supplier: SupplierFacts
+    note: str | None
+
+
+def rfq_candidates(category: str, suppliers: dict[str, SupplierFacts]) -> list[Candidate]:
+    """第 6 条：取引中で品類を扱う会社だけ。第 10 条の基準未満には注記（依頼はできる）。
+    評価の高い順・納期遵守率の高い順。"""
+    out = []
+    for s in suppliers.values():
+        if s.status != "active" or category not in s.categories:
+            continue
+        note = (
+            f"第10条の基準未満（納期遵守率 {s.on_time_rate}%・評価 {s.rank}）。"
+            "選ぶには調達部長の承認が要ります"
+            if s.on_time_rate < ON_TIME_THRESHOLD or s.rank == "D"
+            else None
+        )
+        out.append(Candidate(s, note))
+    return sorted(
+        out, key=lambda c: (c.note is not None, c.supplier.rank, -c.supplier.on_time_rate)
+    )
+
+
 def priority_of(req: PurchaseRequest) -> Priority:
     """購買依頼書の優先条件（第 13 条 1 項）。「納期」があれば納期優先、それ以外はコスト優先。"""
     return "delivery" if "納期" in req.priorities else "cost"
@@ -532,7 +564,7 @@ def evaluate(c: CaseInput, judge_date: date) -> CaseEvaluation:
     # R-A2 相見積（第 7 条）
     if amount is not None:
         valid = sum(1 for q in c.quotes if q.valid_until and q.valid_until >= judge_date)
-        need = 1 if amount < 100_000 else 2 if amount < 500_000 else 3
+        need = quotes_needed(amount)
         if valid < need:
             case_findings["R-A2"] = Finding(
                 "R-A2",

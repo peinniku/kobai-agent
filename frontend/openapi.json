@@ -2048,6 +2048,171 @@
         }
       }
     },
+    "/api/cases/{case_no}/rfq": {
+      "get": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Rfq State",
+        "operationId": "rfq_state_api_cases__case_no__rfq_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RfqStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_no}/rfq/drafts": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Rfq Drafts",
+        "operationId": "rfq_drafts_api_cases__case_no__rfq_drafts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DraftOut"
+                  },
+                  "title": "Response Rfq Drafts Api Cases  Case No  Rfq Drafts Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_no}/rfq/send": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Rfq Send",
+        "operationId": "rfq_send_api_cases__case_no__rfq_send_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RfqStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users": {
       "get": {
         "tags": [
@@ -2580,6 +2745,61 @@
           "rate"
         ],
         "title": "BudgetOut"
+      },
+      "CandidateOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rank": {
+            "type": "string",
+            "title": "Rank"
+          },
+          "on_time_rate": {
+            "type": "integer",
+            "title": "On Time Rate"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "contact_name": {
+            "type": "string",
+            "title": "Contact Name"
+          },
+          "contact_email": {
+            "type": "string",
+            "title": "Contact Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "rank",
+          "on_time_rate",
+          "note",
+          "language",
+          "contact_name",
+          "contact_email"
+        ],
+        "title": "CandidateOut"
       },
       "CaseDetailOut": {
         "properties": {
@@ -3444,6 +3664,77 @@
         },
         "type": "object",
         "title": "DraftIn"
+      },
+      "DraftOut": {
+        "properties": {
+          "supplier_code": {
+            "type": "string",
+            "title": "Supplier Code"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "to_addr": {
+            "type": "string",
+            "title": "To Addr"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supplier_code",
+          "supplier_name",
+          "to_name",
+          "to_addr",
+          "subject",
+          "body",
+          "language"
+        ],
+        "title": "DraftOut"
+      },
+      "DraftsIn": {
+        "properties": {
+          "suppliers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suppliers"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suppliers"
+        ],
+        "title": "DraftsIn"
       },
       "EditIn": {
         "properties": {
@@ -4925,6 +5216,109 @@
         ],
         "title": "ReviseIn"
       },
+      "RfqRowOut": {
+        "properties": {
+          "supplier_code": {
+            "type": "string",
+            "title": "Supplier Code"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "mail_id": {
+            "type": "integer",
+            "title": "Mail Id"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent At"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "declined": {
+            "type": "boolean",
+            "title": "Declined"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supplier_code",
+          "supplier_name",
+          "mail_id",
+          "sent_at",
+          "due_on",
+          "answered_at",
+          "declined"
+        ],
+        "title": "RfqRowOut"
+      },
+      "RfqStateOut": {
+        "properties": {
+          "category_name": {
+            "type": "string",
+            "title": "Category Name"
+          },
+          "estimate": {
+            "type": "integer",
+            "title": "Estimate"
+          },
+          "needed": {
+            "type": "integer",
+            "title": "Needed"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/RfqRowOut"
+            },
+            "type": "array",
+            "title": "Requests"
+          },
+          "can_send": {
+            "type": "boolean",
+            "title": "Can Send"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category_name",
+          "estimate",
+          "needed",
+          "due_on",
+          "candidates",
+          "requests",
+          "can_send"
+        ],
+        "title": "RfqStateOut"
+      },
       "RuleOut": {
         "properties": {
           "id": {
@@ -5127,6 +5521,51 @@
           "recommended"
         ],
         "title": "SelectionOut"
+      },
+      "SendIn": {
+        "properties": {
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          },
+          "mails": {
+            "items": {
+              "$ref": "#/components/schemas/SendMailIn"
+            },
+            "type": "array",
+            "title": "Mails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "due_on",
+          "mails"
+        ],
+        "title": "SendIn"
+      },
+      "SendMailIn": {
+        "properties": {
+          "supplier_code": {
+            "type": "string",
+            "title": "Supplier Code"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supplier_code",
+          "subject",
+          "body"
+        ],
+        "title": "SendMailIn"
       },
       "SourceOut": {
         "properties": {

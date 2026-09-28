@@ -4,6 +4,7 @@ anchor: 2026-10-01
 
 company:
   name: 朝凪精密工業株式会社
+  name_en: Asanagi Seimitsu Kogyo Co., Ltd.
   name_kana: あさなぎせいみつこうぎょう
   email_domain: asanagi-seimitsu.example.jp
   fiscal_year_start: 2026-04-01

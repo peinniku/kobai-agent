@@ -1,0 +1,107 @@
+import { Check, Clock3, Languages } from "lucide-react";
+import { Panel } from "@/components/ui/Panel";
+import { cx } from "@/lib/cx";
+import { formatDateShort, formatNumber } from "@/lib/format";
+import type { Rfq } from "./useRfq";
+
+/** 見積の依頼先：第 6 条で絞った候補から選ぶ。第 7 条の必要社数と、第 10 条の注記を添える。 */
+export function RfqCandidates({ r }: { r: Rfq }) {
+  const st = r.state;
+  if (!st) return null;
+  const canPick = st.can_send;
+  const requestedRows = new Map(st.requests.map((x) => [x.supplier_code, x]));
+  const total = r.selection.length + st.requests.length;
+  const short = total < st.needed;
+
+  return (
+    <Panel
+      title="見積の依頼先"
+      meta={`取引中で「${st.category_name}」を扱う ${st.candidates.length} 社（第6条）`}
+      flush
+      action={
+        canPick &&
+        (!st.requests.length || r.selection.length > 0) && (
+          <label className="flex items-center gap-2 text-xs text-ink-2">
+            回答期限
+            <input
+              type="date"
+              value={r.due}
+              onChange={(e) => e.target.value && r.setDue(e.target.value)}
+              className="num h-8 rounded-md border border-line-2 bg-panel px-2 text-sm text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent-line"
+            />
+          </label>
+        )
+      }
+    >
+      <p className="mx-5 mb-3 flex flex-wrap items-baseline gap-x-2 text-sm text-ink-2">
+        <span>
+          見込額 <span className="num font-semibold text-ink">{formatNumber(st.estimate)}円</span>
+          ：第7条で <b className="font-semibold text-ink">{st.needed} 社以上</b>の見積が要ります
+        </span>
+        <span className={cx("num ml-auto text-xs font-medium", short ? "text-warn-ink" : "text-pass-ink")}>
+          {st.requests.length ? `依頼済み ${st.requests.length} 社` : ""}
+          {st.requests.length && r.selection.length ? "・" : ""}
+          {r.selection.length ? `選択 ${r.selection.length} 社` : ""}
+          {short && `（あと ${st.needed - total} 社）`}
+        </span>
+      </p>
+      <ul className="divide-y divide-line border-t border-line">
+        {st.candidates.map((c) => {
+          const req = requestedRows.get(c.code);
+          const on = r.selection.includes(c.code);
+          return (
+            <li key={c.code}>
+              <label
+                className={cx(
+                  "flex items-start gap-3 px-5 py-3 transition-colors duration-150",
+                  req ? "cursor-default" : canPick ? "cursor-pointer hover:bg-panel-2" : "cursor-default",
+                  on && "bg-accent-soft/50",
+                )}
+              >
+                {req ? (
+                  <span aria-hidden className={cx("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full", req.answered_at ? "bg-pass text-on-accent" : "bg-sunken text-ink-3")}>
+                    {req.answered_at ? <Check className="size-2.5" strokeWidth={3} /> : <Clock3 className="size-2.5" strokeWidth={2.5} />}
+                  </span>
+                ) : (
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    disabled={!canPick}
+                    onChange={() => r.toggle(c.code)}
+                    aria-label={`${c.name}に依頼する`}
+                    className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
+                  />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span className="text-sm font-medium text-ink">{c.name}</span>
+                    {c.language === "en" && (
+                      <span className="inline-flex items-center gap-1 rounded bg-sunken px-1.5 py-px text-2xs text-ink-2">
+                        <Languages className="size-3" aria-hidden />
+                        英語で依頼
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-ink-3">
+                    評価 {c.rank}・納期遵守率 <span className="num">{c.on_time_rate}%</span>・{c.contact_name}
+                  </span>
+                  {c.note && !req && <span className="mt-1 block text-xs leading-[18px] text-warn-ink">{c.note}</span>}
+                </span>
+                {req && (
+                  <span className="num shrink-0 text-right text-xs">
+                    <span className={cx("block font-medium", req.answered_at ? "text-pass-ink" : req.declined ? "text-ink-3" : "text-ink-2")}>
+                      {req.answered_at ? "見積が届きました" : req.declined ? "辞退" : "回答待ち"}
+                    </span>
+                    <span className="text-ink-3">
+                      {req.answered_at ? formatDateShort(req.answered_at.slice(0, 10)) : `期限 ${formatDateShort(req.due_on)}`}
+                    </span>
+                  </span>
+                )}
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}

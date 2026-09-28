@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.ingest import service as ingest
 from app.ingest import storage
+from app.mail import rfq
 from app.models import Case, CaseEvent, MailMessage, Supplier
 
 CASE_TAG = re.compile(r"\[(REQ-\d{4}-\d{4})\]")
@@ -129,6 +130,8 @@ async def intake(
         ]
         mail.status = "ingested"
         out.quote_keys = [q.key for q in quotes]
+        if supplier_code:
+            await rfq.mark_answered(db, case, supplier_code, mail)
     await db.flush()
     return out
 
@@ -150,6 +153,8 @@ async def assign(db: AsyncSession, mail: MailMessage, case: Case, *, as_quote: b
             for (n, d), q in zip(files, quotes, strict=True)
         ]
         out.quote_keys = [q.key for q in quotes]
+        if mail.supplier_code:
+            await rfq.mark_answered(db, case, mail.supplier_code, mail)
     db.add(CaseEvent(case_id=case.id, actor_id=None, type="mail.assigned",
                      data={"mail": mail.id, "as_quote": as_quote}))  # fmt: skip
     await db.flush()

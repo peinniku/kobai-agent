@@ -23,6 +23,7 @@ class Strict(BaseModel):
 
 class Company(Strict):
     name: str
+    name_en: str | None = None  # 英語で依頼するときの社名
     name_kana: str
     email_domain: str
     fiscal_year_start: date
@@ -86,6 +87,7 @@ class Category(Strict):
 class Product(Strict):
     code: str
     name: str
+    name_en: str | None = None  # 英語で依頼するときの品名
     category: str
     unit: str
     standard_unit_price: Yen | None

@@ -1,23 +1,27 @@
-import { Check, CircleStop, LoaderCircle, Lock, RefreshCw, Send, Sparkles, Undo2 } from "lucide-react";
+import { Check, CircleStop, Inbox, LoaderCircle, Lock, MailPlus, RefreshCw, Send, Sparkles, Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
 import { ApprovalBar } from "../application/Panels";
 import type { Session } from "../application/useApplicationSession";
 import type { Evaluation } from "../compare/model";
+import type { Rfq } from "../mail/useRfq";
+import { formatDateShort } from "@/lib/format";
 
-export type Stage = 1 | 2 | 3;
+export type Stage = 1 | 2 | 3 | 4;
 const STAGES: { n: Stage; label: string }[] = [
-  { n: 1, label: "比較・選定" },
-  { n: 2, label: "申請書" },
-  { n: 3, label: "決裁" },
+  { n: 1, label: "見積依頼" },
+  { n: 2, label: "比較・選定" },
+  { n: 3, label: "申請書" },
+  { n: 4, label: "決裁" },
 ];
 
-/** 案件の段階：比較・選定 → 申請書 → 決裁 */
+/** 案件の段階：見積依頼 → 比較・選定 → 申請書 → 決裁 */
 export function stageOf(caseStatus: string, appStatus: string | undefined): Stage {
-  if (caseStatus === "pending_approval" || caseStatus === "approved" || appStatus === "pending" || appStatus === "approved") return 3;
-  if (caseStatus === "drafting" || caseStatus === "returned" || (appStatus && appStatus !== "none")) return 2;
-  return 1;
+  if (caseStatus === "pending_approval" || caseStatus === "approved" || appStatus === "pending" || appStatus === "approved") return 4;
+  if (caseStatus === "drafting" || caseStatus === "returned" || (appStatus && appStatus !== "none")) return 3;
+  if (caseStatus === "received" || caseStatus === "collecting") return 1;
+  return 2;
 }
 
 export function Stepper({ stage, className }: { stage: Stage; className?: string }) {
@@ -25,7 +29,7 @@ export function Stepper({ stage, className }: { stage: Stage; className?: string
     <ol aria-label="段階" className={cx("flex items-center gap-1.5 text-xs", className)}>
       {STAGES.map((s, i) => (
         <li key={s.n} className="flex items-center gap-1.5">
-          {i > 0 && <span aria-hidden className={cx("h-px w-5 sm:w-8", s.n <= stage ? "bg-accent" : "bg-line-2")} />}
+           {i > 0 && <span aria-hidden className={cx("h-px w-3 sm:w-6", s.n <= stage ? "bg-accent" : "bg-line-2")} />}
           <span
             aria-current={s.n === stage ? "step" : undefined}
             className={cx(
@@ -53,6 +57,57 @@ type Action = { label: string; icon?: ReactNode; onClick?: () => void; disabled?
 type Guide = { tone: "neutral" | "accent" | "warn" | "pass"; text: ReactNode; primary?: Action; secondary?: Action[] };
 
 const shortName = (n: string) => n.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
+
+/** 見積依頼の段階（受付・見積回収中）：依頼先を選ぶ → 依頼メールを確かめる → 送る → 回答を待つ。 */
+function rfqGuide(r: Rfq): Guide | null {
+  const st = r.state;
+  if (!st) return null;
+  const sent = st.requests.length;
+  const open = st.requests.filter((x) => !x.answered_at && !x.declined);
+  if (!st.can_send) {
+    return sent
+      ? { tone: "neutral", text: `仕入先の回答を待っています（${sent - open.length}/${sent} 社）` }
+      : { tone: "neutral", text: "購買担当が見積を依頼する仕入先を選んでいます" };
+  }
+  const n = r.drafts?.length ?? 0;
+  if (r.drafts) {
+    const short = sent + n < st.needed;
+    return {
+      tone: short ? "warn" : "accent",
+      text: short ? (
+        <>
+          {n} 社に依頼します。第7条では {st.needed} 社以上の見積が要るため、このままだと申請書に<b className="font-semibold">特命理由</b>が要ります
+        </>
+      ) : (
+        `${n} 社に依頼メールを送ります。右で本文を確かめて、必要なら直してください`
+      ),
+      primary: { label: `${n} 社に送る`, icon: <Send className="size-3.5" />, onClick: () => r.send.mutate(), busy: r.send.isPending || r.reviewing, disabled: !n },
+      secondary: [{ label: "やめる", onClick: () => r.setDrafts(null) }],
+    };
+  }
+  if (r.selection.length || !sent) {
+    const k = r.selection.length;
+    return {
+      tone: "accent",
+      text: sent
+        ? `追加で ${k} 社に依頼します`
+        : k
+          ? `${k} 社を選んでいます（第7条で ${st.needed} 社以上）。依頼メールの下書きを作ります`
+          : `見積を依頼する仕入先を選んでください（${st.needed} 社以上）`,
+      primary: { label: "依頼メールを確かめる", icon: <MailPlus className="size-3.5" />, onClick: () => void r.review(), busy: r.reviewing, disabled: !k },
+    };
+  }
+  const due = open.length ? open.map((x) => x.due_on).sort()[0] : null;
+  return {
+    tone: "neutral",
+    text: (
+      <>
+        回答 <b className="num font-semibold">{sent - open.length}/{sent}</b> 社{due && <span className="num">・期限 {formatDateShort(due)}</span>}。届いた見積は自動で読み取ります
+      </>
+    ),
+    primary: { label: "今すぐ受信", icon: <Inbox className="size-3.5" />, onClick: () => r.fetchNow.mutate(), busy: r.fetchNow.isPending },
+  };
+}
 
 /** いまの状態から、次にやることを 1 文と 1 つの主な操作に。 */
 function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean): Guide | null {
@@ -121,7 +176,7 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean): Guide 
 const TONE = { neutral: "bg-line-2", accent: "bg-accent", warn: "bg-warn", pass: "bg-pass" } as const;
 
 /** 画面の下に常駐する操作バー：いまやることを 1 文で、主な操作を右に。 */
-export function ActionBar({ ev, s, isBuyer, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; extra?: ReactNode }) {
+export function ActionBar({ ev, s, isBuyer, rfq, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; rfq?: Rfq | null; extra?: ReactNode }) {
   const app = s.app;
   if (app?.can_approve && app.status === "pending") {
     return (
@@ -136,7 +191,7 @@ export function ActionBar({ ev, s, isBuyer, extra }: { ev: Evaluation | undefine
       </div>
     );
   }
-  const g = guide(ev, s, isBuyer);
+  const g = rfq ? rfqGuide(rfq) : guide(ev, s, isBuyer);
   if (!g) return null;
   return (
     <div role="region" aria-label="いまやること" className="action-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-panel px-4 py-3 shadow-lift ring-1 ring-line">

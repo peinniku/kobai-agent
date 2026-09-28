@@ -22,6 +22,9 @@ import { formatLabel } from "./quotes/model";
 import { ActionBar, stageOf, Stepper } from "./workspace/ActionBar";
 import { CompactCompare } from "./workspace/CompactCompare";
 import { HighlightProvider } from "./workspace/highlight";
+import { MailPane } from "./mail/MailPane";
+import { RfqCandidates } from "./mail/RfqCandidates";
+import { useRfq } from "./mail/useRfq";
 
 type CaseDetail = Schemas["CaseDetailOut"];
 
@@ -43,6 +46,12 @@ function describe(e: CaseDetail["events"][number]): string {
       return `見積 ${String(e.data.quote)} を元に戻しました`;
     case "selection.changed":
       return e.data.quote ? `発注先を ${String(e.data.quote)} にしました` : "発注先を推薦に戻しました";
+    case "rfq.sent":
+      return `${(e.data.suppliers as string[] | undefined)?.length ?? 0} 社に見積を依頼しました`;
+    case "mail.received":
+      return `メールが届きました（${String(e.data.subject ?? "")}）`;
+    case "mail.assigned":
+      return "振り分け待ちのメールをこの案件に入れました";
     case "application.started":
       return "申請書を作り始めました";
     case "application.submitted":
@@ -99,6 +108,9 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const canAct = user?.role === "buyer";
   const [expanded, setExpanded] = useState(() => openApplication || readExpanded());
   const [tabPicked, setTab] = useState<"compare" | "application">(openApplication ? "application" : "compare");
+  const [paneTab, setPaneTab] = useState<"application" | "mail">("application");
+  const inRfq = ["received", "collecting"].includes(detail.data?.status ?? "") && !ev.data?.recommendation.out_of_scope;
+  const rfq = useRfq(caseNo, inRfq);
   // スマホ：エージェントが書いている間・案を確かめる間は申請書を見せる
   const tab = session.running || session.proposal ? "application" : tabPicked;
   const toggle = () =>
@@ -139,8 +151,9 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const canEditCase = canEditQuotes && ["comparing", "drafting", "returned"].includes(c.status);
   const inboxFirst = (quotes.data ?? []).some((r) => r.status === "reading" || r.status === "review");
   const stage = stageOf(c.status, session.app?.status);
-  const hasPane = Boolean(ev.data && ev.data.quotes.length && !ev.data.recommendation.out_of_scope);
-  const wide = expanded && hasPane;
+  const hasPane = inRfq ? Boolean(ev.data) : Boolean(ev.data && ev.data.quotes.length && !ev.data.recommendation.out_of_scope);
+  const showMail = inRfq || (paneTab === "mail" && rfq.mails.length > 0);
+  const wide = expanded && hasPane && !showMail;
 
   const compare = ev.isPending ? (
     <Skeleton className="h-36 w-full rounded-xl" />
@@ -149,8 +162,9 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   ) : (
     <div className="appear space-y-5">
       {/* 読み取り中・確認待ちの原本があれば、次にやることとして一番上に */}
+      {inRfq && <RfqCandidates r={rfq} />}
       {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
-      <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />
+      {!(inRfq && !ev.data.quotes.length) && <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />}
       {ev.data.quotes.length > 0 ? (
         <QuoteTable ev={ev.data} caseNo={c.case_no} canEdit={canEditCase} />
       ) : (
@@ -158,7 +172,9 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
         !inboxFirst && (
           <Panel title="見積の比較">
             <EmptyState title="見積はまだ届いていません">
-              仕入先から見積が届いたら、下の「見積の原本」に入れてください。読み取った値で総調達コストと規程の検査を見比べられます。
+              {inRfq
+                ? "依頼した仕入先から返信が届くと、添付の見積を自動で読み取ってここに並べます。メール以外で届いた見積は、下の「見積の原本」に入れてください。"
+                : "仕入先から見積が届いたら、下の「見積の原本」に入れてください。読み取った値で総調達コストと規程の検査を見比べられます。"}
             </EmptyState>
           </Panel>
         )
@@ -203,7 +219,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
                 onClick={() => setTab(t)}
                 className={cx("h-8 rounded-md text-sm font-medium transition-colors duration-150", tab === t ? "bg-panel text-ink shadow-card" : "text-ink-2")}
               >
-                {t === "compare" ? "比較・選定" : "申請書"}
+                {t === "compare" ? (inRfq ? "依頼先" : "比較・選定") : inRfq ? "メール" : "申請書"}
               </button>
             ))}
           </div>
@@ -234,16 +250,51 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
                 tab !== "application" && "hidden lg:block",
               )}
             >
-              <ApplicationPane s={session} variant={wide ? "wide" : "docked"} expanded={wide} onToggleExpand={toggle} />
+              {showMail ? (
+                <MailPane r={rfq} header={inRfq ? undefined : <PaneTabs value="mail" onChange={setPaneTab} mails={rfq.mails.length} />} />
+              ) : (
+                <div className="flex h-full min-h-0 flex-col">
+                  {rfq.mails.length > 0 && (
+                    <div className="border-b border-line px-4 py-1.5">
+                      <PaneTabs value="application" onChange={setPaneTab} mails={rfq.mails.length} />
+                    </div>
+                  )}
+                  <div className="min-h-0 flex-1">
+                    <ApplicationPane s={session} variant={wide ? "wide" : "docked"} expanded={wide} onToggleExpand={toggle} />
+                  </div>
+                </div>
+              )}
             </aside>
           )}
         </div>
 
         <div className="sticky bottom-3 z-20 mt-auto">
-          <ActionBar ev={ev.data} s={session} isBuyer={canAct} />
+          <ActionBar ev={ev.data} s={session} isBuyer={canAct} rfq={inRfq ? rfq : null} />
         </div>
       </div>
     </HighlightProvider>
+  );
+}
+
+function PaneTabs({ value, onChange, mails }: { value: "application" | "mail"; onChange: (v: "application" | "mail") => void; mails: number }) {
+  return (
+    <div role="tablist" aria-label="右のパネル" className="flex gap-1">
+      {(["application", "mail"] as const).map((t) => (
+        <button
+          key={t}
+          role="tab"
+          type="button"
+          aria-selected={value === t}
+          onClick={() => onChange(t)}
+          className={cx(
+            "h-7 rounded-md px-2.5 text-xs font-medium transition-colors duration-150",
+            value === t ? "bg-sunken text-ink" : "text-ink-2 hover:text-ink",
+          )}
+        >
+          {t === "application" ? "申請書" : `メール（${mails}）`}
+        </button>
+      ))}
+    </div>
   );
 }
 

@@ -11,17 +11,17 @@ categories:
   - {code: TOOL,   name: 工具・消耗品,   budget_account: 工具消耗品費}
 
 products:
-  - {code: P-1001, name: ノート PC 14 インチ（法人モデル）,        category: IT-PC,  unit: 台, standard_unit_price: 140000}
-  - {code: P-1002, name: 24 インチ液晶モニター,                   category: IT-PER, unit: 台, standard_unit_price: 28000}
-  - {code: P-1003, name: USB-C ドッキングステーション,            category: IT-PER, unit: 台, standard_unit_price: 18000}
+  - {code: P-1001, name: ノート PC 14 インチ（法人モデル）, name_en: 14-inch business laptop,        category: IT-PC,  unit: 台, standard_unit_price: 140000}
+  - {code: P-1002, name: 24 インチ液晶モニター, name_en: 24-inch LCD monitor,                   category: IT-PER, unit: 台, standard_unit_price: 28000}
+  - {code: P-1003, name: USB-C ドッキングステーション, name_en: USB-C docking station,            category: IT-PER, unit: 台, standard_unit_price: 18000}
   - {code: P-2001, name: オフィスチェア（可動肘・ランバーサポート）, category: FUR,  unit: 脚, standard_unit_price: 34000}
   - {code: P-3001, name: 段ボール箱 A 式 3 辺計 120cm K5,          category: PKG,    unit: 枚, standard_unit_price: 110}
   - {code: P-4001, name: ニトリル手袋 M 100 枚入,                 category: PPE,    unit: 箱, standard_unit_price: 760}
   - {code: P-5001, name: A3 カラー複合機,                         category: OA,     unit: 台, standard_unit_price: null}
   - {code: P-6001, name: 事務用品セット（筆記具・ファイル類）,      category: OFS,    unit: 式, standard_unit_price: null}
   # 以下は発注履歴・背景案件の生成に使う品目
-  - {code: P-1004, name: ワイヤレスキーボード・マウスセット,       category: IT-PER, unit: 組, standard_unit_price: 6500}
-  - {code: P-1005, name: タブレット 11 インチ,                    category: IT-PC,  unit: 台, standard_unit_price: 68000}
+  - {code: P-1004, name: ワイヤレスキーボード・マウスセット, name_en: Wireless keyboard and mouse set,       category: IT-PER, unit: 組, standard_unit_price: 6500}
+  - {code: P-1005, name: タブレット 11 インチ, name_en: 11-inch tablet,                    category: IT-PC,  unit: 台, standard_unit_price: 68000}
   - {code: P-2002, name: 片袖デスク W1200,                        category: FUR,    unit: 台, standard_unit_price: 52000}
   - {code: P-2003, name: スチール書庫 両開き,                     category: FUR,    unit: 台, standard_unit_price: 48000}
   - {code: P-3002, name: 気泡緩衝材ロール 1200mm×42m,             category: PKG,    unit: 巻, standard_unit_price: 2400}

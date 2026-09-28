@@ -11,13 +11,13 @@ from typing import Any
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.config import get_settings
 from app.core.db import get_sessionmaker
 from app.mail import intake, transport
 from app.mail.mailpit import Mailpit
-from app.models import Case, MailMessage, Supplier
+from app.models import Case, MailMessage, Rfq, Supplier
 from tests.api.conftest import login
 
 CASE = "REQ-2026-0525"  # 担当：北村
@@ -200,3 +200,116 @@ async def test_webhook_token_is_checked(
     monkeypatch.setattr(router, "get_settings", lambda: locked)
     r = await client.post("/api/mail/webhook?token=wrong", json={"ID": "x"})
     assert r.status_code == 403
+
+
+# ---- 見積依頼 ----------------------------------------------------------------------
+
+RFQ_CASE = "REQ-2026-0541"  # 受付・担当：北村・見込額 56 万円（3 社必要）
+
+
+async def test_rfq_candidates_follow_articles_6_7_and_10(client: AsyncClient) -> None:
+    h = await login(client, "kitamura")
+    st = (await client.get(f"/api/cases/{RFQ_CASE}/rfq", headers=h)).json()
+    assert (st["estimate"], st["needed"], st["can_send"]) == (560_000, 3, True)
+    codes = [c["code"] for c in st["candidates"]]
+    assert set(codes) == {"SUP-101", "SUP-102", "SUP-103", "SUP-110"}  # 取引中・IT-PER を扱う
+    notes = {c["code"]: c["note"] for c in st["candidates"]}
+    assert notes["SUP-103"] and "第10条" in notes["SUP-103"] and codes[-1] == "SUP-103"
+    assert {c["code"]: c["language"] for c in st["candidates"]}["SUP-110"] == "en"
+
+    approver = await login(client, "okada")
+    st2 = (await client.get(f"/api/cases/{RFQ_CASE}/rfq", headers=approver)).json()
+    assert st2["can_send"] is False
+    r = await client.post(
+        f"/api/cases/{RFQ_CASE}/rfq/drafts", json={"suppliers": ["SUP-101"]}, headers=approver
+    )
+    assert r.status_code == 403
+
+
+async def test_rfq_drafts_are_templates_in_the_suppliers_language(client: AsyncClient) -> None:
+    h = await login(client, "kitamura")
+    r = await client.post(
+        f"/api/cases/{RFQ_CASE}/rfq/drafts",
+        json={"suppliers": ["SUP-101", "SUP-110"], "due_on": "2026-10-08"},
+        headers=h,
+    )
+    ja, en = r.json()
+    assert ja["subject"].startswith(f"[{RFQ_CASE}] お見積りのお願い")
+    for s in (
+        "青木 翼 様",
+        "■ 数量：20 台",
+        "USB-C 入力（65W 給電対応）",
+        "2026 年 10 月 8 日（木）",
+    ):
+        assert s in ja["body"], s
+    assert en["language"] == "en" and "Request for Quotation" in en["subject"]
+    assert "Dear Emily Carter" in en["body"] and "Thursday, October 8, 2026" in en["body"]
+    assert (
+        "This is Ren Kitamura from the Purchasing Section of Asanagi Seimitsu Kogyo" in en["body"]
+    )
+    assert "24-inch LCD monitor x 20" in en["subject"] and "Quantity: 20 units" in en["body"]
+    bad = await client.post(
+        f"/api/cases/{RFQ_CASE}/rfq/drafts", json={"suppliers": ["SUP-112"]}, headers=h
+    )
+    assert bad.status_code == 422  # 取引停止・品類外は依頼できない
+
+
+async def test_rfq_send_records_requests_and_answers_close_them(client: AsyncClient) -> None:
+    sent: list[EmailMessage] = []
+    transport.use_sender(lambda _s, m: sent.append(m))
+    h = await login(client, "kitamura")
+    try:
+        drafts = (
+            await client.post(
+                f"/api/cases/{RFQ_CASE}/rfq/drafts",
+                json={"suppliers": ["SUP-101", "SUP-102"]},
+                headers=h,
+            )
+        ).json()
+        r = await client.post(
+            f"/api/cases/{RFQ_CASE}/rfq/send",
+            json={
+                "due_on": "2026-10-08",
+                "mails": [
+                    {
+                        "supplier_code": d["supplier_code"],
+                        "subject": d["subject"],
+                        "body": d["body"] + "\n追伸：至急でお願いします。",
+                    }
+                    for d in drafts
+                ],
+            },
+            headers=h,
+        )
+    finally:
+        transport.use_sender(transport._send_sync)  # pyright: ignore[reportPrivateUsage]
+    assert r.status_code == 200, r.text
+    st = r.json()
+    assert [q["supplier_code"] for q in st["requests"]] == ["SUP-101", "SUP-102"]
+    assert all(q["answered_at"] is None for q in st["requests"])
+    assert [m["X-Kobai-Case"] for m in sent] == [RFQ_CASE, RFQ_CASE]
+    assert "追伸：至急でお願いします。" in sent[0].get_content()  # 直した本文で送る
+
+    case = (await client.get(f"/api/cases/{RFQ_CASE}", headers=h)).json()
+    assert case["status"] == "collecting"
+
+    # SUP-101 が依頼メールに返信（添付の見積）→ 依頼に回答の印
+    s101 = sent[0]
+    got = await _take(
+        _reply("aoki@aoba-is.example.jp", "Re: " + str(s101["Subject"]),
+               in_reply_to=str(s101["Message-ID"]), attach=True)
+    )  # fmt: skip
+    assert got is not None and got.mail.kind == "quote" and got.mail.supplier_code == "SUP-101"
+    st = (await client.get(f"/api/cases/{RFQ_CASE}/rfq", headers=h)).json()
+    answered = {q["supplier_code"]: q["answered_at"] is not None for q in st["requests"]}
+    assert answered == {"SUP-101": True, "SUP-102": False}
+
+    # 後片付け：見積を取り消し、案件を受付に戻す
+    for k in got.quote_keys:
+        await client.post(f"/api/cases/{RFQ_CASE}/quotes/{k}/cancel", headers=h)
+    async with get_sessionmaker()() as db:
+        c = await db.scalar(select(Case).where(Case.case_no == RFQ_CASE))
+        assert c is not None
+        c.status = "received"
+        await db.execute(delete(Rfq).where(Rfq.case_id == c.id))
+        await db.commit()

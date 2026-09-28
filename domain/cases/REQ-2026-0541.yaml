@@ -1,0 +1,33 @@
+# 見積依頼のデモ（M5）：受付の状態から始まり、候補の仕入先に依頼メールを送る。
+# 見積はまだない。仕入先シミュレータが依頼に返信して、見積が届く。
+case_no: REQ-2026-0541
+title: 検査工程用 24 インチ液晶モニター
+department: D-QA
+requester: takano
+buyer: kitamura
+created_on: 2026-09-30
+status: received
+request:
+  product: P-1002
+  category: IT-PER
+  quantity: 20
+  unit: 台
+  desired_date: 2026-10-30
+  delivery_location: 静岡工場 品質保証課 検査室
+  budget_account: 情報機器費
+  budget_amount: 600000
+  estimated_unit_price: 28000
+  requirements:
+    - {id: usbc, text: USB-C 入力（65W 給電対応）}
+    - {id: warranty, text: メーカー保証 3 年}
+  priorities: []
+  note: 検査工程の画面を 2 画面にするため。10 月末の工程変更に合わせたい
+
+quotes: []
+
+expected:
+  judge_date: 2026-10-01
+  quotes: {}
+  case_findings: {R-A1: pass}
+  recommendation: {hold: true}
+  tier: null

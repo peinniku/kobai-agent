@@ -770,6 +770,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{case_no}/rfq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rfq State */
+        get: operations["rfq_state_api_cases__case_no__rfq_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/rfq/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rfq Drafts */
+        post: operations["rfq_drafts_api_cases__case_no__rfq_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/rfq/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rfq Send */
+        post: operations["rfq_send_api_cases__case_no__rfq_send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -972,6 +1023,25 @@ export interface components {
             executed_amount: number;
             /** Rate */
             rate: number;
+        };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Rank */
+            rank: string;
+            /** On Time Rate */
+            on_time_rate: number;
+            /** Note */
+            note: string | null;
+            /** Language */
+            language: string;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Email */
+            contact_email: string;
         };
         /** CaseDetailOut */
         CaseDetailOut: {
@@ -1258,6 +1328,30 @@ export interface components {
         DraftIn: {
             /** Instruction */
             instruction?: string | null;
+        };
+        /** DraftOut */
+        DraftOut: {
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** To Name */
+            to_name: string;
+            /** To Addr */
+            to_addr: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Language */
+            language: string;
+        };
+        /** DraftsIn */
+        DraftsIn: {
+            /** Suppliers */
+            suppliers: string[];
+            /** Due On */
+            due_on?: string | null;
         };
         /** EditIn */
         EditIn: {
@@ -1766,6 +1860,49 @@ export interface components {
                 [key: string]: string;
             } | null;
         };
+        /** RfqRowOut */
+        RfqRowOut: {
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Mail Id */
+            mail_id: number;
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Answered At */
+            answered_at: string | null;
+            /** Declined */
+            declined: boolean;
+        };
+        /** RfqStateOut */
+        RfqStateOut: {
+            /** Category Name */
+            category_name: string;
+            /** Estimate */
+            estimate: number;
+            /** Needed */
+            needed: number;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+            /** Requests */
+            requests: components["schemas"]["RfqRowOut"][];
+            /** Can Send */
+            can_send: boolean;
+        };
         /** RuleOut */
         RuleOut: {
             /** Id */
@@ -1826,6 +1963,25 @@ export interface components {
             decision_amount: number | null;
             /** Recommended */
             recommended: boolean;
+        };
+        /** SendIn */
+        SendIn: {
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Mails */
+            mails: components["schemas"]["SendMailIn"][];
+        };
+        /** SendMailIn */
+        SendMailIn: {
+            /** Supplier Code */
+            supplier_code: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
         };
         /** SourceOut */
         SourceOut: {
@@ -3317,6 +3473,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MailOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rfq_state_api_cases__case_no__rfq_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rfq_drafts_api_cases__case_no__rfq_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rfq_send_api_cases__case_no__rfq_send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqStateOut"];
                 };
             };
             /** @description Validation Error */

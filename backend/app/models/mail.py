@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import ForeignKey, String, func, text
@@ -48,3 +48,21 @@ class MailMessage(Base):
     created_by: Mapped[int | None] = mapped_column(ForeignKey("app_user.id"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     sent_at: Mapped[datetime | None]  # 送信した／受信した日時
+
+
+class Rfq(Base):
+    """見積依頼（案件 × 仕入先、docs/m5_mail.md §3）。回答（見積の返信）が来たら answered_at を入れる。"""
+
+    __tablename__ = "rfq"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase_case.id", ondelete="CASCADE"), index=True
+    )
+    supplier_code: Mapped[str] = mapped_column(ForeignKey("supplier.code"))
+    mail_id: Mapped[int] = mapped_column(ForeignKey("mail_message.id", ondelete="CASCADE"))
+    sent_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    due_on: Mapped[date]
+    answer_mail_id: Mapped[int | None] = mapped_column(ForeignKey("mail_message.id"))
+    answered_at: Mapped[datetime | None]
+    declined: Mapped[bool] = mapped_column(default=False)
