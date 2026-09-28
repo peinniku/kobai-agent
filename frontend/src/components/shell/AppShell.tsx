@@ -16,6 +16,9 @@ function readCollapsed() {
   }
 }
 
+// 案件のワークスペース（比較と申請書を横に並べる）は広く使う
+const WORKSPACE = /^\/cases\/[^/]+(\/application)?\/?$/;
+
 export function AppShell({ children }: { children: ReactNode }) {
   const crumbs = useCrumbsValue();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -73,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* 内容は窓の地から一段浮いた面に載せる（デスクトップ） */}
       <div className="flex min-w-0 flex-1 flex-col bg-bg lg:my-2 lg:mr-2 lg:rounded-2xl lg:shadow-card lg:ring-1 lg:ring-line">
         <Topbar crumbs={crumbs} onMenu={() => setDrawer(true)} />
-        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pt-2 pb-16 sm:px-8">
+        <main id="main" className={cx("mx-auto w-full flex-1 px-4 pt-2 sm:px-8", WORKSPACE.test(pathname) ? "max-w-[1760px] pb-4" : "max-w-[1400px] pb-16")}>
           {/* 画面が替わったときだけ入りの動き（検索条件の切り替えでは動かさない） */}
           <div key={pathname} className="page-enter">
             {children}

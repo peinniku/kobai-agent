@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.agent import DraftContext, demo_dates_of
+from app.application.argument import build_argument
 from app.application.facts import build_facts
 from app.application.verify import ApplicationBody, CheckResult, check
 from app.core.clock import today
@@ -58,7 +59,8 @@ async def context_for(db: AsyncSession, case: Case) -> tuple[DraftContext, CaseE
         if meta:
             anchor = date.fromisoformat(meta.value["anchor"])
             demo = demo_dates_of(anchor, int(meta.value.get("shift_days", 0)))
-    return DraftContext(sheet, ev.required_reasons, names, demo), ev
+    argument = build_argument(ev, sheet, ev.required_reasons)
+    return DraftContext(sheet, ev.required_reasons, names, demo, argument), ev
 
 
 def recheck(ctx: DraftContext, version: ApplicationVersion) -> CheckResult:

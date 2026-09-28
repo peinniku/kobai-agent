@@ -112,8 +112,8 @@ class QuoteEvalOut(BaseModel):
     eligible: bool
     selectable: bool  # 発注先に選べるか（規程を満たす、または理由を付けて上書きできる不適合だけ）
     chosen: bool  # いまの発注先（人が選んだ見積、未選択なら推薦）
-    # 推薦 / 候補 / 除外（規程で不適合）/ 情報待ち（照会で候補に戻りうる）
-    status: Literal["recommended", "candidate", "excluded", "waiting"]
+    # 推薦 / 候補 / 理由が要る（第 10 条・第 11 条の不適合。理由を書けば選べる）/ 除外（選べない）/ 情報待ち（照会で候補に戻りうる）
+    status: Literal["recommended", "candidate", "needs_reason", "excluded", "waiting"]
     findings: list[FindingOut]
 
 
@@ -250,11 +250,13 @@ async def build_input(
 
 def _status(
     qid: str, e: QuoteEvaluation, ev: CaseEvaluation
-) -> Literal["recommended", "candidate", "excluded", "waiting"]:
+) -> Literal["recommended", "candidate", "needs_reason", "excluded", "waiting"]:
     if qid == ev.recommendation.quote_id:
         return "recommended"
     if e.eligible:
         return "candidate"
+    if e.selectable:
+        return "needs_reason"
     return "waiting" if e.blocked_only_by_missing else "excluded"
 
 

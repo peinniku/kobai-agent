@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, type LucideIcon, Package, Wallet } from "lucide-react";
+import { CalendarClock, ChevronLeft, type LucideIcon, Package, Wallet } from "lucide-react";
 import { Link, useParams } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import type { Schemas } from "@/api/client";
 import { useCrumbs } from "@/components/shell/crumbs";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -10,11 +11,17 @@ import { dueLabel, formatDateLong, formatDateShort, formatDateTime, formatNumber
 import { q } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
 import { useToday } from "@/lib/today";
+import { cx } from "@/lib/cx";
+import { ApplicationPane } from "./application/ApplicationPane";
+import { useApplicationSession } from "./application/useApplicationSession";
 import { CaseNo, DueText, isOpen } from "./common";
 import { QuoteTable } from "./compare/QuoteTable";
 import { Recommendation } from "./compare/Recommendation";
 import { QuoteInbox } from "./quotes/QuoteInbox";
 import { formatLabel } from "./quotes/model";
+import { ActionBar, stageOf, Stepper } from "./workspace/ActionBar";
+import { CompactCompare } from "./workspace/CompactCompare";
+import { HighlightProvider } from "./workspace/highlight";
 
 type CaseDetail = Schemas["CaseDetailOut"];
 
@@ -69,22 +76,59 @@ function Fact({ icon: Icon, label, value, sub }: { icon: LucideIcon; label: stri
   );
 }
 
-export function CaseDetailPage() {
-  const { caseNo } = useParams({ from: "/app/cases/$caseNo" });
+const EXPANDED_KEY = "kobai.workspace.expanded";
+function readExpanded(): boolean {
+  try {
+    return localStorage.getItem(EXPANDED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** 案件ワークスペース：比較・選定（左）と申請書（右に固定）を 1 画面で。下の操作バーが次にやることを示す。
+ *  /cases/{no}/application は、申請書を広げた状態で開く。 */
+export function CaseDetailPage({ openApplication = false }: { openApplication?: boolean }) {
+  const { caseNo } = useParams({ strict: false }) as { caseNo: string };
   useCrumbs([<Link key="l" to="/cases" className="hover:text-ink">案件</Link>, caseNo], caseNo);
   const today = useToday();
   const detail = useQuery(q.case(caseNo));
   const ev = useQuery(q.evaluation(caseNo));
   const quotes = useQuery(q.quotes(caseNo));
+  const session = useApplicationSession(caseNo);
   const { user } = useAuth();
   const canAct = user?.role === "buyer";
+  const [expanded, setExpanded] = useState(() => openApplication || readExpanded());
+  const [tabPicked, setTab] = useState<"compare" | "application">(openApplication ? "application" : "compare");
+  // スマホ：エージェントが書いている間・案を確かめる間は申請書を見せる
+  const tab = session.running || session.proposal ? "application" : tabPicked;
+  const toggle = () =>
+    setExpanded((x) => {
+      try {
+        localStorage.setItem(EXPANDED_KEY, x ? "0" : "1");
+      } catch {
+        /* 保存できなくても動く */
+      }
+      return !x;
+    });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "." && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        toggle();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   if (detail.isPending) {
     return (
       <div role="status" aria-label="読み込み中" className="space-y-5">
         <Skeleton className="h-8 w-80" />
-        <Skeleton className="h-36 w-full rounded-xl" />
-        <Skeleton className="h-[420px] w-full rounded-xl" />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <Skeleton className="h-[60vh] w-full rounded-xl" />
+          <Skeleton className="h-[60vh] w-full rounded-xl" />
+        </div>
       </div>
     );
   }
@@ -94,53 +138,117 @@ export function CaseDetailPage() {
   // 発注先の選択と申請書を直せるのは、担当の購買担当が、承認待ち・承認済みでないときだけ
   const canEditCase = canEditQuotes && ["comparing", "drafting", "returned"].includes(c.status);
   const inboxFirst = (quotes.data ?? []).some((r) => r.status === "reading" || r.status === "review");
+  const stage = stageOf(c.status, session.app?.status);
+  const hasPane = Boolean(ev.data && ev.data.quotes.length && !ev.data.recommendation.out_of_scope);
+  const wide = expanded && hasPane;
+
+  const compare = ev.isPending ? (
+    <Skeleton className="h-36 w-full rounded-xl" />
+  ) : ev.isError ? (
+    <ErrorState error={ev.error} onRetry={() => ev.refetch()} />
+  ) : (
+    <div className="appear space-y-5">
+      {/* 読み取り中・確認待ちの原本があれば、次にやることとして一番上に */}
+      {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
+      <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />
+      {ev.data.quotes.length > 0 ? (
+        <QuoteTable ev={ev.data} caseNo={c.case_no} canEdit={canEditCase} />
+      ) : (
+        !ev.data.recommendation.out_of_scope &&
+        !inboxFirst && (
+          <Panel title="見積の比較">
+            <EmptyState title="見積はまだ届いていません">
+              仕入先から見積が届いたら、下の「見積の原本」に入れてください。読み取った値で総調達コストと規程の検査を見比べられます。
+            </EmptyState>
+          </Panel>
+        )
+      )}
+      {!inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
+      <RequestSection c={c} today={today} />
+    </div>
+  );
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-      <header className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">{c.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-2 sm:gap-x-2.5">
-          <StatusBadge status={c.status} label={c.status_label} />
-          <CaseNo value={c.case_no} />
-          <Dot />
-          <span>{c.department_name}</span>
-          <Dot />
-          <span>担当 {c.buyer?.name ?? "未割当"}</span>
-          <Dot />
-          <span className="num whitespace-nowrap">
-            希望納期 {formatDateLong(c.desired_date)}
-            {isOpen(c.status) && <DueText today={today} date={c.desired_date} />}
-          </span>
-        </div>
-      </header>
-      </div>
+    <HighlightProvider>
+      <div className="flex min-h-[calc(100dvh-6rem)] flex-col gap-4">
+        <header className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">{c.title}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-2 sm:gap-x-2.5">
+              <StatusBadge status={c.status} label={c.status_label} />
+              <CaseNo value={c.case_no} />
+              <Dot />
+              <span>{c.department_name}</span>
+              <Dot />
+              <span>担当 {c.buyer?.name ?? "未割当"}</span>
+              <Dot />
+              <span className="num whitespace-nowrap">
+                希望納期 {formatDateLong(c.desired_date)}
+                {isOpen(c.status) && <DueText today={today} date={c.desired_date} />}
+              </span>
+            </div>
+          </div>
+          {!ev.data?.recommendation.out_of_scope && <Stepper stage={stage} />}
+        </header>
 
-      {ev.isPending ? (
-        <Skeleton className="h-36 w-full rounded-xl" />
-      ) : ev.isError ? (
-        <ErrorState error={ev.error} onRetry={() => ev.refetch()} />
-      ) : (
-        <div className="appear space-y-5">
-          {/* 読み取り中・確認待ちの原本があれば、次にやることとして一番上に */}
-          {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
-          <Recommendation ev={ev.data} caseNo={c.case_no} caseStatus={c.status} canEdit={canEditCase} canAct={canAct} />
-          {ev.data.quotes.length > 0 ? (
-            <QuoteTable ev={ev.data} caseNo={c.case_no} canEdit={canEditCase} />
-          ) : (
-            !ev.data.recommendation.out_of_scope &&
-            !inboxFirst && (
-              <Panel title="見積の比較">
-                <EmptyState title="見積はまだ届いていません">
-                  仕入先から見積が届いたら、下の「見積の原本」に入れてください。読み取った値で総調達コストと規程の検査を見比べられます。
-                </EmptyState>
-              </Panel>
-            )
+        {/* スマホ：比較と申請書を切り替える */}
+        {hasPane && (
+          <div role="tablist" aria-label="表示" className="grid grid-cols-2 rounded-lg bg-sunken p-1 lg:hidden">
+            {(["compare", "application"] as const).map((t) => (
+              <button
+                key={t}
+                role="tab"
+                type="button"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={cx("h-8 rounded-md text-sm font-medium transition-colors duration-150", tab === t ? "bg-panel text-ink shadow-card" : "text-ink-2")}
+              >
+                {t === "compare" ? "比較・選定" : "申請書"}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className={cx("grid flex-1 items-start gap-5", hasPane && (wide ? "lg:grid-cols-[272px_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(400px,36%)]"))}>
+          {/* 比較（広げたときは細い列に） */}
+          <div className={cx("min-w-0", hasPane && tab !== "compare" && "hidden lg:block")}>
+            {wide && ev.data ? (
+              <div className="lg:sticky lg:top-16 lg:max-h-[calc(100dvh-13.75rem)] lg:overflow-y-auto lg:pr-1">
+                <button type="button" onClick={toggle} className="mb-2 inline-flex items-center gap-1 px-1 text-xs text-ink-2 hover:text-ink">
+                  <ChevronLeft className="size-3.5" aria-hidden />
+                  比較表を広げる
+                </button>
+                <CompactCompare ev={ev.data} />
+              </div>
+            ) : (
+              compare
+            )}
+          </div>
+
+          {/* 選定と申請書（右に固定） */}
+          {hasPane && (
+            <aside
+              aria-label="選定と申請書"
+              className={cx(
+                "min-w-0 overflow-hidden rounded-xl bg-panel shadow-card ring-1 ring-line lg:sticky lg:top-16 lg:h-[calc(100dvh-13.75rem)]",
+                tab !== "application" && "hidden lg:block",
+              )}
+            >
+              <ApplicationPane s={session} variant={wide ? "wide" : "docked"} expanded={wide} onToggleExpand={toggle} />
+            </aside>
           )}
-          {!inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
         </div>
-      )}
 
+        <div className="sticky bottom-3 z-20 mt-auto">
+          <ActionBar ev={ev.data} s={session} isBuyer={canAct} />
+        </div>
+      </div>
+    </HighlightProvider>
+  );
+}
+
+function RequestSection({ c, today }: { c: CaseDetail; today: string }) {
+  return (
       <section className="overflow-hidden rounded-xl bg-panel shadow-card lg:grid lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="p-5">
           <h2 className="text-base font-semibold text-ink">購買依頼</h2>
@@ -207,6 +315,5 @@ export function CaseDetailPage() {
           </ol>
         </aside>
       </section>
-    </div>
   );
 }

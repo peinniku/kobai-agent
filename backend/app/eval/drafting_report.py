@@ -11,10 +11,12 @@ from typing import Any
 from app.eval.drafting import RUNS, summarize
 
 OUT = RUNS.parents[1] / "m4-drafting.md"
-ORDER = ["live", "replay"]
+ORDER = ["lite", "replay", "lite-v8", "flash"]
 TITLE = {
-    "live": "実際に API を呼んだ回",
-    "replay": "記録から再計算（デモ・CI と同じ流れ）",
+    "lite-v8": "Flash-Lite・指示文 v8（比べる前の版）",
+    "lite": "Flash-Lite（既定）：実際に API を呼んだ回",
+    "flash": "Flash：下書きの場面だけ（無料枠が 1 日 20 回のため）",
+    "replay": "Flash-Lite：記録から再計算（デモ・CI と同じ流れ）",
 }
 SCENARIO = {
     "draft": "推薦どおり",
@@ -104,7 +106,7 @@ def render(runs: dict[str, dict[str, Any]], history: str) -> str:
                 f"| {r['case']} | {SCENARIO[r['scenario']]} | {r['quote']} | {instr} | {_verdict(r)} "
                 f"| {r['note']} | {r['latency_ms'] / 1000:.1f} 秒 |"
             )
-        if name == "live" and "replay" in runs:
+        if name == "lite" and "replay" in runs:
             out += ["", "本文は下の「記録から再計算」と同じ（記録した応答そのもの）。", ""]
             continue
         out += ["", "### 本文（人が読んで確かめる）", ""]

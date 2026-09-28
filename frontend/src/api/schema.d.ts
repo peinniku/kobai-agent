@@ -1042,7 +1042,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "number" | "date" | "name" | "citation" | "reason" | "section" | "uncited" | "mismatch" | "claim";
+            kind: "number" | "date" | "name" | "citation" | "reason" | "section" | "uncited" | "mismatch" | "claim" | "language";
             /**
              * Severity
              * @enum {string}
@@ -1518,7 +1518,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "recommended" | "candidate" | "excluded" | "waiting";
+            status: "recommended" | "candidate" | "needs_reason" | "excluded" | "waiting";
             /** Findings */
             findings: components["schemas"]["FindingOut"][];
         };
@@ -1561,6 +1561,8 @@ export interface components {
             article: string;
             /** Label */
             label: string;
+            /** Needs Judgment */
+            needs_judgment: boolean;
         };
         /** RecommendationOut */
         RecommendationOut: {

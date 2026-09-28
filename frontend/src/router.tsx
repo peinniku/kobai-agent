@@ -11,7 +11,6 @@ import { CrumbsProvider } from "@/components/shell/crumbs";
 import { EmptyState } from "@/components/ui/States";
 import type { useAuth } from "@/lib/auth";
 import { UsersPage } from "@/routes/admin/UsersPage";
-import { ApplicationPage } from "./routes/cases/application/ApplicationPage";
 import { ReviewPage } from "./routes/cases/quotes/ReviewPage";
 import { CaseDetailPage } from "@/routes/cases/CaseDetailPage";
 import { CasesPage } from "@/routes/cases/CasesPage";
@@ -69,9 +68,9 @@ const page = <P extends string>(path: P, component: () => React.ReactNode) =>
 
 const dashboard = page("/", DashboardPage);
 const cases = page("cases", CasesPage);
-const caseDetail = page("cases/$caseNo", CaseDetailPage);
+const caseDetail = page("cases/$caseNo", () => <CaseDetailPage />);
 const quoteReview = page("cases/$caseNo/quotes/$key", ReviewPage);
-const application = page("cases/$caseNo/application", ApplicationPage);
+const application = page("cases/$caseNo/application", () => <CaseDetailPage openApplication />);
 const suppliers = page("suppliers", SuppliersPage);
 const supplierDetail = page("suppliers/$code", SupplierDetailPage);
 const budgets = page("budgets", BudgetsPage);

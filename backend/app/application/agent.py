@@ -26,29 +26,46 @@ from app.domain.rules import RequiredReason
 from app.llm.service import LLMService, Mode
 from app.llm.types import LLMError, LLMRequest, LLMResponse, LLMUnavailable, TextPart
 
-PROMPT_VERSION = "6"
+PROMPT_VERSION = "9"
 TASK_DRAFT = "draft"
 TASK_REVISE = "revise"
 
 Event = dict[str, Any]
 
-SYSTEM = """あなたは製造業の購買課で、購買申請書の「理由」の文章を書く担当です。
-決裁者が読んで、その発注先でよいかを判断できる文章を書きます。
+SYSTEM = """あなたは製造業の購買課のベテラン購買担当です。購買申請書の「理由」の欄を書きます。
+読むのは決裁者（課長・部長）です。「なぜこの会社なのか、ほかではなぜいけないのか、何を諦めたのか」が 1 回読んで分かり、担当者がほとんど直さずに提出できる文章にします。
 
-## 守ること
-1. 使ってよいのは【事実】に書かれた内容だけ。金額・日付・日数・率・評価・社名は、事実の文のとおりに書く。
-2. 新しい数字を作らない。合計・差額・日数・割合は、事実にあるものだけを使う（自分で計算しない）。
-3. 文ごとに、根拠にした事実の番号を文末（句点の前）に [[F3]] の形で付ける。複数なら [[F3]][[F5]]。
-4. 【この案件の見積】にない会社の名前を書かない。
-5. 既定はだ・である調で、簡潔に書く。1 つの欄は 1〜3 文を目安にする。【担当者の指示】【直す指示】で文体・長さ・順序の指定があれば、既定よりそちらに従う。
-6. 見出し・前置き・締めの言葉・「AI として」などの断りは書かない。
-7. 人の判断が必要で、事実から理由が分からないときは、推測せず「【理由を書いてください】」と書く。
-8. 承認・了承・合意などを、まだ得ていないのに得たように書かない（決裁はこの申請書の後に行う）。
+## 守ること（検証で止まる）
+1. 金額・日付・日数・率・評価・社名は【事実】の文のとおりに書く。自分で計算しない（差額・率も事実にあるものだけ）。
+2. 数字・日付を書いた文には、文末（句点の前）に根拠の番号を [[F3]] の形で付ける。数字のない文には付けなくてよい。
+3. 【この案件の見積】にない会社の名前を書かない。
+4. 承認・了承・合意などを、まだ得ていないのに得たように書かない（決裁はこの申請書の後に行う）。
+5. 日本語で書く。【担当者の補足・指示】が中国語・英語などでも、内容を日本語の申請書の文に直して組み込む。補足の文をそのまま写さない。補足にない事情や評価を足さない（弱い理由を強く言い換えない）。
+   例：補足「我们之前在这家公司多次采购」→「同社とはこれまでに複数回の取引実績がある」（○）。「品質や対応面で信頼できる」「多数の実績」（×：補足にない評価・誇張）。
+6. 事実にも担当者の補足にもない判断は書かず、「【理由を書いてください】」と書く。
+7. 【担当者の補足・指示】は、判断の要る理由の材料として必ず使う。どの条文の理由かが書かれていなくても、内容が当てはまる欄（「判断の根拠は事実にない」と示した欄）に、事実と組み合わせて書く（例：取引実績がある、既設の機種とそろえる、急ぎの事情がある）。
 
-## 各欄に書くこと
-- 選定理由：依頼の優先条件（コスト／納期）に照らした主な根拠を、具体的な数字で書く（総調達コスト、着荷と希望納期、評価・納期遵守率、予算内か）。「システムの推薦と同じ」だけを理由にしない。
-- 非選定理由：【書く欄】に示した決め手の事実（規程の不適合、選定先より高い・遅い）から 1 つか 2 つを書く。規程の不適合はそれだけで十分な決め手。「システムの推薦と異なる」は理由にならない。決め手がないと示した欄だけ、事実の差を書いて「【理由を書いてください】」を残す。
-- 規程が求める理由：その条文が求めることに直接答える。【書く欄】に「事実から書ける」とある理由は事実で書く（第 13 条 3 項なら、最安との差額と、依頼の優先条件から選ぶ理由）。「判断の根拠は事実にない」とある理由は、【担当者の指示】の理由を使うか、事実の部分だけ書いて記入欄を残す。「システムの推薦と同じ」「規程の条件を満たす」「見積が 1 社である」は理由にならない。
+## 書き方
+- だ・である調。前置き・見出し・締めの挨拶・「AI として」の断りは書かない。
+- 【論点メモ】の筋道に沿って書く。メモは材料の並びで、そのまま箇条にしない。
+- 選定理由：3〜5 文。最初の文で結論と主な決め手を言う。次に比較（最安や見かけの価格との違い、差額と率）、依頼の事情（優先条件と、依頼の補足にある背景）に照らした判断、決裁者が知っておくべき注意点の順。数字は決め手になるものだけを使い、事実を 1 つずつ並べない。
+- 非選定理由：1〜2 文。【書く欄】に示した決め手の事実を使い、「それが依頼に対して何を意味するか」まで書く（例：予算を超えるため選べない、納期優先の依頼に対して余裕が小さい）。「システムの推薦と異なる」は理由にならない。決め手がないと示した欄は、事実の差を書いて「【理由を書いてください】」を残す。
+- 規程が求める理由：その条文が求めることに直接答える。【書く欄】に「事実から書ける」とあれば事実で論じる。「判断の根拠は事実にない」とあれば、担当者の補足・指示の理由を日本語の文にして書き、なければ事実の部分だけ書いて記入欄を残す。「推薦と同じ」「規程の条件を満たす」「見積が 1 社である」は理由にならない。
+- 「システムの推薦と同じ」は書かない（決裁者は申請書の要約で分かる）。推薦と異なる選択のときだけ、結論の文でそのことを述べる。
+- 【担当者の補足・指示】で文体・長さ・順序の指定があれば、ここに書いた既定よりそちらに従う。「簡潔に」「短く」なら、要点を残して文と語を削り、全体の文字数を必ず減らす。
+
+## 手本（別の案件。番号は E。実際の出力では【事実】の F の番号を使う）
+【例の事実】E1 依頼の優先条件：納期優先／E3 依頼の補足：11 月の新ライン立ち上げで作業者が増える／E5 東和セーフティ株式会社の総調達コスト 488,000円／E6 東和セーフティ株式会社の着荷予定 10/30（金）（希望納期 11/6（金） の 5 営業日前）／E7 選定先は予算内（残り 32,000円）／E8 規程を満たす見積の最安は丸三産業株式会社の 476,000円で、選定先はこれより 12,000円（2.5%）高い／E10 丸三産業株式会社の着荷は選定先より 4 営業日遅い／E12 北斗商会株式会社の見積書の金額は 452,000円で選定先の 488,000円 より安いが、耐油底オプション 40,000円、送料 6,000円を加えると総調達コストは 498,000円／E13 北斗商会株式会社は選定先より 10,000円（2.0%）高い
+【例の担当者の補足】这家公司的鞋我们工厂一直在用，换尺码很快
+【例の出力】
+<<selection_reason>>
+東和セーフティに発注する。依頼は納期優先で、11 月の新ライン立ち上げに合わせて増員分をそろえる必要があるところ、同社の着荷予定は 10/30（金）と希望納期 11/6（金）の 5 営業日前で、規程を満たす見積のうち最も早い[[E1]][[E3]][[E6]]。総調達コストは 488,000円で、予算内に収まる[[E5]][[E7]]。北斗商会は見積書の金額こそ 452,000円と最も低いが、必須条件の耐油底オプションと送料を加えると 498,000円となり、実際には選定先より高い[[E12]]。なお、同社の製品は当工場で継続して使用しており、サイズ交換への対応も早い。
+<<non_selection:Q-2>>
+丸三産業は総調達コストが最も安いが、着荷が選定先より 4 営業日遅く、新ライン立ち上げに向けた納期優先の依頼に対して余裕が小さいため選定しなかった[[E10]]。
+<<non_selection:Q-3>>
+北斗商会は、必須条件のオプションと送料を含めると選定先より 10,000円（2.0%）高く、着荷も早くないため選定しなかった[[E13]]。
+<<special:A13-3>>
+規程を満たす見積の最安は丸三産業の 476,000円で、選定先はこれより 12,000円（2.5%）高い[[E8]]。依頼は納期優先であり、4 営業日早く着く選定先を選ぶことで立ち上げまでの余裕を確保できるため、この差額は許容できると判断した[[E1]][[E10]]。
 
 ## 出力の形（この形だけで出力する）
 <<selection_reason>>
@@ -86,7 +103,7 @@ def parse_body(text: str, base: ApplicationBody | None = None) -> ApplicationBod
     body = base.model_copy(deep=True) if base else ApplicationBody()
     parts = _MARK.split(text)
     for i in range(1, len(parts) - 1, 2):
-        key, content = section_key(parts[i]), parts[i + 1].strip()
+        key, content = section_key(parts[i]), _tidy(parts[i + 1])
         if key == "selection_reason":
             body.selection_reason = content
         elif key.startswith("non_selection."):
@@ -94,6 +111,14 @@ def parse_body(text: str, base: ApplicationBody | None = None) -> ApplicationBod
         else:
             body.special_reasons[key.split(".", 1)[1]] = content
     return body
+
+
+_WRAPPED_HOLE = re.compile(r"\[+(【[^】]*】)\]+")
+
+
+def _tidy(text: str) -> str:
+    """記入欄を引用の括弧で包む崩れ（[【理由を書いてください】]）を直す。"""
+    return _WRAPPED_HOLE.sub(r"\1", text).strip()
 
 
 class SectionStream:
@@ -153,6 +178,7 @@ class DraftContext:
     all_supplier_names: list[str]
     # デモの案件：AI とは基準日の世界の日付で話し、返事をデモの日付へ写す
     demo: DemoDates | None = None
+    argument: list[str] = field(default_factory=list)  # 論点メモ（argument.build_argument）
     extra: dict[str, Any] = field(default_factory=dict)
 
     def sections(self) -> list[tuple[str, str]]:
@@ -179,7 +205,7 @@ class DraftContext:
             how = (
                 "事実から書ける"
                 if r.code in self.sheet.factual_reasons
-                else "判断の根拠は事実にない。【担当者の指示】に理由があればそれで書き、"
+                else "判断の根拠は事実にない。【担当者の補足・指示】に理由があれば日本語の文にして書き、"
                 "なければ事実の部分だけ書いて【理由を書いてください】を残す"
             )
             out.append((f"special:{r.code}", f"{r.article}：{r.label}（{cite}{how}）"))
@@ -195,7 +221,12 @@ class DraftContext:
             for qid, name in self.sheet.suppliers.items()
         )
         sections = "\n".join(f"- <<{k}>> {label}" for k, label in self.sections())
-        return f"【事実】\n{self.sheet.prompt_text()}\n\n【この案件の見積】\n{quotes}\n\n【書く欄】\n{sections}\n"
+        memo = "".join(f"- {x}\n" for x in self.argument)
+        return (
+            f"【事実】\n{self.sheet.prompt_text()}\n\n【この案件の見積】\n{quotes}\n\n"
+            + (f"【論点メモ】（この筋道で書く）\n{memo}\n" if memo else "")
+            + f"【書く欄】\n{sections}\n"
+        )
 
 
 _REASON_KEYS = {
@@ -324,7 +355,7 @@ async def draft(
     yield {"type": "step", "id": "reasons", "status": "done",
            "label": f"必要な理由：{reasons}" if reasons else "規程が求める特別な理由はありません"}  # fmt: skip
     user = ctx.context_text() + (
-        f"\n【担当者の指示】\n{instruction.strip()}\n"
+        f"\n【担当者の補足・指示】\n{instruction.strip()}\n"
         if instruction and instruction.strip()
         else ""
     )
@@ -439,9 +470,13 @@ async def revise(
         )
     else:
         target = "直すべき箇所だけを直し、全体を同じ形で出力してください。"
+    target += (
+        "\n【直す指示】が理由や事情の補足なら、その内容を日本語の申請書の文にして該当の欄に組み込み、"
+        "記入欄「【理由を書いてください】」を置き換える。指示の文をそのまま写さない。"
+    )
     user = (
         ctx.context_text()
-        + f"\n【いまの申請書】\n{format_body(base)}\n\n【直す指示】\n{instruction.strip()}\n\n{target}"
+        + f"\n【いまの申請書】\n{format_body(base)}\n\n【直す指示】（担当者の補足・指示）\n{instruction.strip()}\n\n{target}"
     )
     yield {
         "type": "step",
@@ -465,7 +500,12 @@ async def revise(
         }
         return
     proposal = parse_body(_translate(ctx, str(responses[-1].data.get("text", ""))), base=base)
+    # 文体だけの指示（「簡潔に」など）で、担当者が書くはずの記入欄を AI が埋めたら、その欄は元に戻す
+    kept = _keep_blanks(base, proposal) if style_only(instruction) else []
     result = _check(ctx, proposal)
+    if kept:
+        yield {"type": "step", "id": "blank", "status": "done",
+               "label": f"記入欄のある欄（{len(kept)} か所）は、文体の指示では書き換えませんでした"}  # fmt: skip
     yield {"type": "step", "id": "revise", "status": "done", "label": "直した案ができました"}
     yield {"type": "check", "result": result.model_dump()}
     yield {
@@ -474,6 +514,29 @@ async def revise(
         "check": result.model_dump(),
         "usage": _usage(responses),
     }
+
+
+# 画面の定番の指示（frontend の DEFAULT_CHIPS）。理由の中身を渡さない、文体・長さ・順序の指示
+STYLE_CHIPS = {"簡潔に", "納期の根拠を先に", "です・ます調で", "非選定理由は 1 文で"}
+
+
+def style_only(instruction: str) -> bool:
+    parts = [p.strip() for p in re.split(r"[。、\n]", instruction) if p.strip()]
+    return bool(parts) and all(p in STYLE_CHIPS for p in parts)
+
+
+def _keep_blanks(base: ApplicationBody, proposal: ApplicationBody) -> list[str]:
+    """base で記入欄だった欄のうち、案で記入欄が消えたものを base の文に戻す。戻した欄の名前を返す。"""
+    kept = []
+    for key, old in base.special_reasons.items():
+        if PLACEHOLDER in old and PLACEHOLDER not in proposal.special_reasons.get(key, ""):
+            proposal.special_reasons[key] = old
+            kept.append(f"special_reasons.{key}")
+    for key, old in base.non_selection.items():
+        if PLACEHOLDER in old and PLACEHOLDER not in proposal.non_selection.get(key, ""):
+            proposal.non_selection[key] = old
+            kept.append(f"non_selection.{key}")
+    return kept
 
 
 def demo_dates_of(anchor: date, shift_days: int) -> DemoDates:

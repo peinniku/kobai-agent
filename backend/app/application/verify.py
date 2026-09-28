@@ -33,7 +33,16 @@ class ApplicationBody(BaseModel):
 class CheckIssue(BaseModel):
     section: str  # selection_reason / non_selection.Q-0512-02 / special_reasons.A13-3
     kind: Literal[
-        "number", "date", "name", "citation", "reason", "section", "uncited", "mismatch", "claim"
+        "number",
+        "date",
+        "name",
+        "citation",
+        "reason",
+        "section",
+        "uncited",
+        "mismatch",
+        "claim",
+        "language",
     ]
     severity: Literal["block", "note"]
     message: str
@@ -55,6 +64,30 @@ class CheckResult(BaseModel):
 CLAIM = re.compile(
     r"(?:承認|了承|合意|決裁|許可)(?:を得て|を得た|を得ている|済み|済|されて|された|をいただ)"
 )
+
+# 申請書は日本語で出す。担当者が中国語・英語で補足しても、本文にそのまま入れない
+ENGLISH_RUN = re.compile(r"[A-Za-z]+(?:[ ,'’-]+[A-Za-z]+){4,}")
+
+
+def _jis(ch: str) -> bool:
+    try:
+        ch.encode("euc_jp")
+        return True
+    except UnicodeEncodeError:
+        return False
+
+
+def foreign_spans(text: str) -> list[str]:
+    """日本語の文書に使わない文字（JIS にない簡体字・ハングルなど）を含む句と、英語の文。"""
+    plain = CITE.sub("", text)
+    out = [
+        seg.strip()
+        for seg in re.split(r"[。、，,．\n]", plain)
+        if seg.strip() and not all(_jis(ch) for ch in seg)
+    ]
+    out += [m.group(0) for m in ENGLISH_RUN.finditer(plain)]
+    return out
+
 
 # 必要な理由ごとに、引用していなければならない事実（FactSheet の key）
 REASON_FACTS: dict[str, tuple[str, ...]] = {
@@ -192,6 +225,11 @@ def check(
             for m in CLAIM.finditer(sentence):
                 issues.append(CheckIssue(section=section, kind="claim", severity="block",
                                          message=f"「{m.group(0)}」：決裁の前に、承認や合意を得たとは書けません", span=m.group(0)))  # fmt: skip
+
+    for section, text in _sections(body):
+        for span in foreign_spans(text):
+            issues.append(CheckIssue(section=section, kind="language", severity="block",
+                                     message=f"「{span}」は日本語ではありません。日本語の文に直してください", span=span))  # fmt: skip
 
     # 記入欄が残っていないか（定型文の「【理由を書いてください】」など）
     for section, text in _sections(body):

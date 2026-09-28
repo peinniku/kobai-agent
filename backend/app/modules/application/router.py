@@ -50,6 +50,7 @@ class ReasonOut(BaseModel):
     code: str
     article: str
     label: str
+    needs_judgment: bool  # 事実だけでは書けない（担当者の判断が要る）
 
 
 class VersionOut(BaseModel):
@@ -258,7 +259,13 @@ async def build_out(db: Db, case: Case, user: User) -> ApplicationOut:
         facts=[FactOut(**f.__dict__) for f in ctx.sheet.facts],
         suppliers=ctx.sheet.suppliers,
         required_reasons=[
-            ReasonOut(code=r.code, article=r.article, label=r.label) for r in ctx.required
+            ReasonOut(
+                code=r.code,
+                article=r.article,
+                label=r.label,
+                needs_judgment=r.code not in ctx.sheet.factual_reasons,
+            )
+            for r in ctx.required
         ],
         route=route,
         current=_version_out(current, results[current.number], names, digest) if current else None,

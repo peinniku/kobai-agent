@@ -1,0 +1,24 @@
+{
+  "key": "917dc5e67801cfaf6692ea16d183d7f1b0d5ef90f540a9e30e0876dfe62d34ef",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "9",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T09:20:41+00:00",
+  "meta": {
+    "case": "REQ-2026-0536",
+    "scenario": "revise",
+    "instruction": "簡潔に"
+  },
+  "usage": {
+    "input_tokens": 2944,
+    "output_tokens": 209
+  },
+  "latency_ms": 3691,
+  "cost_jpy": 0.2109,
+  "response": {
+    "text": "<<selection_reason>>\nアオバ情報システムに発注する。コスト優先の依頼で、新入社員用の同型機追加である[[F1]][[F4]]。総調達コストは 357,600円で規程を満たす見積のうち最も低く[[F6]]、予算内であり[[F8]]、着荷予定は 10/14（水）で希望納期に間に合う[[F7]]。30 日以内の同品類案件と合算すると 655,600円となり決裁区分を合算額で判定する[[F16]]。\n<<non_selection:Q-0536-02>>\nミナト電機商事は安価だが、納期遵守率 82%・評価 C で基準を満たさず、着荷も遅いため選定しなかった[[F12]][[F13]][[F15]]。"
+  }
+}

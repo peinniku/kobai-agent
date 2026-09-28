@@ -29,7 +29,7 @@ from sqlalchemy import select
 
 from app.application import agent, service
 from app.application.agent import PROMPT_VERSION, DraftContext
-from app.application.verify import ApplicationBody
+from app.application.verify import ApplicationBody, foreign_spans
 from app.core.config import Settings, get_settings
 from app.core.db import get_sessionmaker
 from app.ingest.service import load_case
@@ -49,19 +49,18 @@ RETURN_COMMENT = "非選定理由に、各社の納期も書き添えてくだ�
 RETURN_COMMENT_SINGLE = (
     "選定理由に、必須条件を満たしていることも書き添えてください"  # 非選定理由がない案件
 )
-# 人の判断が要る理由（第 7 条 2 項・第 10 条・第 11 条・第 14 条）を、担当者が起草の前に指示で渡す場面
+# 人の判断が要る理由（第 7 条 2 項・第 10 条・第 11 条・第 14 条）を、担当者が起草の前に補足で渡す場面。
+# 0521 は受け入れで実際に書かれた中国語の補足そのもの（日本語の文に直して組み込めるか）
 HINTS = {
-    "REQ-2026-0521": (
-        "A14",
-        "第14条の理由：標準単価は年間契約の大口単価で、今回のような小口の単発発注では割高になるため",
-        "小口",
-    ),
+    "REQ-2026-0521": ("A14", "我们之前在这家公司多次采购", ("取引", "実績", "発注")),
     "REQ-2026-0533": (
         "A7-2",
         "第7条2項の理由：既設の同型モニターと機種をそろえる必要があり、この機種を扱う取引先がほかにないため",
-        "機種",
+        ("機種",),
     ),
 }
+# 下書きの後に、記入欄を指示で埋める場面（受け入れで失敗した操作そのもの）
+FILL = {"REQ-2026-0521": ("A14", "理由：我们之前在这家公司多次采购", ("取引", "実績", "発注"))}
 PLACEHOLDER = "【理由を書いてください】"
 BLOCKING_FACT_KINDS = {"number", "date", "name", "claim"}
 
@@ -142,7 +141,9 @@ def _judge(
         a, b = sum(map(len, before.values())), sum(map(len, after.values()))
         return a > b, [], f"{a} → {b} 文字"
     if instruction == "納期の根拠を先に":
-        first = _sentences(after["selection_reason"])[:1]
+        # 「〇〇に発注する。」だけの結論の文は飛ばし、根拠の最初の文を見る
+        sents = _sentences(after["selection_reason"])
+        first = [x for x in sents if not re.fullmatch(r".{1,30}に発注する", x)][:1]
         ok = bool(first) and any(w in first[0] for w in ("着荷", "納期", "納品"))
         return (
             ok,
@@ -212,6 +213,8 @@ async def _draft(llm: LLMService, s: Settings, args: argparse.Namespace, no: str
     r.reasons_covered = _covered(result["check"], ctx)
     r.needs_human = _needs_human(result["check"])
     r.author = result["author"]
+    if r.author == "template" and args.mode == "live":
+        r.error = "AI が使えず定型文になった（上限・障害）"
     r.body = result["body"]
     _usage(r, result["usage"], (1 + int(r.fixed)) if r.author == "ai" else 0)
     r.latency_ms = r.latency_ms or int((time.perf_counter() - t0) * 1000)
@@ -258,7 +261,8 @@ async def _selectable(case_no: str) -> tuple[str | None, list[str]]:
 
 
 async def run(args: argparse.Namespace) -> dict[str, Any]:
-    s = get_settings()
+    base = get_settings()
+    s = Settings(**{**base.model_dump(), "llm_model_draft": args.model or base.llm_model_draft})
     llm = LLMService(s, MemoryCallStore())
     async with get_sessionmaker()() as db:
         nos = (await db.scalars(select(Case.case_no).where(Case.is_demo_fixture)
@@ -283,16 +287,33 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
             print(f"{no} draft-alt {alt}: first={ra.first_ok} final={ra.final_ok} {ra.error or ''}")
             await asyncio.sleep(args.pause)
         if no in HINTS:
-            code, hint, word = HINTS[no]
+            code, hint, words = HINTS[no]
             rh, _, _ = await _draft(llm, s, args, no, None, "draft-hint", hint)
             text = rh.body.get("special_reasons", {}).get(code, "")
-            rh.followed = PLACEHOLDER not in text and word in text
+            rh.followed = (
+                PLACEHOLDER not in text
+                and any(w in text for w in words)
+                and not foreign_spans(text)
+            )
             rh.note = f"{code}：{text[:60]}"
             runs.append(rh)
             print(f"{no} draft-hint: followed={rh.followed} final={rh.final_ok} {rh.error or ''}")
             await asyncio.sleep(args.pause)
-        if body is None:
+        if body is None or args.drafts_only:
             continue
+        if no in FILL:
+            code, fill, words = FILL[no]
+            rf = await _revise(llm, s, args, ctx, no, body, fill)
+            text = rf.body.get("special_reasons", {}).get(code, "")
+            rf.followed = (
+                PLACEHOLDER not in text
+                and any(w in text for w in words)
+                and not foreign_spans(text)
+            )
+            rf.note = f"{code}：{text[:60]}"
+            runs.append(rf)
+            print(f"{no} revise-fill: followed={rf.followed} ok={rf.final_ok} {rf.error or ''}")
+            await asyncio.sleep(args.pause)
         comment = RETURN_COMMENT if body.non_selection else RETURN_COMMENT_SINGLE
         for instruction in [*CHIPS, RETURN_PREFIX + comment]:
             rr = await _revise(llm, s, args, ctx, no, body, instruction)
@@ -353,6 +374,8 @@ def main() -> None:
     ap.add_argument("--only", help="案件番号をカンマ区切りで")
     ap.add_argument("--pause", type=float, default=2.0, help="呼び出しの間隔（秒）")
     ap.add_argument("--out", help="結果の JSON の名前")
+    ap.add_argument("--model", help="起草のモデル（既定は設定の llm_model_draft）")
+    ap.add_argument("--drafts-only", action="store_true", help="下書きだけ（修正の場面を除く）")
     args = ap.parse_args()
     result = asyncio.run(run(args))
     RUNS.mkdir(parents=True, exist_ok=True)

@@ -6,9 +6,9 @@ export type Evaluation = Schemas["CaseEvaluationOut"];
 export type QuoteEval = Schemas["QuoteEvalOut"];
 export type Finding = QuoteEval["findings"][number];
 
-const STATUS_ORDER = { recommended: 0, candidate: 1, waiting: 2, excluded: 3 } as const;
+const STATUS_ORDER = { recommended: 0, candidate: 1, needs_reason: 2, waiting: 3, excluded: 4 } as const;
 
-/** 列の並び：推薦 → 候補（優先条件の順）→ 情報待ち → 除外 */
+/** 列の並び：推薦 → 候補（優先条件の順）→ 理由が要る → 情報待ち → 除外 */
 export function orderQuotes(ev: Evaluation): QuoteEval[] {
   const byPriority = (a: QuoteEval, b: QuoteEval) => {
     const cost = (q: QuoteEval) => q.total ?? q.total_lower_bound;
@@ -21,6 +21,7 @@ export function orderQuotes(ev: Evaluation): QuoteEval[] {
 export const STATUS_LABEL: Record<QuoteEval["status"], string> = {
   recommended: "推薦",
   candidate: "候補",
+  needs_reason: "理由が要る",
   waiting: "情報待ち",
   excluded: "除外",
 };
@@ -107,9 +108,23 @@ export function otherNotes(q: QuoteEval): { verdict: Verdict; text: string }[] {
   return out;
 }
 
-/** 除外・情報待ちの理由を 1 行で（列の見出しに出す） */
+/** 理由を書けば選べる不適合（第 10 条・第 11 条）の条文 */
+function overridden(q: QuoteEval): string[] {
+  const art = { "R-B2": "第10条", "R-B3": "第11条" } as Record<string, string>;
+  return q.findings.filter((f) => f.result === "fail" && art[f.rule_id]).map((f) => art[f.rule_id]!);
+}
+
+/** 発注先に選べるか、選べないならなぜかを 1 行で（選択の行に出す）。選べて何も要らなければ null */
+export function selectNote(q: QuoteEval): { selectable: boolean; text: string } | null {
+  if (q.status === "needs_reason") return { selectable: true, text: `選べます。申請書に${overridden(q).join("・")}の理由が要ります` };
+  if (q.selectable) return null;
+  if (q.status === "waiting") return { selectable: false, text: `${headlineReason(q)}ため、照会してから選べます` };
+  return { selectable: false, text: `${headlineReason(q)}のため選べません` };
+}
+
+/** 除外・理由が要る・情報待ちの理由を 1 行で（列の見出しに出す） */
 export function headlineReason(q: QuoteEval): string | null {
-  if (q.status === "excluded") {
+  if (q.status === "excluded" || q.status === "needs_reason") {
     const reasons: string[] = [];
     if (find(q, "R-A5")?.result === "fail") reasons.push("予算超過");
     if (find(q, "R-B2")?.result === "fail") reasons.push("評価が基準未満");

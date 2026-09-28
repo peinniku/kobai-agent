@@ -98,3 +98,7 @@ async def test_evaluation_priority_and_status(client: AsyncClient) -> None:
     }
     body = (await client.get("/api/cases/REQ-2026-0525/evaluation", headers=h)).json()
     assert {q["status"] for q in body["quotes"]} == {"waiting"}
+    # 評価基準未満（第 10 条）は、理由を書けば選べる。「除外」とは分ける
+    body = (await client.get("/api/cases/REQ-2026-0536/evaluation", headers=h)).json()
+    q2 = next(q for q in body["quotes"] if q["id"] == "Q-0536-02")
+    assert (q2["status"], q2["selectable"]) == ("needs_reason", True)

@@ -1,4 +1,4 @@
-import { arrivalCell, budgetCell, type Evaluation, headlineReason, orderQuotes, type QuoteEval, requirementCell } from "./model";
+import { arrivalCell, budgetCell, type Evaluation, headlineReason, orderQuotes, type QuoteEval, requirementCell, selectNote } from "./model";
 
 const f = (rule_id: string, result: QuoteEval["findings"][number]["result"], message = "") => ({ rule_id, article: "", title: rule_id, result, message });
 
@@ -83,5 +83,17 @@ describe("placeLabels", () => {
     const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
     const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
     expect(ox <= 0 || oy <= 0).toBe(true);
+  });
+});
+
+describe("selectNote", () => {
+  it("選べない会社には理由を、理由が要る会社には条文を出す", () => {
+    expect(selectNote(q({ id: "a", selectable: true }))).toBeNull();
+    expect(selectNote(q({ id: "b", status: "excluded", selectable: false, findings: [f("R-A5", "fail")] }))).toEqual({ selectable: false, text: "予算超過のため選べません" });
+    expect(selectNote(q({ id: "c", status: "needs_reason", selectable: true, findings: [f("R-B2", "fail")] }))).toEqual({
+      selectable: true,
+      text: "選べます。申請書に第10条の理由が要ります",
+    });
+    expect(selectNote(q({ id: "d", status: "waiting", selectable: false, missing_fields: ["shipping"] }))?.text).toBe("送料の記載がないため、照会してから選べます");
   });
 });

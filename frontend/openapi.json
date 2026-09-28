@@ -2882,7 +2882,8 @@
               "section",
               "uncited",
               "mismatch",
-              "claim"
+              "claim",
+              "language"
             ],
             "title": "Kind"
           },
@@ -4209,6 +4210,7 @@
             "enum": [
               "recommended",
               "candidate",
+              "needs_reason",
               "excluded",
               "waiting"
             ],
@@ -4382,13 +4384,18 @@
           "label": {
             "type": "string",
             "title": "Label"
+          },
+          "needs_judgment": {
+            "type": "boolean",
+            "title": "Needs Judgment"
           }
         },
         "type": "object",
         "required": [
           "code",
           "article",
-          "label"
+          "label",
+          "needs_judgment"
         ],
         "title": "ReasonOut"
       },

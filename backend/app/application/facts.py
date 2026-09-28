@@ -26,6 +26,11 @@ def yen(n: int) -> str:
     return f"{n:,}円"
 
 
+def pct(part: int, whole: int) -> str:
+    """率は AI に計算させず、ここで出す（小数 1 桁）。"""
+    return f"{abs(part) / whole * 100:.1f}%"
+
+
 def short_name(name: str) -> str:
     """法人格を外した社名（本文では「アオバ情報システム」のように書いてよい）。"""
     for w in ("株式会社", "合同会社", "有限会社"):
@@ -74,7 +79,11 @@ class FactSheet:
 
 
 def _quote_facts(
-    sheet: FactSheet, c: CaseInput, e: QuoteEvaluation, chosen: QuoteEvaluation | None
+    sheet: FactSheet,
+    c: CaseInput,
+    e: QuoteEvaluation,
+    chosen: QuoteEvaluation | None,
+    recommended: str | None = None,
 ) -> None:
     name = c.suppliers[e.supplier].name
     sup = c.suppliers[e.supplier]
@@ -133,8 +142,32 @@ def _quote_facts(
             diff = e.total - chosen.total
             word = "高い" if diff > 0 else "安い"
             fact = sheet.add(
-                f"{q}.vs_chosen.total", f"{name}は選定先より {yen(abs(diff))} {word}", q, "cost"
+                f"{q}.vs_chosen.total",
+                f"{name}は選定先より {yen(abs(diff))}（{pct(diff, chosen.total)}）{word}",
+                q,
+                "cost",
             )
+            # 見積書の金額だけなら選定先より安く見えるのに、揃えると高い（論証の要点）
+            if diff > 0 and e.headline < chosen.headline:
+                adds = "、".join(
+                    f"{i.label} {yen(i.amount)}"
+                    for i in e.breakdown[1:]
+                    if i.amount and i.amount > 0
+                )
+                body = e.breakdown[0].amount or 0
+                if body != e.headline and adds:
+                    how = f"最小発注数量のため本体が {yen(body)} になり、{adds}を加えると"
+                elif body != e.headline:
+                    how = "最小発注数量のため"
+                else:
+                    how = f"{adds}を加えると"
+                sheet.add(
+                    f"{q}.headline",
+                    f"{name}の見積書の金額は {yen(e.headline)}で選定先の {yen(chosen.headline)} より安いが、"
+                    f"{how}総調達コストは {yen(e.total)}",
+                    q,
+                    "cost",
+                )
             if diff > 0:
                 basis.append(fact.id)
         if e.arrival and chosen.arrival and e.arrival != chosen.arrival:
@@ -148,6 +181,12 @@ def _quote_facts(
             )
             if d > 0:
                 basis.append(fact.id)
+        # 推薦を退けて別の会社を選んだとき、推薦の見積を選ばない決め手は規程の不適合だけ。
+        # 高い・遅いは推薦の時点で承知の上なので、退けた理由は担当者の判断になる
+        if q == recommended:
+            basis = [
+                f.id for f in sheet.facts if f.quote_id == q and ".R-" in f.key and f.id in basis
+            ]
         sheet.basis[q] = basis
 
 
@@ -180,6 +219,8 @@ def build_facts(c: CaseInput, ev: CaseEvaluation) -> FactSheet:
     )
     if req.requirements:
         sheet.add("requirements", "必須条件：" + "、".join(r.text for r in req.requirements))
+    if req.note:
+        sheet.add("request.note", f"依頼の補足：{req.note.rstrip('。')}")
 
     if chosen is not None:
         _quote_facts(sheet, c, chosen, chosen)
@@ -208,18 +249,19 @@ def build_facts(c: CaseInput, ev: CaseEvaluation) -> FactSheet:
             and ch.arrival and chosen.arrival and chosen.arrival < ch.arrival
         ):  # fmt: skip
             sheet.factual_reasons.add("A13-3")
-        if ch.total is not None and chosen.total is not None:
+        # 選定先の方が安い（規程を満たさない見積を理由を付けて選んだ）ときは「最安ではない」にならない
+        if ch.total is not None and chosen.total is not None and chosen.total > ch.total:
             name = sheet.suppliers[cheapest_id]
             sheet.add(
                 "cheapest",
-                f"規程を満たす見積の最安は{name}の {yen(ch.total)}で、選定先はこれより {yen(chosen.total - ch.total)} 高い",
+                f"規程を満たす見積の最安は{name}の {yen(ch.total)}で、選定先はこれより {yen(chosen.total - ch.total)}（{pct(chosen.total - ch.total, ch.total)}）高い",
                 cheapest_id,
                 "cost",
             )
 
     for e in ev.quotes.values():
         if chosen is None or e.quote_id != chosen.quote_id:
-            _quote_facts(sheet, c, e, chosen)
+            _quote_facts(sheet, c, e, chosen, ev.recommendation.quote_id)
 
     for f in ev.case_findings.values():
         if f.result == "warn":

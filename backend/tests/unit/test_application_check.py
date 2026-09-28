@@ -108,3 +108,26 @@ def test_only_a_delivery_first_reason_for_not_taking_the_cheapest_is_factual() -
     assert sheet.factual_reasons == {"A13-3"}
     sheet, _ = _setup("REQ-2026-0521")  # 第 14 条は担当者の判断
     assert sheet.factual_reasons == set()
+
+
+def test_text_that_is_not_japanese_blocks_submission() -> None:
+    """担当者が中国語で補足しても、本文にそのまま入れば止める（受け入れで実際に起きた）。"""
+    body = _good()
+    body.special_reasons["A13-3"] += "我们之前在这家公司多次采购。"
+    sheet, req = _setup("REQ-2026-0512")
+    spans = [i.span for i in check(body, sheet, req, NAMES).issues if i.kind == "language"]
+    assert spans == ["我们之前在这家公司多次采购"]
+    body = _good()
+    body.selection_reason += "Windows 11 Pro を満たす[[F3]]。"  # 製品名の英字はよい
+    assert ("block", "language") not in _kinds(body)
+
+
+def test_the_argument_explains_what_looks_cheap_and_what_was_given_up() -> None:
+    from app.application.argument import build_argument
+
+    c = WORLD.case("REQ-2026-0512")
+    ci = case_input(WORLD, c)
+    ev = evaluate(ci, judge_date=c.expected.judge_date)
+    memo = "\n".join(build_argument(ev, build_facts(ci, ev), ev.required_reasons))
+    assert "結論：アオバ情報システム" in memo and "依頼の補足" in memo
+    assert "代償：グローバルテックサプライ" in memo and "見かけの価格：テクノリンク" in memo

@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Award, CalendarClock, Check, FileText, ListChecks, PackagePlus, TriangleAlert, Wallet, Wallet2, type LucideIcon } from "lucide-react";
+import { Award, CalendarClock, CircleCheck, FileText, ListChecks, PackagePlus, TriangleAlert, Wallet, Wallet2, type LucideIcon } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Tip } from "@/components/ui/Tooltip";
 import { type Verdict, VerdictGlyph } from "@/components/ui/Verdict";
 import { cx } from "@/lib/cx";
 import { useSelection } from "../application/api";
+import { isPointed, useHighlight } from "../workspace/highlight";
 import {
   arrivalCell,
   budgetCell,
@@ -15,6 +17,7 @@ import {
   otherNotes,
   type QuoteEval,
   requirementCell,
+  selectNote,
   STATUS_LABEL,
   supplierCell,
 } from "./model";
@@ -46,6 +49,7 @@ const CELL_BG: Partial<Record<Verdict, string>> = {
 const STATUS_PILL: Record<QuoteEval["status"], string> = {
   recommended: "bg-accent text-on-accent",
   candidate: "bg-sunken text-ink-2",
+  needs_reason: "bg-warn-soft text-warn-ink",
   waiting: "bg-info-soft text-info-ink",
   excluded: "bg-fail-soft text-fail-ink",
 };
@@ -78,10 +82,13 @@ function Notes({ q }: { q: QuoteEval }) {
   );
 }
 
-/** 見積の比較：仕入先を列に、購買担当が見る項目を行に並べる。問題のあるセルだけ色が付く。 */
+/** 見積の比較：仕入先を列に、購買担当が見る項目を行に並べる。問題のあるセルだけ色が付く。
+ *  一番上の行で発注先を 1 社選ぶ（選べない会社には理由を出す）。選んだ列が色付きになる。 */
 export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; caseNo: string; canEdit?: boolean }) {
   const quotes = orderQuotes(ev);
   const select = useSelection(caseNo);
+  const { target } = useHighlight();
+  const box = useRef<HTMLElement>(null);
   const optional = Object.fromEntries(ev.quotes.map((q) => [q.id, q.options.filter((o) => o.selected).map((o) => o.id)]));
   const choose = (id: string) => select.mutate({ quote: id === ev.recommendation.quote_id ? null : id, optional });
   const toggle = (qid: string, oid: string) =>
@@ -94,9 +101,25 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
   const earliest = quotes
     .filter((q) => q.status === "recommended" || q.status === "candidate")
     .sort((a, b) => Date.parse(a.arrival ?? "9999") - Date.parse(b.arrival ?? "9999"))[0]?.id;
+  const on = (q: QuoteEval) => q.chosen;
+
+  // 申請書の根拠の番号を押したら、該当のセルを見える所へ
+  useEffect(() => {
+    if (!target?.quote || !target.row) return;
+    const el = box.current?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(`${target.quote}:${target.row}`)}"]`);
+    if (el && el.offsetParent) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [target]);
+
+  const cellCls = (q: QuoteEval, row: string, verdict?: Verdict | null) =>
+    cx(
+      "border-t border-line px-3 py-3 align-top transition-[box-shadow,background-color] duration-200",
+      on(q) && "bg-accent-soft",
+      verdict && !on(q) && CELL_BG[verdict],
+      isPointed(target, q.id, row) && "relative z-[1] shadow-[inset_0_0_0_2px_var(--accent)]",
+    );
 
   return (
-    <section aria-labelledby="compare-title" className="rounded-xl bg-panel shadow-card">
+    <section ref={box} aria-labelledby="compare-title" className="rounded-xl bg-panel shadow-card">
       <header className="flex items-baseline gap-2.5 px-5 pt-4 pb-3">
         <h2 id="compare-title" className="text-base font-semibold text-ink">
           見積の比較
@@ -108,15 +131,14 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
 
       {/* デスクトップ：表 */}
       <div className="relative hidden overflow-x-auto px-2 pb-2 md:block">
-        <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left">
+        <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left">
           <thead>
             <tr>
-              <th className="w-40 px-3 pb-3"><span className="sr-only">項目</span></th>
+              <th className="w-36 px-3 pb-3"><span className="sr-only">項目</span></th>
               {quotes.map((q) => (
-                <th key={q.id} scope="col" className={cx("px-3 pt-3 pb-3 align-top font-normal", q.status === "recommended" && "rounded-t-lg bg-accent-soft")}>
+                <th key={q.id} scope="col" className={cx("px-3 pt-3 pb-3 align-top font-normal", on(q) && "rounded-t-lg bg-accent-soft")}>
                   <span className={cx("inline-flex h-5 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>
                   <SupplierLink caseNo={caseNo} quoteKey={q.id} name={q.supplier.name} className="mt-1.5" />
-                  {canEdit && <Chooser q={q} onChoose={() => choose(q.id)} busy={select.isPending} />}
                   <div className="mt-0.5 text-xs text-ink-3">
                     {headlineReason(q) ?? `${q.format_label}の見積`}
                   </div>
@@ -125,6 +147,19 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <th scope="row" className="border-t border-line px-3 py-3 align-top font-normal">
+                <span className="inline-flex items-center gap-2 text-sm font-medium text-ink">
+                  <CircleCheck className="size-4 shrink-0 text-accent-ink" aria-hidden />
+                  発注先
+                </span>
+              </th>
+              {quotes.map((q) => (
+                <td key={q.id} className={cellCls(q, "choose")}>
+                  <ChooseCell q={q} name={`chosen-${caseNo}`} canEdit={canEdit} busy={select.isPending} onChoose={() => choose(q.id)} />
+                </td>
+              ))}
+            </tr>
             {ROWS.map((row) => (
               <tr key={row.key}>
                 <th scope="row" className="border-t border-line px-3 py-3 align-top font-normal">
@@ -143,14 +178,7 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
                   const tag =
                     (row.key === "cost" && q.id === cheapest && "最安") || (row.key === "arrival" && q.id === earliest && "最短") || null;
                   return (
-                    <td
-                      key={q.id}
-                      className={cx(
-                        "border-t border-line px-3 py-3 align-top",
-                        q.status === "recommended" && "bg-accent-soft",
-                        c.verdict && q.status !== "recommended" && CELL_BG[c.verdict],
-                      )}
-                    >
+                    <td key={q.id} data-cell={`${q.id}:${row.key}`} className={cellCls(q, row.key, c.verdict)}>
                       <CellView c={c} big={row.big} />
                       {tag && <span className="mt-1.5 inline-block rounded-full bg-panel px-1.5 text-2xs font-medium text-ink-2 ring-1 ring-line-2">{tag}</span>}
                     </td>
@@ -167,7 +195,7 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
                   </span>
                 </th>
                 {quotes.map((q) => (
-                  <td key={q.id} className={cx("border-t border-line px-3 py-3 align-top", q.status === "recommended" && "bg-accent-soft")}>
+                  <td key={q.id} className={cellCls(q, "optional")}>
                     <OptionalOptions q={q} canEdit={canEdit} onToggle={(oid) => toggle(q.id, oid)} busy={select.isPending} />
                   </td>
                 ))}
@@ -181,7 +209,7 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
                 </span>
               </th>
               {quotes.map((q) => (
-                <td key={q.id} className={cx("border-t border-line px-3 py-3 align-top", q.status === "recommended" && "rounded-b-lg bg-accent-soft")}>
+                <td key={q.id} data-cell={`${q.id}:other`} className={cx(cellCls(q, "other"), on(q) && "rounded-b-lg")}>
                   <Notes q={q} />
                 </td>
               ))}
@@ -193,14 +221,16 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
       {/* スマホ：仕入先ごとのカード */}
       <ul className="space-y-3 px-4 pb-4 md:hidden">
         {quotes.map((q) => (
-          <li key={q.id} className={cx("rounded-lg border p-4", q.status === "recommended" ? "border-accent-line bg-accent-soft" : "border-line")}>
+          <li key={q.id} className={cx("rounded-lg border p-4", on(q) ? "border-accent-line bg-accent-soft" : "border-line")}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <SupplierLink caseNo={caseNo} quoteKey={q.id} name={q.supplier.name} />
                 <div className="text-xs text-ink-3">{headlineReason(q) ?? `${q.format_label}の見積`}</div>
-                {canEdit && <Chooser q={q} onChoose={() => choose(q.id)} busy={select.isPending} />}
               </div>
               <span className={cx("inline-flex h-5 shrink-0 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>
+            </div>
+            <div className="mt-3">
+              <ChooseCell q={q} name={`chosen-m-${caseNo}`} canEdit={canEdit} busy={select.isPending} onChoose={() => choose(q.id)} />
             </div>
             <dl className="mt-3 space-y-2.5">
               {ROWS.map((row) => (
@@ -253,26 +283,30 @@ function SupplierLink({ caseNo, quoteKey, name, className }: { caseNo: string; q
   );
 }
 
-/** 発注先にするボタン。選べない見積（予算超過など）には出さない。 */
-function Chooser({ q, onChoose, busy }: { q: QuoteEval; onChoose: () => void; busy: boolean }) {
-  if (q.chosen) {
-    return (
-      <span className="mt-2 inline-flex h-6 items-center gap-1 rounded-full bg-ink px-2 text-2xs font-semibold text-panel">
-        <Check className="size-3" aria-hidden />
-        発注先
-      </span>
-    );
+/** 発注先の選択（ラジオボタン）。選べない会社は押せず、その理由を出す。 */
+function ChooseCell({ q, name, canEdit, busy, onChoose }: { q: QuoteEval; name: string; canEdit: boolean; busy: boolean; onChoose: () => void }) {
+  const note = selectNote(q);
+  if (!canEdit) {
+    return q.chosen ? <span className="text-sm font-semibold text-accent-ink">発注先</span> : <span className="text-xs text-ink-3">{note?.text ?? "—"}</span>;
   }
-  if (!q.selectable) return null;
+  const disabled = busy || (note ? !note.selectable : false);
   return (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={onChoose}
-      className="press mt-2 inline-flex h-6 items-center rounded-full px-2 text-2xs font-medium text-ink-2 ring-1 ring-line-2 transition-colors duration-150 hover:bg-panel hover:text-ink disabled:opacity-60"
-    >
-      発注先にする
-    </button>
+    <label className={cx("group/choose flex items-start gap-2", disabled && !q.chosen ? "cursor-not-allowed" : "cursor-pointer")}>
+      <input
+        type="radio"
+        name={name}
+        checked={q.chosen}
+        disabled={disabled && !q.chosen}
+        onChange={onChoose}
+        className="mt-0.5 size-4 shrink-0 accent-[var(--accent)] disabled:opacity-40"
+      />
+      <span className="min-w-0">
+        <span className={cx("block text-sm", q.chosen ? "font-semibold text-accent-ink" : disabled ? "text-ink-3" : "font-medium text-ink group-hover/choose:text-accent-ink")}>
+          {q.chosen ? "発注先に選んでいます" : disabled ? "選べません" : "この会社にする"}
+        </span>
+        {note && <span className={cx("mt-0.5 block text-xs leading-[18px]", note.selectable ? "text-warn-ink" : "text-ink-3")}>{note.text}</span>}
+      </span>
+    </label>
   );
 }
 

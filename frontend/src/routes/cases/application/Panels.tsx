@@ -95,7 +95,7 @@ export function AgentSteps({ steps }: { steps: Step[] }) {
 // ---- 指示欄 ----------------------------------------------------------------------------
 
 /** 下の指示欄。起草の前は「下書きを作る」、後は「直す」。⌘↵ で送る、Esc で止める。 */
-export function InstructionBar({ hasDraft, running, scope, onClearScope, onSend, onStop, presets, onSavePreset, value, onChange, disabled }: {
+export function InstructionBar({ hasDraft, running, scope, onClearScope, onSend, onStop, presets, onSavePreset, value, onChange, disabled, flat }: {
   hasDraft: boolean;
   running: boolean;
   scope: { section: string; text: string; label: string } | null;
@@ -107,6 +107,7 @@ export function InstructionBar({ hasDraft, running, scope, onClearScope, onSend,
   value: string;
   onChange: (v: string) => void;
   disabled: boolean;
+  flat?: boolean; // パネルの中（枠と影なし）
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -135,7 +136,7 @@ export function InstructionBar({ hasDraft, running, scope, onClearScope, onSend,
   const add = (c: string) => onChange(value.includes(c) ? value : value ? `${value}。${c}` : c);
 
   return (
-    <div className="rounded-xl bg-panel shadow-lift ring-1 ring-line">
+    <div className={cx("rounded-xl bg-panel", flat ? "ring-1 ring-line-2" : "shadow-lift ring-1 ring-line")}>
       {scope && (
         <div className="flex items-center gap-2 border-b border-line px-3.5 py-2 text-xs text-ink-2">
           <span className="min-w-0 truncate">
@@ -155,7 +156,7 @@ export function InstructionBar({ hasDraft, running, scope, onClearScope, onSend,
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKey}
-          placeholder={hasDraft ? "直してほしいことを書く（例：保証の違いも比べて）" : "書くときの指示（任意。例：納期の根拠を先に）"}
+          placeholder={hasDraft ? "直してほしいこと・足したい理由を書く（日本語でなくても可）" : "書くときの指示（任意。例：納期の根拠を先に）"}
           aria-label={hasDraft ? "直す指示" : "書くときの指示"}
           className="min-h-9 flex-1 resize-none bg-transparent px-1 py-1.5 text-sm leading-6 text-ink outline-none placeholder:text-ink-3 disabled:opacity-60"
         />
@@ -206,20 +207,18 @@ export async function savePreset(current: string[], text: string): Promise<strin
 
 // ---- 提出の前に ------------------------------------------------------------------------
 
-export function ReadyBar({ app, blocks, onJump, onAck, onSubmit, submitting, stale, onRedraft, error }: {
+/** 提出の前に確かめる箇所（検証で止まったもの）。提出そのものは下の操作バーで。 */
+export function IssuesList({ app, blocks, onJump, onAck, stale, onRedraft }: {
   app: App;
   blocks: Issue[];
   onJump: (i: Issue) => void;
   onAck: (i: Issue) => void;
-  onSubmit: () => void;
-  submitting: boolean;
   stale: boolean;
   onRedraft: () => void;
-  error: string | null;
 }) {
   if (!app.current) return null;
   return (
-    <section aria-label="提出の前に" className="rounded-xl bg-panel px-4 py-3 shadow-card">
+    <section aria-label="提出の前に" className="rounded-lg bg-panel-2 px-3.5 py-3">
       {stale && (
         <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-warn-ink">
           <VerdictGlyph verdict="warn" size={14} />
@@ -232,16 +231,16 @@ export function ReadyBar({ app, blocks, onJump, onAck, onSubmit, submitting, sta
       {blocks.length ? (
         <div>
           <div className="text-sm font-medium text-ink">提出の前に確かめる箇所が {blocks.length} か所あります</div>
-          <ul className="mt-1.5 space-y-1.5">
+          <ul className="mt-1.5 space-y-2">
             {blocks.map((i, n) => (
               <li key={n} className="flex flex-wrap items-start gap-x-3 gap-y-1 text-sm">
-                <button type="button" onClick={() => onJump(i)} className="flex min-w-0 items-start gap-1.5 text-left text-warn-ink hover:underline">
+                <button type="button" onClick={() => onJump(i)} className="flex min-w-0 flex-1 basis-48 items-start gap-1.5 text-left text-warn-ink hover:underline">
                   <VerdictGlyph verdict="warn" size={13} className="mt-[3px]" />
                   <span>
                     {i.message}
                     {i.hint && <span className="block text-xs text-ink-3">近い事実：{i.hint}</span>}
                     {i.kind === "reason" && i.span?.startsWith("【") && (
-                      <span className="block text-xs text-ink-3">本文を直接直すか、下の欄に理由を書くとエージェントが文章に整えます</span>
+                      <span className="block text-xs text-ink-3">本文を直接直すか、下の欄に理由を書くとエージェントが文章に整えます（日本語でなくても可）</span>
                     )}
                   </span>
                 </button>
@@ -259,15 +258,9 @@ export function ReadyBar({ app, blocks, onJump, onAck, onSubmit, submitting, sta
           </ul>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-sm text-ink">
-            <VerdictGlyph verdict="pass" size={15} />
-            数字と社名はすべて事実と一致しています。提出できます
-          </div>
-          <Button variant="primary" className="ml-auto" onClick={onSubmit} disabled={submitting || stale}>
-            {submitting && <LoaderCircle className="size-4 animate-spin" />}
-            {app.status === "returned" ? "直して再提出する" : `${app.route.map((r) => r.title).join(" → ")}に提出する`}
-          </Button>
+        <div className="flex items-center gap-2 text-sm text-ink">
+          <VerdictGlyph verdict="pass" size={15} />
+          数字と社名はすべて事実と一致しています
         </div>
       )}
       {app.current.acknowledged.length > 0 && (
@@ -275,7 +268,6 @@ export function ReadyBar({ app, blocks, onJump, onAck, onSubmit, submitting, sta
           確認済みにした箇所：{app.current.acknowledged.map((a) => `${a.span ?? a.message}（${a.by}）`).join("、")}
         </p>
       )}
-      {error && <p role="alert" className="mt-2 text-xs text-fail-ink">{error}</p>}
     </section>
   );
 }

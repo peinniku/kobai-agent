@@ -106,7 +106,7 @@ async def test_the_draft_is_kept_when_the_fix_does_not_help(tmp_path: Path) -> N
 
 def test_context_names_required_facts_for_each_reason() -> None:
     text = _ctx().context_text()
-    assert "<<special:A13-3>>" in text and "必ず F9・F1 を引用" in text
+    assert "<<special:A13-3>>" in text and "必ず F10・F1 を引用" in text
     assert "Q-0512-02：テクノリンク株式会社（選ばなかった）" in text
     # 選ばなかった見積ごとに、決め手になる事実（予算超過・選定先より遅いなど）を示す
     assert "テクノリンクを選ばなかった理由（決め手の事実：" in text
@@ -176,3 +176,35 @@ async def test_a_judgement_the_model_made_up_still_gets_a_blank_for_the_buyer(
     events, _ = await _run(ctx, lambda _r: {"text": format_body(body)}, tmp_path)
     assert events[-1]["body"]["special_reasons"]["A14"].endswith("【理由を書いてください】")
     assert any("記入欄を加えました" in e["label"] for e in events if e["type"] == "step")
+
+
+async def test_a_style_chip_cannot_fill_a_blank_left_for_the_buyer(tmp_path: Path) -> None:
+    """「簡潔に」で直させたとき、AI が記入欄を作り話の理由で埋めても、その欄は元に戻す（評価で実際に起きた）。"""
+    from app.application.agent import revise
+
+    ctx = _ctx("REQ-2026-0521")
+    base = template_draft(ctx.sheet, ctx.required)
+    filled = base.model_copy(deep=True)
+    filled.special_reasons["A14"] = "小ロットのためである[[F7]]。"
+    fake = FakeProvider(lambda _r: {"text": format_body(filled)})
+    llm = LLMService(_settings(tmp_path), MemoryCallStore(), live=lambda _m: fake)
+    events = [
+        e
+        async for e in revise(
+            ctx, base, instruction="簡潔に", scope=None, llm=llm, settings=_settings(tmp_path)
+        )
+    ]
+    assert events[-1]["body"]["special_reasons"]["A14"] == base.special_reasons["A14"]
+    # 理由を書いた指示なら、埋めてよい
+    events = [
+        e
+        async for e in revise(
+            ctx,
+            base,
+            instruction="理由：小ロットのため",
+            scope=None,
+            llm=llm,
+            settings=_settings(tmp_path),
+        )
+    ]
+    assert events[-1]["body"]["special_reasons"]["A14"] == "小ロットのためである[[F7]]。"

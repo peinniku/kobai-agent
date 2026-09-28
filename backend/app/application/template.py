@@ -80,9 +80,7 @@ def template_draft(sheet: FactSheet, required: list[RequiredReason]) -> Applicat
                 f"{name}を選定した{_cite(sheet, 'chosen.arrival')}。"
             )
         elif r.code == "A10":
-            special[r.code] = (
-                f"{_clause(sheet, 'chosen.R-B2')}。{PLACEHOLDER}調達部長の承認を得て選定する。"
-            )
+            special[r.code] = f"{_clause(sheet, 'chosen.R-B2')}。{PLACEHOLDER}"
         elif r.code == "A11":
             special[r.code] = (
                 f"{_clause(sheet, 'chosen.R-B3')}。{PLACEHOLDER}依頼部門の了承を得て選定する。"

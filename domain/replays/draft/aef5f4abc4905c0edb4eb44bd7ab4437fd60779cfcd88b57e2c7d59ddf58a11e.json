@@ -1,0 +1,24 @@
+{
+  "key": "aef5f4abc4905c0edb4eb44bd7ab4437fd60779cfcd88b57e2c7d59ddf58a11e",
+  "task": "draft",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "9",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T09:19:54+00:00",
+  "meta": {
+    "case": "REQ-2026-0533",
+    "scenario": "draft",
+    "quote": "Q-0533-01"
+  },
+  "usage": {
+    "input_tokens": 2274,
+    "output_tokens": 140
+  },
+  "latency_ms": 2576,
+  "cost_jpy": 0.1548,
+  "response": {
+    "text": "<<selection_reason>>\nアオバ情報システムに発注する。コスト優先の依頼に対し、総調達コストは 298,000円と予算内に収まる[[F1]][[F5]][[F7]]。着荷予定は希望納期 9/30（水）前の 9/25（金）で納期に間に合い[[F6]]、評価や納期遵守率も問題ない[[F4]]。\n<<special:A7-2>>\n有効な見積が 1 社であり相見積の社数が足りない（第7条）[[F9]]。【理由を書いてください】"
+  }
+}
