@@ -90,6 +90,17 @@ class CostItemOut(BaseModel):
     amount: int | None
 
 
+class InquiredOut(BaseModel):
+    """照会の回答で補った項目（出所：照会回答のメール）。"""
+
+    path: str  # delivery / shipping / valid_until / requirements.<id>
+    quote: str  # 回答の本文からの引用
+    supplier: str  # 回答した会社
+    at: str
+    inquiry: int
+    mail: int
+
+
 class QuoteEvalOut(BaseModel):
     id: str
     supplier: SupplierBrief
@@ -115,6 +126,7 @@ class QuoteEvalOut(BaseModel):
     # 推薦 / 候補 / 理由が要る（第 10 条・第 11 条の不適合。理由を書けば選べる）/ 除外（選べない）/ 情報待ち（照会で候補に戻りうる）
     status: Literal["recommended", "candidate", "needs_reason", "excluded", "waiting"]
     findings: list[FindingOut]
+    inquired: list[InquiredOut] = []
 
 
 class RecommendationOut(BaseModel):
@@ -366,7 +378,7 @@ async def case_evaluation(case_no: str, db: Db, user: CurrentUser) -> CaseEvalua
     case = await db.scalar(visible_cases(user).where(Case.case_no == case_no))
     if case is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "案件が見つかりません")
-    c, _ = await build_input(db, case)
+    c, rows = await build_input(db, case)
     ev = safe_evaluate(c, await judge_date_for(db, case))
     tier_rows = {
         t.tier: (t.title, name)
@@ -376,7 +388,16 @@ async def case_evaluation(case_no: str, db: Db, user: CurrentUser) -> CaseEvalua
             )
         ).all()
     }
-    return to_out(c, ev, tier_rows)
+    out = to_out(c, ev, tier_rows)
+    for qo in out.quotes:
+        row = rows.get(qo.id)
+        qo.inquired = [
+            InquiredOut(path=path, quote=str(p.get("quote", "")), supplier=str(p.get("from", "")),
+                        at=str(p.get("at", "")), inquiry=int(p["inquiry"]), mail=int(p["mail"]))
+            for path, p in ((row.provenance or {}) if row else {}).items()
+            if isinstance(p, dict) and p.get("origin") == "inquiry"
+        ]  # fmt: skip
+    return out
 
 
 class CheckTally(BaseModel):

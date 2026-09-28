@@ -2,43 +2,55 @@ import { ArrowDownLeft, ArrowUpRight, ChevronDown, Inbox, Languages, Paperclip }
 import { useState } from "react";
 import { cx } from "@/lib/cx";
 import { formatDateTime } from "@/lib/format";
-import type { Mail, Rfq } from "./useRfq";
+import type { Mail } from "./useRfq";
 
 const shortName = (n: string) => n.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
 
 const KIND: Record<string, string> = { rfq: "見積依頼", inquiry: "照会", quote: "見積", answer: "照会の回答", other: "" };
 
-/** 右のパネル（メール）：送る前の依頼メール（仕入先ごと、直せる）か、送ったメールと返信の流れ。 */
-export function MailPane({ r, header }: { r: Rfq; header?: React.ReactNode }) {
+/** 送る前のメール（見積依頼・照会で共通）。key は宛先ごとのタブの鍵。 */
+export type ComposerDraft = { key: string; supplier_name: string; to_name: string; to_addr: string; subject: string; body: string; language: string; edited?: boolean };
+export type Composer = {
+  title: string;
+  drafts: ComposerDraft[];
+  reviewing: boolean;
+  edit: (key: string, patch: { subject?: string; body?: string }) => void;
+  error: string | null;
+  warning?: (d: ComposerDraft) => string | null;
+};
+
+/** 右のパネル（メール）：送る前のメール（宛先ごと、直せる）か、送ったメールと返信の流れ。 */
+export function MailPane({ mails, composer, header }: { mails: Mail[]; composer: Composer | null; header?: React.ReactNode }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex min-h-11 items-center gap-2 border-b border-line px-4 py-2">
-        {header ?? <h2 className="text-sm font-semibold text-ink">{r.drafts ? "依頼メールの確認" : "メール"}</h2>}
-        {r.drafts && <span className="text-xs text-ink-3">{r.drafts.length} 通・送る前に直せます</span>}
+        {header ?? <h2 className="text-sm font-semibold text-ink">{composer ? composer.title : "メール"}</h2>}
+        {composer && <span className="text-xs text-ink-3">{composer.drafts.length} 通・送る前に直せます</span>}
       </header>
-      {r.drafts ? <Drafts r={r} /> : <Thread mails={r.mails} />}
+      {composer ? <Drafts c={composer} /> : <Thread mails={mails} />}
     </div>
   );
 }
 
-function Drafts({ r }: { r: Rfq }) {
-  const drafts = r.drafts ?? [];
+function Drafts({ c }: { c: Composer }) {
+  const drafts = c.drafts;
   const [picked, setPicked] = useState<string | null>(null);
-  const cur = drafts.find((d) => d.supplier_code === picked) ?? drafts[0];
-  if (r.reviewing && !drafts.length) return <p className="p-6 text-sm text-ink-2">下書きを作っています…</p>;
-  if (!cur) return <p className="p-6 text-sm text-ink-2">左で依頼先を選んでください。</p>;
+  const cur = drafts.find((d) => d.key === picked) ?? drafts[0];
+  if (c.reviewing && !drafts.length) return <p className="p-6 text-sm text-ink-2">下書きを作っています…</p>;
+  if (!cur) return <p className="p-6 text-sm text-ink-2">左で宛先を選んでください。</p>;
+  const warning = c.warning?.(cur);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div role="tablist" aria-label="宛先" className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-2">
         {drafts.map((d) => {
-          const on = d.supplier_code === cur.supplier_code;
+          const on = d.key === cur.key;
           return (
             <button
-              key={d.supplier_code}
+              key={d.key}
               role="tab"
               type="button"
               aria-selected={on}
-              onClick={() => setPicked(d.supplier_code)}
+              onClick={() => setPicked(d.key)}
               className={cx(
                 "-mb-px inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm transition-colors duration-150",
                 on ? "border-accent font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink",
@@ -62,7 +74,7 @@ function Drafts({ r }: { r: Rfq }) {
           <span className="text-xs text-ink-3">件名</span>
           <input
             value={cur.subject}
-            onChange={(e) => r.editDraft(cur.supplier_code, { subject: e.target.value })}
+            onChange={(e) => c.edit(cur.key, { subject: e.target.value })}
             className="mt-1 h-9 w-full rounded-lg border border-line-2 bg-panel px-3 text-sm text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent-line"
           />
         </label>
@@ -70,15 +82,13 @@ function Drafts({ r }: { r: Rfq }) {
           <span className="text-xs text-ink-3">本文</span>
           <textarea
             value={cur.body}
-            onChange={(e) => r.editDraft(cur.supplier_code, { body: e.target.value })}
+            onChange={(e) => c.edit(cur.key, { body: e.target.value })}
             spellCheck={false}
             className="mt-1 min-h-[22rem] w-full flex-1 resize-none rounded-lg border border-line-2 bg-panel px-3 py-2.5 text-sm leading-6 text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent-line"
           />
         </label>
-        {r.dueChanged && cur.edited && (
-          <p className="rounded-md bg-warn-soft px-3 py-2 text-xs leading-5 text-warn-ink">回答期限を変えました。この下書きは直してあるので残しています。本文の期限を直してください。</p>
-        )}
-        {r.error && <p role="alert" className="text-sm text-fail-ink">{r.error}</p>}
+        {warning && <p className="rounded-md bg-warn-soft px-3 py-2 text-xs leading-5 text-warn-ink">{warning}</p>}
+        {c.error && <p role="alert" className="text-sm text-fail-ink">{c.error}</p>}
       </div>
     </div>
   );

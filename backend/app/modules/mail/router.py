@@ -30,9 +30,9 @@ from app.docgen.base import romaji
 from app.domain.loader import World, load_world
 from app.ingest import service as ingest
 from app.ingest.service import load_case
-from app.mail import intake, rfq
+from app.mail import inquiry, intake, rfq
 from app.mail.mailpit import Mailpit, summary_of
-from app.models import Case, Category, MailMessage, Rfq, Supplier, User
+from app.models import Case, CaseQuote, Category, Inquiry, MailMessage, Rfq, Supplier, User
 from app.modules.auth.deps import CurrentUser, Db
 from app.modules.cases.router import visible_cases
 
@@ -128,11 +128,27 @@ async def _sync() -> list[intake.Received]:
 
 
 async def _read(got: list[intake.Received]) -> None:
+    """取り込んだ後の重い処理（AI）：見積の読み取りと、照会の回答の読み取り。"""
     settings = get_settings()
     for r in got:
         if r.case_no:
             for key in r.quote_keys:
                 await ingest.read_in_background(r.case_no, key, settings)
+            if r.answer_to:
+                await _read_answer(r.case_no, r.mail.id, r.answer_to)
+
+
+async def _read_answer(case_no: str, mail_id: int, parent_id: int) -> None:
+    async with get_sessionmaker()() as db:
+        try:
+            case = await load_case(db, case_no)
+            mail, parent = await db.get(MailMessage, mail_id), await db.get(MailMessage, parent_id)
+            assert case is not None and mail is not None and parent is not None
+            await inquiry.received(db, case, mail, parent, settings=get_settings())
+            await db.commit()
+        except Exception:
+            log.exception("照会の回答の処理に失敗 %s", mail_id)
+            await db.rollback()
 
 
 async def _sync_and_read(delay: float = 0) -> None:
@@ -396,3 +412,183 @@ async def rfq_send(case_no: str, body: SendIn, db: Db, user: CurrentUser) -> Rfq
         ) from e
     await db.commit()
     return await _rfq_state(db, user, case)
+
+
+# ---- 照会（§5） ---------------------------------------------------------------------
+
+
+class NeedOut(BaseModel):
+    quote_key: str
+    supplier_code: str
+    supplier_name: str
+    kind: str
+    fields: list[str]
+    labels: list[str]
+
+
+class AppliedOut(BaseModel):
+    path: str
+    label: str
+    quote: str
+
+
+class UnclearOut(BaseModel):
+    field: str
+    quote: str
+    why: str
+
+
+class InquiryOut(BaseModel):
+    id: int
+    quote_key: str
+    supplier_code: str
+    supplier_name: str
+    kind: str
+    fields: list[str]
+    status: str
+    sent_at: datetime
+    answered_at: datetime | None
+    applied: list[AppliedOut]
+    unclear: list[UnclearOut]
+
+
+class InquiryStateOut(BaseModel):
+    needs: list[NeedOut]
+    inquiries: list[InquiryOut]
+    can_send: bool
+
+
+class InquiryDraftsIn(BaseModel):
+    quote_keys: list[str] | None = None  # 省略すると照会が要る見積すべて
+
+
+class InquiryDraftOut(BaseModel):
+    quote_key: str
+    supplier_code: str
+    supplier_name: str
+    kind: str
+    fields: list[str]
+    to_name: str
+    to_addr: str
+    subject: str
+    body: str
+    language: str
+
+
+class InquirySendMailIn(BaseModel):
+    quote_key: str
+    subject: str
+    body: str
+
+
+class InquirySendIn(BaseModel):
+    mails: list[InquirySendMailIn]
+
+
+async def _inquiry_state(db: Db, user: User, case: Case) -> InquiryStateOut:
+    names = {s.code: s.name for s in (await db.scalars(select(Supplier))).all()}
+    rows = (
+        await db.scalars(select(Inquiry).where(Inquiry.case_id == case.id).order_by(Inquiry.id))
+    ).all()
+    return InquiryStateOut(
+        needs=[
+            NeedOut(quote_key=n.quote_key, supplier_code=n.supplier_code,
+                    supplier_name=names.get(n.supplier_code, n.supplier_code), kind=n.kind,
+                    fields=n.fields, labels=n.labels)
+            for n in await inquiry.needs(db, case)
+        ],
+        inquiries=[
+            InquiryOut(
+                id=r.id, quote_key=r.quote_key, supplier_code=r.supplier_code,
+                supplier_name=names.get(r.supplier_code, r.supplier_code), kind=r.kind,
+                fields=r.fields, status=r.status, sent_at=r.sent_at, answered_at=r.answered_at,
+                applied=[AppliedOut(path=a["path"], label=a["label"], quote=a["quote"])
+                         for a in (r.result or {}).get("applied", [])],
+                unclear=[UnclearOut(**u) for u in (r.result or {}).get("unclear", [])],
+            )
+            for r in rows
+        ],
+        can_send=_may_request(user, case),
+    )  # fmt: skip
+
+
+@router.get("/cases/{case_no}/inquiries", response_model=InquiryStateOut)
+async def inquiry_state(case_no: str, db: Db, user: CurrentUser) -> InquiryStateOut:
+    return await _inquiry_state(db, user, await _visible(db, user, case_no))
+
+
+@router.post("/cases/{case_no}/inquiries/drafts", response_model=list[InquiryDraftOut])
+async def inquiry_drafts(
+    case_no: str, body: InquiryDraftsIn, db: Db, user: CurrentUser
+) -> list[InquiryDraftOut]:
+    case = await _visible(db, user, case_no)
+    if not _may_request(user, case):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "この案件の担当者だけが照会できます")
+    needs = [
+        n for n in await inquiry.needs(db, case)
+        if body.quote_keys is None or n.quote_key in body.quote_keys
+    ]  # fmt: skip
+    sups = {s.code: s for s in (await db.scalars(select(Supplier))).all()}
+    quotes = {
+        q.key: q.data or {}
+        for q in (await db.scalars(select(CaseQuote).where(CaseQuote.case_id == case.id))).all()
+    }
+    out = []
+    for n in needs:
+        d = inquiry.draft(
+            case, n, quotes[n.quote_key], sups[n.supplier_code], user, _names(case, user)
+        )
+        out.append(InquiryDraftOut(
+            quote_key=d.quote_key, supplier_code=d.supplier_code,
+            supplier_name=sups[d.supplier_code].name, kind=d.kind, fields=d.fields,
+            to_name=d.to_name, to_addr=d.to_addr, subject=d.subject, body=d.body,
+            language=d.language,
+        ))  # fmt: skip
+    return out
+
+
+@router.post("/cases/{case_no}/inquiries/send", response_model=InquiryStateOut)
+async def inquiry_send(
+    case_no: str, body: InquirySendIn, db: Db, user: CurrentUser
+) -> InquiryStateOut:
+    case = await _visible(db, user, case_no)
+    if not _may_request(user, case):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "この案件の担当者だけが照会できます")
+    needs = {n.quote_key: n for n in await inquiry.needs(db, case)}
+    if not body.mails or any(m.quote_key not in needs for m in body.mails):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "照会の要らない見積が含まれています"
+        )
+    if any(not m.subject.strip() or not m.body.strip() for m in body.mails):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "件名と本文を入れてください")
+    sending = [
+        inquiry.Sending(m.quote_key, needs[m.quote_key].supplier_code, needs[m.quote_key].kind,
+                        needs[m.quote_key].fields, m.subject, m.body)
+        for m in body.mails
+    ]  # fmt: skip
+    try:
+        await inquiry.send(db, case, user, sending, settings=get_settings(),
+                           company=_names(case, user).company)  # fmt: skip
+    except OSError as e:
+        await db.commit()
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "メールサーバにつながらず、送れませんでした"
+        ) from e
+    await db.commit()
+    return await _inquiry_state(db, user, case)
+
+
+@router.post("/cases/{case_no}/inquiries/{inquiry_id}/undo", response_model=InquiryStateOut)
+async def inquiry_undo(case_no: str, inquiry_id: int, db: Db, user: CurrentUser) -> InquiryStateOut:
+    case = await _visible(db, user, case_no)
+    if not _may_request(user, case):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "この案件の担当者だけが取り消せます")
+    inq = await db.get(Inquiry, inquiry_id)
+    if inq is None or inq.case_id != case.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "照会が見つかりません")
+    try:
+        await inquiry.undo(db, case, inq, user=user)
+    except ValueError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
+    await db.commit()
+    return await _inquiry_state(db, user, case)

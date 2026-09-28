@@ -99,6 +99,7 @@ make db     # PostgreSQL と Mailpit（手元だけのメールサーバ）を�
 make api    # API（:8000）。マイグレーションとシードも行う
 make web    # 画面（:5173）
 make sim    # 仕入先シミュレータ（:8100、画面は /simulator）
+make demo-mail-reset  # メールのデモ（見積依頼・照会）を最初からやり直す
 make test   # テスト
 make lint   # 静的検査
 ```

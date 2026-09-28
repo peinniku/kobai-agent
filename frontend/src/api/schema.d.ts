@@ -821,6 +821,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{case_no}/inquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inquiry State */
+        get: operations["inquiry_state_api_cases__case_no__inquiries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/inquiries/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inquiry Drafts */
+        post: operations["inquiry_drafts_api_cases__case_no__inquiries_drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/inquiries/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inquiry Send */
+        post: operations["inquiry_send_api_cases__case_no__inquiries_send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/inquiries/{inquiry_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inquiry Undo */
+        post: operations["inquiry_undo_api_cases__case_no__inquiries__inquiry_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -962,6 +1030,15 @@ export interface components {
             presets: string[];
             /** Ai Available */
             ai_available: boolean;
+        };
+        /** AppliedOut */
+        AppliedOut: {
+            /** Path */
+            path: string;
+            /** Label */
+            label: string;
+            /** Quote */
+            quote: string;
         };
         /** ApprovalItemOut */
         ApprovalItemOut: {
@@ -1520,6 +1597,103 @@ export interface components {
             /** Demo Shift Days */
             demo_shift_days: number | null;
         };
+        /**
+         * InquiredOut
+         * @description 照会の回答で補った項目（出所：照会回答のメール）。
+         */
+        InquiredOut: {
+            /** Path */
+            path: string;
+            /** Quote */
+            quote: string;
+            /** Supplier */
+            supplier: string;
+            /** At */
+            at: string;
+            /** Inquiry */
+            inquiry: number;
+            /** Mail */
+            mail: number;
+        };
+        /** InquiryDraftOut */
+        InquiryDraftOut: {
+            /** Quote Key */
+            quote_key: string;
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Kind */
+            kind: string;
+            /** Fields */
+            fields: string[];
+            /** To Name */
+            to_name: string;
+            /** To Addr */
+            to_addr: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Language */
+            language: string;
+        };
+        /** InquiryDraftsIn */
+        InquiryDraftsIn: {
+            /** Quote Keys */
+            quote_keys?: string[] | null;
+        };
+        /** InquiryOut */
+        InquiryOut: {
+            /** Id */
+            id: number;
+            /** Quote Key */
+            quote_key: string;
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Kind */
+            kind: string;
+            /** Fields */
+            fields: string[];
+            /** Status */
+            status: string;
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+            /** Answered At */
+            answered_at: string | null;
+            /** Applied */
+            applied: components["schemas"]["AppliedOut"][];
+            /** Unclear */
+            unclear: components["schemas"]["UnclearOut"][];
+        };
+        /** InquirySendIn */
+        InquirySendIn: {
+            /** Mails */
+            mails: components["schemas"]["InquirySendMailIn"][];
+        };
+        /** InquirySendMailIn */
+        InquirySendMailIn: {
+            /** Quote Key */
+            quote_key: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+        };
+        /** InquiryStateOut */
+        InquiryStateOut: {
+            /** Needs */
+            needs: components["schemas"]["NeedOut"][];
+            /** Inquiries */
+            inquiries: components["schemas"]["InquiryOut"][];
+            /** Can Send */
+            can_send: boolean;
+        };
         /** IssueOut */
         IssueOut: {
             /** Field */
@@ -1603,6 +1777,21 @@ export interface components {
             on_time: number;
             /** Delivered */
             delivered: number;
+        };
+        /** NeedOut */
+        NeedOut: {
+            /** Quote Key */
+            quote_key: string;
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Kind */
+            kind: string;
+            /** Fields */
+            fields: string[];
+            /** Labels */
+            labels: string[];
         };
         /** OptionOut */
         OptionOut: {
@@ -1754,6 +1943,11 @@ export interface components {
             status: "recommended" | "candidate" | "needs_reason" | "excluded" | "waiting";
             /** Findings */
             findings: components["schemas"]["FindingOut"][];
+            /**
+             * Inquired
+             * @default []
+             */
+            inquired: components["schemas"]["InquiredOut"][];
         };
         /** QuoteRowOut */
         QuoteRowOut: {
@@ -2056,6 +2250,15 @@ export interface components {
             /** Categories */
             categories: components["schemas"]["CategoryOut"][];
             evaluation: components["schemas"]["EvaluationOut"] | null;
+        };
+        /** UnclearOut */
+        UnclearOut: {
+            /** Field */
+            field: string;
+            /** Quote */
+            quote: string;
+            /** Why */
+            why: string;
         };
         /** UserOut */
         UserOut: {
@@ -3574,6 +3777,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RfqStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inquiry_state_api_cases__case_no__inquiries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InquiryStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inquiry_drafts_api_cases__case_no__inquiries_drafts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InquiryDraftsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InquiryDraftOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inquiry_send_api_cases__case_no__inquiries_send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InquirySendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InquiryStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inquiry_undo_api_cases__case_no__inquiries__inquiry_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+                inquiry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InquiryStateOut"];
                 };
             };
             /** @description Validation Error */

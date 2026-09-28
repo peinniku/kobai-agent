@@ -1,0 +1,32 @@
+{
+  "key": "64286c1c90c37d397a0a3c808ec0803841c005d940e433284b36b2ee127d8dd5",
+  "task": "inquiry_answer",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "1",
+  "schema_version": "2fa325db7604",
+  "recorded_at": "2026-09-28T18:46:38+00:00",
+  "meta": {
+    "case": "REQ-2026-0525",
+    "scenario": "free-shipping"
+  },
+  "usage": {
+    "input_tokens": 409,
+    "output_tokens": 45
+  },
+  "latency_ms": 1672,
+  "cost_jpy": 0.0353,
+  "response": {
+    "answers": [
+      {
+        "field": "shipping",
+        "status": "answered",
+        "quote": "本件は送料無料でお届けいたします。",
+        "shipping_mode": "included",
+        "amount": null,
+        "tax": null
+      }
+    ]
+  }
+}

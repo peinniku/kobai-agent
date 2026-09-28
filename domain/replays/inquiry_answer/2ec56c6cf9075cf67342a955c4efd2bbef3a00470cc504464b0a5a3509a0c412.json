@@ -1,0 +1,35 @@
+{
+  "key": "2ec56c6cf9075cf67342a955c4efd2bbef3a00470cc504464b0a5a3509a0c412",
+  "task": "inquiry_answer",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "1",
+  "schema_version": "2fa325db7604",
+  "recorded_at": "2026-09-28T18:46:35+00:00",
+  "meta": {
+    "case": "REQ-2026-0525",
+    "scenario": "pending-delivery"
+  },
+  "usage": {
+    "input_tokens": 417,
+    "output_tokens": 99
+  },
+  "latency_ms": 1485,
+  "cost_jpy": 0.0559,
+  "response": {
+    "answers": [
+      {
+        "field": "delivery",
+        "status": "unclear",
+        "quote": "納期につきましてはメーカーに確認中のため、改めてご連絡いたします。",
+        "delivery_kind": null,
+        "date": null,
+        "shipping_mode": null,
+        "amount": null,
+        "tax": null,
+        "requirement": null
+      }
+    ]
+  }
+}

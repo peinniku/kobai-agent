@@ -25,6 +25,9 @@ import { HighlightProvider } from "./workspace/highlight";
 import { MailPane } from "./mail/MailPane";
 import { RfqCandidates } from "./mail/RfqCandidates";
 import { useRfq } from "./mail/useRfq";
+import { useInquiry } from "./mail/useInquiry";
+import { InquiryResults } from "./mail/InquiryResults";
+import type { Composer } from "./mail/MailPane";
 
 type CaseDetail = Schemas["CaseDetailOut"];
 
@@ -52,6 +55,14 @@ function describe(e: CaseDetail["events"][number]): string {
       return `メールが届きました（${String(e.data.subject ?? "")}）`;
     case "mail.assigned":
       return "振り分け待ちのメールをこの案件に入れました";
+    case "inquiry.sent":
+      return `${(e.data.quotes as string[] | undefined)?.length ?? 0} 社に照会しました`;
+    case "inquiry.answered": {
+      const got = (e.data.applied as string[] | undefined) ?? [];
+      return got.length ? `照会の回答で${got.join("・")}を補いました` : "照会の回答が届きました（読めない項目あり）";
+    }
+    case "inquiry.undone":
+      return `照会の回答で補った値を取り消しました（${String(e.data.quote)}）`;
     case "application.started":
       return "申請書を作り始めました";
     case "application.submitted":
@@ -112,6 +123,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const [paneTab, setPaneTab] = useState<"application" | "mail">("application");
   const inRfq = ["received", "collecting"].includes(detail.data?.status ?? "") && !ev.data?.recommendation.out_of_scope;
   const rfq = useRfq(caseNo, inRfq);
+  const inq = useInquiry(caseNo, Boolean(detail.data) && !inRfq && ["comparing", "inquiring"].includes(detail.data?.status ?? ""));
   // スマホ：エージェントが書いている間・案を確かめる間は申請書を見せる
   const tab = session.running || session.proposal ? "application" : tabPicked;
   const toggle = () =>
@@ -155,7 +167,17 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const hasQuotes = Boolean(ev.data?.quotes.length);
   const hasPane = Boolean(ev.data && !ev.data.recommendation.out_of_scope && (inRfq || hasQuotes || rfq.mails.length > 0));
   // 比較できる見積がまだないあいだは、右はメール（届いた返信を見られるように）
-  const showMail = inRfq || !hasQuotes || (paneTab === "mail" && rfq.mails.length > 0);
+  const composer: Composer | null = inRfq && rfq.drafts
+    ? {
+        title: "依頼メールの確認", reviewing: rfq.reviewing, error: rfq.error,
+        drafts: rfq.drafts.map((d) => ({ ...d, key: d.supplier_code })),
+        edit: rfq.editDraft,
+        warning: (d) => (rfq.dueChanged && d.edited ? "回答期限を変えました。この下書きは直してあるので残しています。本文の期限を直してください。" : null),
+      }
+    : inq.drafts
+      ? { title: "照会メールの確認", reviewing: inq.reviewing, error: inq.error, drafts: inq.drafts.map((d) => ({ ...d, key: d.quote_key })), edit: inq.editDraft }
+      : null;
+  const showMail = inRfq || !hasQuotes || Boolean(composer) || (paneTab === "mail" && rfq.mails.length > 0);
   const toReview = (quotes.data ?? []).filter((r) => r.status === "review");
   const review = canEditQuotes && toReview.length
     ? { count: toReview.length, open: () => void navigate({ to: "/cases/$caseNo/quotes/$key", params: { caseNo: c.case_no, key: toReview[0]!.key } }) }
@@ -171,6 +193,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
       {/* 読み取り中・確認待ちの原本があれば、次にやることとして一番上に */}
       {inRfq && <RfqCandidates r={rfq} />}
       {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
+      <InquiryResults inq={inq} canEdit={canEditQuotes} />
       {(ev.data.quotes.length > 0 || ev.data.recommendation.out_of_scope) && <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />}
       {ev.data.quotes.length > 0 ? (
         <QuoteTable ev={ev.data} caseNo={c.case_no} canEdit={canEditCase} />
@@ -258,7 +281,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
               )}
             >
               {showMail ? (
-                <MailPane r={rfq} header={inRfq || !hasQuotes ? undefined : <PaneTabs value="mail" onChange={setPaneTab} mails={rfq.mails.length} />} />
+                <MailPane mails={rfq.mails} composer={composer} header={inRfq || !hasQuotes || composer ? undefined : <PaneTabs value="mail" onChange={setPaneTab} mails={rfq.mails.length} />} />
               ) : (
                 <div className="flex h-full min-h-0 flex-col">
                   {rfq.mails.length > 0 && (
@@ -276,7 +299,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
         </div>
 
         <div className="sticky bottom-3 z-20 mt-auto">
-          <ActionBar ev={ev.data} s={session} isBuyer={canAct} rfq={inRfq ? rfq : null} review={review} />
+          <ActionBar ev={ev.data} s={session} isBuyer={canAct} rfq={inRfq ? rfq : null} inq={inRfq ? null : inq} fetchNow={rfq.fetchNow} review={review} />
         </div>
       </div>
     </HighlightProvider>

@@ -35,6 +35,7 @@ class Received:
     mail: MailMessage
     quote_keys: list[str] = field(default_factory=list)  # 読み取りにかける見積
     case_no: str | None = None
+    answer_to: int | None = None  # 照会への返信なら、その照会メールの ID（回答は後で AI が読む）
 
 
 def parse(raw: bytes) -> EmailMessage:
@@ -103,8 +104,8 @@ async def intake(
     )
     kind = (
         "other" if declined
-        else "answer" if parent is not None and parent.kind == "inquiry"
-        else "quote" if (parent is not None and parent.kind == "rfq") or (case is not None and atts)
+        else "answer" if parent is not None and parent.kind == "inquiry" and not atts
+        else "quote" if (parent is not None and parent.kind in ("rfq", "inquiry")) or (case is not None and atts)
         else "other"
     )  # fmt: skip
     rel, _ = storage.save(raw, f"{message_id or 'mail'}.eml")
@@ -125,6 +126,8 @@ async def intake(
     db.add(mail)
     await db.flush()
     out = Received(mail)
+    if case is not None and parent is not None and parent.kind == "inquiry":
+        out.answer_to = parent.id
     if case is not None:
         db.add(CaseEvent(case_id=case.id, actor_id=None, type="mail.received",
                          data={"mail": mail.id, "kind": kind, "supplier": supplier_code,

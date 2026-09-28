@@ -1,0 +1,35 @@
+{
+  "key": "6482c52aba32cc3e55cab94992bc832052f4b3c5a789c89d5b16b15ef42f62e5",
+  "task": "inquiry_answer",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "1",
+  "schema_version": "2fa325db7604",
+  "recorded_at": "2026-09-28T18:46:30+00:00",
+  "meta": {
+    "case": "REQ-2026-0525",
+    "scenario": "late-delivery"
+  },
+  "usage": {
+    "input_tokens": 415,
+    "output_tokens": 107
+  },
+  "latency_ms": 2204,
+  "cost_jpy": 0.0588,
+  "response": {
+    "answers": [
+      {
+        "field": "delivery",
+        "status": "answered",
+        "quote": "最短で10月20日着となります。",
+        "delivery_kind": "arrival",
+        "date": "2026-10-20",
+        "shipping_mode": null,
+        "amount": null,
+        "tax": null,
+        "requirement": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "key": "9d9382b2d8da39036a8b8d36007b191a89fa2ed7079460ec4c096ec6d6b31be3",
+  "task": "inquiry_answer",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "1",
+  "schema_version": "2fa325db7604",
+  "recorded_at": "2026-09-28T18:46:28+00:00",
+  "meta": {
+    "case": "REQ-2026-0525",
+    "scenario": "flips-shipping"
+  },
+  "usage": {
+    "input_tokens": 415,
+    "output_tokens": 106
+  },
+  "latency_ms": 1918,
+  "cost_jpy": 0.0584,
+  "response": {
+    "answers": [
+      {
+        "field": "shipping",
+        "status": "answered",
+        "quote": "送料は9,000円（税抜）となります。",
+        "delivery_kind": null,
+        "date": null,
+        "shipping_mode": "separate",
+        "amount": 9000,
+        "tax": "excluded",
+        "requirement": null
+      }
+    ]
+  }
+}

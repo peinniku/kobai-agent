@@ -2213,6 +2213,227 @@
         }
       }
     },
+    "/api/cases/{case_no}/inquiries": {
+      "get": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Inquiry State",
+        "operationId": "inquiry_state_api_cases__case_no__inquiries_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InquiryStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_no}/inquiries/drafts": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Inquiry Drafts",
+        "operationId": "inquiry_drafts_api_cases__case_no__inquiries_drafts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InquiryDraftsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InquiryDraftOut"
+                  },
+                  "title": "Response Inquiry Drafts Api Cases  Case No  Inquiries Drafts Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_no}/inquiries/send": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Inquiry Send",
+        "operationId": "inquiry_send_api_cases__case_no__inquiries_send_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InquirySendIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InquiryStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_no}/inquiries/{inquiry_id}/undo": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Inquiry Undo",
+        "operationId": "inquiry_undo_api_cases__case_no__inquiries__inquiry_id__undo_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          },
+          {
+            "name": "inquiry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Inquiry Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InquiryStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users": {
       "get": {
         "tags": [
@@ -2564,6 +2785,29 @@
           "ai_available"
         ],
         "title": "ApplicationOut"
+      },
+      "AppliedOut": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "label",
+          "quote"
+        ],
+        "title": "AppliedOut"
       },
       "ApprovalItemOut": {
         "properties": {
@@ -4219,6 +4463,275 @@
         ],
         "title": "HealthOut"
       },
+      "InquiredOut": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "supplier": {
+            "type": "string",
+            "title": "Supplier"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "inquiry": {
+            "type": "integer",
+            "title": "Inquiry"
+          },
+          "mail": {
+            "type": "integer",
+            "title": "Mail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "quote",
+          "supplier",
+          "at",
+          "inquiry",
+          "mail"
+        ],
+        "title": "InquiredOut",
+        "description": "照会の回答で補った項目（出所：照会回答のメール）。"
+      },
+      "InquiryDraftOut": {
+        "properties": {
+          "quote_key": {
+            "type": "string",
+            "title": "Quote Key"
+          },
+          "supplier_code": {
+            "type": "string",
+            "title": "Supplier Code"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "to_addr": {
+            "type": "string",
+            "title": "To Addr"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quote_key",
+          "supplier_code",
+          "supplier_name",
+          "kind",
+          "fields",
+          "to_name",
+          "to_addr",
+          "subject",
+          "body",
+          "language"
+        ],
+        "title": "InquiryDraftOut"
+      },
+      "InquiryDraftsIn": {
+        "properties": {
+          "quote_keys": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Keys"
+          }
+        },
+        "type": "object",
+        "title": "InquiryDraftsIn"
+      },
+      "InquiryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "quote_key": {
+            "type": "string",
+            "title": "Quote Key"
+          },
+          "supplier_code": {
+            "type": "string",
+            "title": "Supplier Code"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent At"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "applied": {
+            "items": {
+              "$ref": "#/components/schemas/AppliedOut"
+            },
+            "type": "array",
+            "title": "Applied"
+          },
+          "unclear": {
+            "items": {
+              "$ref": "#/components/schemas/UnclearOut"
+            },
+            "type": "array",
+            "title": "Unclear"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "quote_key",
+          "supplier_code",
+          "supplier_name",
+          "kind",
+          "fields",
+          "status",
+          "sent_at",
+          "answered_at",
+          "applied",
+          "unclear"
+        ],
+        "title": "InquiryOut"
+      },
+      "InquirySendIn": {
+        "properties": {
+          "mails": {
+            "items": {
+              "$ref": "#/components/schemas/InquirySendMailIn"
+            },
+            "type": "array",
+            "title": "Mails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mails"
+        ],
+        "title": "InquirySendIn"
+      },
+      "InquirySendMailIn": {
+        "properties": {
+          "quote_key": {
+            "type": "string",
+            "title": "Quote Key"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quote_key",
+          "subject",
+          "body"
+        ],
+        "title": "InquirySendMailIn"
+      },
+      "InquiryStateOut": {
+        "properties": {
+          "needs": {
+            "items": {
+              "$ref": "#/components/schemas/NeedOut"
+            },
+            "type": "array",
+            "title": "Needs"
+          },
+          "inquiries": {
+            "items": {
+              "$ref": "#/components/schemas/InquiryOut"
+            },
+            "type": "array",
+            "title": "Inquiries"
+          },
+          "can_send": {
+            "type": "boolean",
+            "title": "Can Send"
+          }
+        },
+        "type": "object",
+        "required": [
+          "needs",
+          "inquiries",
+          "can_send"
+        ],
+        "title": "InquiryStateOut"
+      },
       "IssueOut": {
         "properties": {
           "field": {
@@ -4461,6 +4974,50 @@
           "delivered"
         ],
         "title": "MonthlyOut"
+      },
+      "NeedOut": {
+        "properties": {
+          "quote_key": {
+            "type": "string",
+            "title": "Quote Key"
+          },
+          "supplier_code": {
+            "type": "string",
+            "title": "Supplier Code"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Labels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quote_key",
+          "supplier_code",
+          "supplier_name",
+          "kind",
+          "fields",
+          "labels"
+        ],
+        "title": "NeedOut"
       },
       "OptionOut": {
         "properties": {
@@ -4865,6 +5422,14 @@
             },
             "type": "array",
             "title": "Findings"
+          },
+          "inquired": {
+            "items": {
+              "$ref": "#/components/schemas/InquiredOut"
+            },
+            "type": "array",
+            "title": "Inquired",
+            "default": []
           }
         },
         "type": "object",
@@ -5819,6 +6384,29 @@
           "evaluation"
         ],
         "title": "SupplierOut"
+      },
+      "UnclearOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "quote",
+          "why"
+        ],
+        "title": "UnclearOut"
       },
       "UserOut": {
         "properties": {

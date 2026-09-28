@@ -1,6 +1,5 @@
-import { Lock, Truck, Wallet } from "lucide-react";
+import { Truck, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/Button";
 import { VerdictGlyph } from "@/components/ui/Verdict";
 import { cx } from "@/lib/cx";
 import { formatDateShort, formatNumber } from "@/lib/format";
@@ -62,15 +61,7 @@ export function Recommendation({ ev, canAct, compact = false }: { ev: Evaluation
               ))}
             </ul>
           )}
-          {canAct && waiting.length > 0 && (
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Button variant="primary" disabled>
-                <Lock className="size-3.5" aria-hidden />
-                仕入先に照会する
-              </Button>
-              <span className="text-xs text-ink-3">照会メールの送信は次のリリースで使えます</span>
-            </div>
-          )}
+          {canAct && waiting.length > 0 && <p className="mt-4 text-xs text-ink-3">足りない項目は、下のバーから仕入先に照会できます。</p>}
         </div>
         {canChart(ev) && (
           <div className="border-t border-line p-4 lg:border-t-0 lg:border-l">

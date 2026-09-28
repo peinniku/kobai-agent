@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Award, CalendarClock, CircleCheck, FileText, ListChecks, PackagePlus, TriangleAlert, Wallet, Wallet2, type LucideIcon } from "lucide-react";
+import { Award, CalendarClock, CircleCheck, FileText, ListChecks, MailCheck, PackagePlus, TriangleAlert, type LucideIcon, Wallet, Wallet2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Tip } from "@/components/ui/Tooltip";
 import { type Verdict, VerdictGlyph } from "@/components/ui/Verdict";
@@ -181,6 +181,7 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
                     <td key={q.id} data-cell={`${q.id}:${row.key}`} className={cellCls(q, row.key, c.verdict)}>
                       <CellView c={c} big={row.big} />
                       {tag && <span className="mt-1.5 inline-block rounded-full bg-panel px-1.5 text-2xs font-medium text-ink-2 ring-1 ring-line-2">{tag}</span>}
+                      <InquiredMark q={q} row={row.key} />
                     </td>
                   );
                 })}
@@ -335,5 +336,25 @@ function OptionalOptions({ q, canEdit, onToggle, busy }: { q: QuoteEval; canEdit
         </li>
       ))}
     </ul>
+  );
+}
+
+const INQUIRED_ROW: Record<string, (path: string) => boolean> = {
+  cost: (p) => p === "shipping",
+  arrival: (p) => p === "delivery",
+  req: (p) => p.startsWith("requirements."),
+};
+
+/** 照会の回答で補った値の印。触れると回答の文が出る。 */
+function InquiredMark({ q, row }: { q: QuoteEval; row: string }) {
+  const hit = q.inquired?.filter((m) => INQUIRED_ROW[row]?.(m.path)) ?? [];
+  if (!hit.length) return null;
+  return (
+    <Tip content={hit.map((m) => `「${m.quote}」（${m.supplier}の回答）`).join(" ")} side="bottom">
+      <span className="mt-1.5 ml-1 inline-flex cursor-help items-center gap-1 rounded-full bg-accent-soft px-1.5 text-2xs font-medium text-accent-ink">
+        <MailCheck className="size-3" aria-hidden />
+        照会回答
+      </span>
+    </Tip>
   );
 }

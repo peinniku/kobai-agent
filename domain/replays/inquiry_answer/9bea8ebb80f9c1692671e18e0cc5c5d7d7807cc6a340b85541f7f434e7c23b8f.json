@@ -1,0 +1,35 @@
+{
+  "key": "9bea8ebb80f9c1692671e18e0cc5c5d7d7807cc6a340b85541f7f434e7c23b8f",
+  "task": "inquiry_answer",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "1",
+  "schema_version": "2fa325db7604",
+  "recorded_at": "2026-09-28T18:46:40+00:00",
+  "meta": {
+    "case": "REQ-2026-0525",
+    "scenario": "separate-consult"
+  },
+  "usage": {
+    "input_tokens": 410,
+    "output_tokens": 95
+  },
+  "latency_ms": 1364,
+  "cost_jpy": 0.0541,
+  "response": {
+    "answers": [
+      {
+        "field": "shipping",
+        "status": "unclear",
+        "quote": "送料は別途ご相談とさせてください。",
+        "delivery_kind": null,
+        "date": null,
+        "shipping_mode": null,
+        "amount": null,
+        "tax": null,
+        "requirement": null
+      }
+    ]
+  }
+}

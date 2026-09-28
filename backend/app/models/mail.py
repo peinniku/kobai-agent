@@ -66,3 +66,33 @@ class Rfq(Base):
     answer_mail_id: Mapped[int | None] = mapped_column(ForeignKey("mail_message.id"))
     answered_at: Mapped[datetime | None]
     declined: Mapped[bool] = mapped_column(default=False)
+
+
+class Inquiry(Base):
+    """照会（docs/m5_mail.md §5）：見積 1 件について足りない項目を仕入先に尋ねる。
+
+    種類：missing（記載のない項目、第 8 条 2 項）・requote（有効期限切れの再見積、第 8 条 3 項）・
+    confirm（明細と金額の食い違いの確認、第 8 条 4 項）。
+    状態：sent（回答待ち）→ applied（回答で補った）／ unclear（読めない・あいまい。人が確かめる）／
+    undone（補った値を取り消した）／ answered（再見積・確認への返信を受けた）。
+    result：{"answers": [...AI の読み], "applied": [{"path", "before", "after", "quote"}]}
+    """
+
+    __tablename__ = "inquiry"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(
+        ForeignKey("purchase_case.id", ondelete="CASCADE"), index=True
+    )
+    quote_key: Mapped[str] = mapped_column(String(24))
+    supplier_code: Mapped[str] = mapped_column(ForeignKey("supplier.code"))
+    kind: Mapped[str] = mapped_column(String(16))
+    fields: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    mail_id: Mapped[int] = mapped_column(ForeignKey("mail_message.id", ondelete="CASCADE"))
+    sent_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    status: Mapped[str] = mapped_column(String(16), default="sent")
+    answer_mail_id: Mapped[int | None] = mapped_column(ForeignKey("mail_message.id"))
+    answered_at: Mapped[datetime | None]
+    result: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )

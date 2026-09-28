@@ -1,10 +1,11 @@
-import { Check, CircleStop, Inbox, LoaderCircle, Lock, MailPlus, RefreshCw, Send, Sparkles, Undo2 } from "lucide-react";
+import { Check, CircleStop, Inbox, LoaderCircle, MailPlus, RefreshCw, Send, Sparkles, Undo2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
 import { ApprovalBar } from "../application/Panels";
 import type { Session } from "../application/useApplicationSession";
 import type { Evaluation } from "../compare/model";
+import type { InquirySession } from "../mail/useInquiry";
 import type { Rfq } from "../mail/useRfq";
 import { formatDateShort } from "@/lib/format";
 
@@ -112,7 +113,44 @@ function rfqGuide(r: Rfq): Guide | null {
 /** いまの状態から、次にやることを 1 文と 1 つの主な操作に。 */
 export type Review = { count: number; open: () => void } | null;
 
-function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review: Review): Guide | null {
+/** 推薦が保留のとき：足りない項目を照会する → 回答を待つ。 */
+function inquiryGuide(inq: InquirySession, fetchNow: Rfq["fetchNow"] | undefined, isBuyer: boolean): Guide | null {
+  const st = inq.state;
+  if (!st) return null;
+  if (inq.drafts) {
+    const n = inq.drafts.length;
+    return {
+      tone: "accent",
+      text: `${n} 社に照会します。右で本文を確かめて、必要なら直してください`,
+      primary: { label: `${n} 社に照会を送る`, icon: <Send className="size-3.5" />, onClick: () => inq.send.mutate(), busy: inq.send.isPending, disabled: !n },
+      secondary: [{ label: "やめる", onClick: () => inq.setDrafts(null) }],
+    };
+  }
+  const sent = st.inquiries.filter((i) => i.status === "sent");
+  if (sent.length) {
+    const total = st.inquiries.filter((i) => i.status !== "undone").length;
+    return {
+      tone: "neutral",
+      text: (
+        <>
+          照会の回答を待っています（<b className="num font-semibold">{total - sent.length}/{total}</b> 社）。回答は自動で読み取って補います
+        </>
+      ),
+      primary: fetchNow && isBuyer ? { label: "今すぐ受信", icon: <Inbox className="size-3.5" />, onClick: () => fetchNow.mutate(), busy: fetchNow.isPending } : undefined,
+    };
+  }
+  if (st.needs.length && st.can_send) {
+    const what = st.needs.map((n) => `${shortName(n.supplier_name)}：${n.labels.join("・")}`).join("、");
+    return {
+      tone: "accent",
+      text: `足りない項目を ${st.needs.length} 社に照会します（${what}）`,
+      primary: { label: "照会メールを確かめる", icon: <MailPlus className="size-3.5" />, onClick: inq.review, busy: inq.reviewing },
+    };
+  }
+  return null;
+}
+
+function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review: Review, inq?: InquirySession | null, fetchNow?: Rfq["fetchNow"]): Guide | null {
   const app = s.app;
   if (!ev || !app) return null;
   const r = ev.recommendation;
@@ -125,11 +163,14 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
     };
   }
   if (!ev.quotes.length) return { tone: "neutral", text: "見積の到着を待っています。届いたら「見積の原本」に入れてください" };
+  if (inq && (inq.drafts || !app.selection.quote_id)) {
+    const g = inquiryGuide(inq, fetchNow, isBuyer);
+    if (g) return g;
+  }
   if (!app.selection.quote_id) {
     return {
       tone: "neutral",
       text: "足りない情報がそろうと推薦できます。仕入先に照会してください",
-      primary: isBuyer ? { label: "仕入先に照会する", icon: <Lock className="size-3.5" />, disabled: true } : undefined,
     };
   }
   const route = app.route.map((x) => x.title).join(" → ");
@@ -185,7 +226,7 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
 const TONE = { neutral: "bg-line-2", accent: "bg-accent", warn: "bg-warn", pass: "bg-pass" } as const;
 
 /** 画面の下に常駐する操作バー：いまやることを 1 文で、主な操作を右に。 */
-export function ActionBar({ ev, s, isBuyer, rfq, review = null, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; rfq?: Rfq | null; review?: Review; extra?: ReactNode }) {
+export function ActionBar({ ev, s, isBuyer, rfq, inq, fetchNow, review = null, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; rfq?: Rfq | null; inq?: InquirySession | null; fetchNow?: Rfq["fetchNow"]; review?: Review; extra?: ReactNode }) {
   const app = s.app;
   if (app?.can_approve && app.status === "pending") {
     return (
@@ -200,7 +241,7 @@ export function ActionBar({ ev, s, isBuyer, rfq, review = null, extra }: { ev: E
       </div>
     );
   }
-  const g = rfq ? rfqGuide(rfq) : guide(ev, s, isBuyer, review);
+  const g = rfq ? rfqGuide(rfq) : guide(ev, s, isBuyer, review, inq, fetchNow);
   if (!g) return null;
   return (
     <div role="region" aria-label="いまやること" className="action-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-panel px-4 py-3 shadow-lift ring-1 ring-line">

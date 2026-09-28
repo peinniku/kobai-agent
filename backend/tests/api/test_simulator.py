@@ -13,7 +13,7 @@ from sqlalchemy import delete, select
 from app.core.config import get_settings
 from app.core.db import get_sessionmaker
 from app.mail import intake, transport
-from app.models import Case, Rfq
+from app.models import Case, Inquiry, Rfq
 from app.seed.dates import DateMapper
 from app.simulator import replies
 from app.simulator.main import Engine
@@ -154,4 +154,84 @@ async def test_request_reply_decline_round_trip(client: AsyncClient, tmp_path: P
         assert c is not None
         c.status = "received"
         await db.execute(delete(Rfq).where(Rfq.case_id == c.id))
+        await db.commit()
+
+
+async def test_inquiry_loop_fills_missing_fields_and_can_undo(
+    client: AsyncClient, tmp_path: Path
+) -> None:
+    """0525：照会 → シミュレータが既定のシナリオで回答 → AI が読んで補う → 推薦が出る → 取り消せる。"""
+    from app.modules.mail.router import _read_answer  # pyright: ignore[reportPrivateUsage]
+
+    case_no = "REQ-2026-0525"
+    h = await login(client, "kitamura")
+    st = (await client.get(f"/api/cases/{case_no}/inquiries", headers=h)).json()
+    assert [(n["quote_key"], n["fields"]) for n in st["needs"]] == [
+        ("Q-0525-01", ["delivery"]),
+        ("Q-0525-02", ["shipping"]),
+    ]
+    drafts = (
+        await client.post(f"/api/cases/{case_no}/inquiries/drafts", json={}, headers=h)
+    ).json()
+    assert (
+        "■ 納期（貴社から当社への着荷日）" in drafts[0]["body"]
+        and "SW-26-1033" in drafts[0]["body"]
+    )
+    assert "■ 送料（金額、または送料込みかどうか）" in drafts[1]["body"]
+
+    out: list[EmailMessage] = []
+    transport.use_sender(lambda _s, m: out.append(m))
+    try:
+        r = await client.post(
+            f"/api/cases/{case_no}/inquiries/send",
+            json={"mails": [{k: d[k] for k in ("quote_key", "subject", "body")} for d in drafts]},
+            headers=h,
+        )
+        assert r.status_code == 200, r.text
+        assert (await client.get(f"/api/cases/{case_no}", headers=h)).json()[
+            "status"
+        ] == "inquiring"
+        e = _engine(tmp_path, delay=0)
+        items = [e.accept(f"q-{i}", intake.parse(m.as_bytes())) for i, m in enumerate(out)]
+        out.clear()
+        for it in items:
+            assert it is not None and it.kind == "inquiry"
+            await e.send(it, await e.draft(it), by="auto")
+    finally:
+        transport.use_sender(transport._send_sync)  # pyright: ignore[reportPrivateUsage]
+
+    async with get_sessionmaker()() as db:
+        got = [await intake.intake(db, m.as_bytes(), settings=get_settings()) for m in out]
+        await db.commit()
+    for g in got:
+        assert g is not None and g.mail.kind == "answer" and g.answer_to and not g.quote_keys
+        await _read_answer(case_no, g.mail.id, g.answer_to)
+
+    st = (await client.get(f"/api/cases/{case_no}/inquiries", headers=h)).json()
+    assert [(i["status"], [a["label"] for a in i["applied"]]) for i in st["inquiries"]] == [
+        ("applied", ["納期 10/9着"]),
+        ("applied", ["送料 6,600 円"]),
+    ]
+    ev = (await client.get(f"/api/cases/{case_no}/evaluation", headers=h)).json()
+    assert (
+        ev["recommendation"]["quote_id"] == "Q-0525-02" and ev["recommendation"]["total"] == 154_600
+    )
+    marks = {q["id"]: [(m["path"], m["quote"]) for m in q["inquired"]] for q in ev["quotes"]}
+    assert marks["Q-0525-02"] == [("shipping", "送料は6,600円（税抜）となります。")]
+    assert (await client.get(f"/api/cases/{case_no}", headers=h)).json()["status"] == "comparing"
+
+    # 取り消すと送料は記載なしに戻り、推薦は保留に戻る
+    uni = st["inquiries"][1]["id"]
+    r = await client.post(f"/api/cases/{case_no}/inquiries/{uni}/undo", headers=h)
+    assert r.status_code == 200
+    ev = (await client.get(f"/api/cases/{case_no}/evaluation", headers=h)).json()
+    assert ev["recommendation"]["hold"] is True
+
+    # 後片付け：もう一方も取り消し、照会の記録を消す
+    await client.post(f"/api/cases/{case_no}/inquiries/{st['inquiries'][0]['id']}/undo", headers=h)
+    async with get_sessionmaker()() as db:
+        c = await db.scalar(select(Case).where(Case.case_no == case_no))
+        assert c is not None
+        await db.execute(delete(Inquiry).where(Inquiry.case_id == c.id))
+        c.status = "comparing"
         await db.commit()
