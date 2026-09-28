@@ -74,7 +74,7 @@ def recheck(ctx: DraftContext, version: ApplicationVersion) -> CheckResult:
 
 
 # 人が原本と照らして「確認済み」にできる指摘。理由の欠け・記入欄は、書くまで提出できない
-ACKNOWLEDGEABLE = {"number", "date", "name", "citation"}
+ACKNOWLEDGEABLE = {"number", "date", "name", "citation", "attribution"}
 
 
 def open_blocks(result: CheckResult, acknowledged: list[dict[str, Any]]) -> list[dict[str, Any]]:

@@ -43,6 +43,7 @@ class CheckIssue(BaseModel):
         "mismatch",
         "claim",
         "language",
+        "attribution",
     ]
     severity: Literal["block", "note"]
     message: str
@@ -64,6 +65,70 @@ class CheckResult(BaseModel):
 CLAIM = re.compile(
     r"(?:承認|了承|合意|決裁|許可)(?:を得て|を得た|を得ている|済み|済|されて|された|をいただ)"
 )
+
+
+def _attributes(sheet: FactSheet) -> dict[str, set[str]]:
+    """見積ごとの「その見積にだけある項目」（送料・オプション・値引・最小発注数量・出荷日のみの記載）。
+    必須条件の文に出る言葉は、どの見積にも関わるので除く。"""
+    out: dict[str, set[str]] = {q: set() for q in sheet.suppliers}
+    req = next((f.text for f in sheet.facts if f.key == "requirements"), "").replace("・", "")
+    for f in sheet.facts:
+        q = f.quote_id
+        if q not in out:
+            continue
+        if f.key.endswith(".total") and "（" in f.text:
+            inner = f.text[f.text.index("（") + 1 : f.text.rindex("）")]
+            for part in inner.split("、"):
+                label = re.sub(r"\s*-?[\d,]+円$", "", part).strip()
+                if label and label != "本体":
+                    out[q] |= {w for w in re.findall(r"[一-龥々]{2,}", label) if w not in req}
+        if f.key.endswith(".order_quantity"):
+            out[q].add("最小発注数量")
+        if f.key.endswith(".R-B3") and "出荷日" in f.text:
+            out[q].add("出荷日")
+    return out
+
+
+# 「選定先より」「A 社と比べ」などは比べる相手で、項目の持ち主（主語）ではない
+_COMPARED = re.compile(r"^(?:より|と比べ|に比べ|と比較|に対し|と同じ|と同様|を上回|を下回)")
+_NEGATED = re.compile(r"^(?:が|は|も)?(?:ない|なく|なし|かからない|かからず|含まれない|含まない)")
+
+
+def _misattributed(
+    sentence: str, sheet: FactSheet, attrs: dict[str, set[str]]
+) -> list[tuple[str, str, str]]:
+    """項目の言葉ごとに、その直前に書かれた会社（社名または「選定先」）の見積にその項目があるかを見る。
+    ない項目を付けていたら（項目, 会社, 本当の持ち主）を返す。「送料がない」など打ち消しは除く。"""
+    plain = _norm(sentence)
+    marks: list[tuple[int, str]] = []
+
+    def mark(word: str, q: str) -> None:
+        for m in re.finditer(re.escape(word), plain):
+            if not _COMPARED.match(plain[m.end() :]):
+                marks.append((m.start(), q))
+
+    for q, n in sheet.suppliers.items():
+        for name in {short_name(n), n}:
+            mark(name, q)
+    if sheet.chosen:
+        mark("選定先", sheet.chosen)
+    if not marks:
+        return []
+    marks.sort()
+    out = []
+    for t in sorted({t for ts in attrs.values() for t in ts}):
+        holders = {q for q, ts in attrs.items() if t in ts}
+        for m in re.finditer(re.escape(t), plain):
+            before = [q for pos, q in marks if pos < m.start()]
+            if not before or _NEGATED.match(plain[m.end() :]):
+                continue
+            who = before[-1]
+            if who not in holders:
+                owner = "・".join(short_name(sheet.suppliers[q]) for q in sorted(holders))
+                out.append((t, short_name(sheet.suppliers[who]), owner))
+                break
+    return out
+
 
 # 申請書は日本語で出す。担当者が中国語・英語で補足しても、本文にそのまま入れない
 ENGLISH_RUN = re.compile(r"[A-Za-z]+(?:[ ,'’-]+[A-Za-z]+){4,}")
@@ -184,6 +249,7 @@ def check(
     case_names = {short_name(n) for n in sheet.suppliers.values()}
     others = {short_name(n) for n in all_supplier_names} - case_names
     counted_numbers = counted_names = 0
+    attrs = _attributes(sheet)
 
     for section, text in _sections(body):
         for sentence in [x for x in re.split(r"(?<=[。！？\n])", text) if x.strip()]:
@@ -221,6 +287,10 @@ def check(
                     issues.append(CheckIssue(section=section, kind="name", severity="block",
                                              message=f"「{name}」はこの案件の見積にない取引先です", span=name))  # fmt: skip
             counted_names += sum(1 for n in case_names if n and n in plain)
+            # 会社と項目の取り違え（東邦の見積にない送料を「東邦は送料のため高い」と書く等）
+            for term, who, owner in _misattributed(sentence, sheet, attrs):
+                issues.append(CheckIssue(section=section, kind="attribution", severity="block",
+                                         message=f"「{term}」は{who}の見積にはありません（{owner}の見積の項目）", span=term))  # fmt: skip
             # 決裁はこの申請書の後。承認・合意を得たとは書けない（AI が判断の理由を作る典型）
             for m in CLAIM.finditer(sentence):
                 issues.append(CheckIssue(section=section, kind="claim", severity="block",

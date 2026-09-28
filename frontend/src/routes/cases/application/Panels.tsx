@@ -388,7 +388,7 @@ export function ApprovalBar({ sections, onApprove, onReturn, busy, error }: {
 // ---- 版 ----------------------------------------------------------------------------
 
 /** 原本と照らして人が確認済みにできる指摘（サーバーの ACKNOWLEDGEABLE と同じ）。理由の欠けは書くまで提出できない */
-const ACKNOWLEDGEABLE = new Set(["number", "date", "name", "citation"]);
+const ACKNOWLEDGEABLE = new Set(["number", "date", "name", "citation", "attribution"]);
 
 const AUTHOR = { ai: "AI", human: "手で修正", template: "定型文" } as Record<string, string>;
 

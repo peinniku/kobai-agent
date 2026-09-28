@@ -148,3 +148,36 @@ def test_a_single_quote_is_never_called_the_cheapest() -> None:
     ev = evaluate(ci, judge_date=c.expected.judge_date)
     memo = "\n".join(build_argument(ev, build_facts(ci, ev), ev.required_reasons))
     assert "最も低い" not in memo and "最も早く" not in memo
+
+
+def test_an_item_pinned_on_the_wrong_supplier_blocks() -> None:
+    """東邦の見積にない送料を「東邦は送料のため高い」と書いたら止める（盲評価で見つかった取り違え）。"""
+    sheet, req = _setup("REQ-2026-0521")
+    body = template_draft(sheet, req)
+    body.non_selection["Q-0521-01"] = (
+        "東邦パッケージは最小発注数量による過剰分と送料のため総調達コストが高い[[F14]]。"
+    )
+    issues = [i for i in check(body, sheet, req, NAMES).issues if i.kind == "attribution"]
+    assert [i.span for i in issues] == ["送料"]
+    # 比べる文（選定先の送料）や、本当に持っている項目は止めない
+    body.non_selection["Q-0521-01"] = (
+        "東邦パッケージは送料がないが、選定先は送料を含めても安い[[F14]]。"
+    )
+    body.selection_reason += "東邦パッケージは最小発注数量のため高い[[F14]]。"
+    assert not [i for i in check(body, sheet, req, NAMES).issues if i.kind == "attribution"]
+
+
+def test_words_of_the_requirements_are_not_items_of_one_supplier() -> None:
+    """0518 の必須条件「組立・設置込み」は、組立設置のオプションがない協和について書いてもよい。"""
+    sheet, req = _setup("REQ-2026-0518")
+    body = template_draft(sheet, req)
+    body.selection_reason += "協和オフィス家具は組立設置込みで条件を満たす[[F4]]。"
+    assert not [i for i in check(body, sheet, req, NAMES).issues if i.kind == "attribution"]
+
+
+def test_the_compared_supplier_is_not_the_owner_of_an_item() -> None:
+    """「テクノリンクは選定先より安いが、保証延長と送料を加えると高い」の送料はテクノリンクのもの（選定先は比べる相手）。"""
+    sheet, req = _setup("REQ-2026-0512")
+    body = template_draft(sheet, req)
+    body.selection_reason += "テクノリンクは見積書の金額こそ選定先より安いが、必須の保証延長と送料を加えると高い[[F17]]。"
+    assert not [i for i in check(body, sheet, req, NAMES).issues if i.kind == "attribution"]
