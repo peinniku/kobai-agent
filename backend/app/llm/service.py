@@ -126,6 +126,13 @@ def live_provider(settings: Settings, model: str) -> LLMProvider | None:
         from app.llm.providers.anthropic import AnthropicProvider
 
         return AnthropicProvider(key.get_secret_value(), settings.llm_timeout_s)
+    if provider_for(model) == "deepseek":
+        key = settings.deepseek_api_key
+        if key is None:
+            return None
+        from app.llm.providers.deepseek import DeepSeekProvider
+
+        return DeepSeekProvider(key.get_secret_value(), settings.llm_timeout_s)
     key = settings.gemini_api_key
     if key is None:
         return None

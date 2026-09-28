@@ -99,6 +99,11 @@ def build_argument(
         ):
             out.append(f"注意点：{f.text}（{f.id}）。決裁者が知っておくべきこととして 1 文で添える")
 
+    per = [f.id for f in sheet.facts if f.key.endswith(".per_needed")]
+    if per:
+        out.append(
+            f"第14条の材料：依頼数量あたりの費用（{'・'.join(per)}）。ほかの見積の方が高ければ、単価超過でも選定先が割安である事実として第14条の欄で使う"
+        )
     judge = [r.article for r in required if r.code not in sheet.factual_reasons]
     if judge:
         out.append(

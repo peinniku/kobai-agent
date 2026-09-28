@@ -1,0 +1,24 @@
+{
+  "key": "eba44a2ce3808d7e44d4cc24d4ce97d6d2896e59c00147e14826bbeaf679cab8",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "12",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T10:28:29+00:00",
+  "meta": {
+    "case": "REQ-2026-0518",
+    "scenario": "revise",
+    "instruction": "簡潔に"
+  },
+  "usage": {
+    "input_tokens": 3555,
+    "output_tokens": 239
+  },
+  "latency_ms": 3514,
+  "cost_jpy": 0.2496,
+  "response": {
+    "text": "<<selection_reason>>\n協和オフィス家具に発注する。依頼はコスト優先で、3F レイアウト変更に伴う入替えであり[[F1]][[F4]]、規程を満たす見積のうち総調達コストが最も低く、希望納期に間に合い[[F6]][[F7]]、予算内に収まる[[F8]]。\n<<non_selection:Q-0518-02>>\nひかりオフィスは選定先より 86,000円（12.1%）安く着荷も早い[[F14]][[F15]]が、納期遵守率が 81% で規程の基準である 85% 以上を満たさないため選定しなかった[[F13]]。\n<<non_selection:Q-0518-03>>\n山手インテリアは総調達コストが選定先より 5,000円（0.6%）高く[[F19]]、着荷も 2 営業日遅いため選定しなかった[[F21]]。"
+  }
+}

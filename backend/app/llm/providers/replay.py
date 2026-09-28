@@ -17,7 +17,11 @@ from app.llm.types import LLMRequest, LLMResponse, ReplayMiss, Usage, chunks
 
 def provider_for(model: str) -> str:
     """モデル名から、記録を作ったプロバイダを決める（鍵の一部になる）。"""
-    return "anthropic" if model.startswith("claude") else "gemini"
+    if model.startswith("claude"):
+        return "anthropic"
+    if model.startswith("deepseek"):
+        return "deepseek"
+    return "gemini"
 
 
 def replay_path(root: Path, req: LLMRequest) -> Path:

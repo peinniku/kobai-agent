@@ -1,0 +1,24 @@
+{
+  "key": "2c0dbab7da8f1e642643b5cee850a6ef21924b621108c86aadc81c099b79ba19",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "12",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T10:27:32+00:00",
+  "meta": {
+    "case": "REQ-2026-0512",
+    "scenario": "revise",
+    "instruction": "簡潔に"
+  },
+  "usage": {
+    "input_tokens": 4046,
+    "output_tokens": 343
+  },
+  "latency_ms": 3755,
+  "cost_jpy": 0.3107,
+  "response": {
+    "text": "<<selection_reason>>\nアオバ情報システムに発注する。依頼は納期優先であり、10月末の配属に間に合わせるため、着荷が最も早い同社を選ぶ[[F1]][[F4]][[F7]]。総調達コストは 2,220,000円で予算内である[[F6]][[F8]]。\n<<non_selection:Q-0512-02>>\nテクノリンクは、必須条件の保証延長と送料を加えると総調達コストが 2,340,000円となり、予算を 40,000円 超えるため選定しなかった[[F14]][[F17]]。\n<<non_selection:Q-0512-03>>\nグローバルテックサプライは選定先より 90,000円（4.2%）安いが、着荷が 2 営業日遅いため選定しなかった[[F21]][[F22]]。\n<<special:A13-3>>\n規程を満たす見積の最安はグローバルテックサプライの 2,130,000円で、選定先はこれより 90,000円（4.2%）高い[[F10]]。依頼は納期優先であり、2 営業日早く着く選定先を選ぶことで 10 月末の配属に向けた余裕を確保できる[[F1]][[F4]][[F7]][[F22]]。"
+  }
+}

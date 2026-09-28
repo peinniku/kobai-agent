@@ -238,7 +238,9 @@ async def _revise(llm: LLMService, s: Settings, args: argparse.Namespace, ctx: D
         return r
     proposal = ApplicationBody.model_validate(last["body"])
     before, after = _sections(base), _sections(proposal)
-    r.changed = [k for k in after if after[k] != before.get(k)]
+    # 数字の前後の空白だけの違いは「変わった」に数えない
+    squash = lambda t: re.sub(r"\s+", "", t or "")  # noqa: E731
+    r.changed = [k for k in after if squash(after[k]) != squash(before.get(k))]
     r.followed, r.out_of_scope, r.note = _judge(instruction, before, after, r.changed)
     r.final_ok, r.final_blocks = last["check"]["ok"], _blocks(last["check"])
     r.reasons_covered = _covered(last["check"], ctx)

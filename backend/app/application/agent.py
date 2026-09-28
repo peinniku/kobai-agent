@@ -26,7 +26,7 @@ from app.domain.rules import RequiredReason
 from app.llm.service import LLMService, Mode
 from app.llm.types import LLMError, LLMRequest, LLMResponse, LLMUnavailable, TextPart
 
-PROMPT_VERSION = "10"
+PROMPT_VERSION = "12"
 TASK_DRAFT = "draft"
 TASK_REVISE = "revise"
 
@@ -41,9 +41,10 @@ SYSTEM = """あなたは製造業の購買課のベテラン購買担当です�
 3. 【この案件の見積】にない会社の名前を書かない。
 4. 承認・了承・合意などを、まだ得ていないのに得たように書かない（決裁はこの申請書の後に行う）。
 5. 日本語で書く。【担当者の補足・指示】が中国語・英語などでも、内容を日本語の申請書の文に直して組み込む。補足の文をそのまま写さない。補足にない事情や評価を足さない（弱い理由を強く言い換えない）。
-   例：補足「我们之前在这家公司多次采购」→「同社とはこれまでに複数回の取引実績がある」（○）。「品質や対応面で信頼できる」「多数の実績」（×：補足にない評価・誇張）。
+   補足が事実を述べるだけなら、その事実だけを書く。品質・信頼性などの評価や「多数」「常に」などの誇張を自分で加えない。
+   補足がないときは、取引の実績・過去の使用・社内の事情など、事実の一覧にない事柄を一切書かない。
 6. 事実にも担当者の補足にもない判断は書かず、「【理由を書いてください】」と書く。
-7. 【担当者の補足・指示】は、判断の要る理由の材料として必ず使う。どの条文の理由かが書かれていなくても、内容が当てはまる欄（「判断の根拠は事実にない」と示した欄）に、事実と組み合わせて書く（例：取引実績がある、既設の機種とそろえる、急ぎの事情がある）。
+7. 【担当者の補足・指示】は、判断の要る理由の材料として必ず使う。どの条文の理由かが書かれていなくても、内容が当てはまる欄（「判断の根拠は事実にない」と示した欄）に、事実と組み合わせて書く。
 
 ## 書き方
 - だ・である調。前置き・見出し・締めの挨拶・「AI として」の断りは書かない。
@@ -54,9 +55,12 @@ SYSTEM = """あなたは製造業の購買課のベテラン購買担当です�
 - 「システムの推薦と同じ」は書かない（決裁者は申請書の要約で分かる）。推薦と異なる選択のときは、最初の文を「システムの推薦とは異なるが、〇〇に発注する。」とする。
 - 決め手は 1〜2 つに絞る。予算内・納期に間に合うは、ほかの見積も満たしているなら決め手として並べず、条件を満たすことを短く添える。見積が 1 社だけなら「最も安い」「最も早い」とは書かない。
 - 非選定理由は必ず結論まで書く（「〜ため選定しなかった」または【書く欄】に示した結び）。事実を並べて終えない。
-- 評価の言葉（「問題ない」「総合的に判断して」「問題なく対応可能」など）で締めない。事実の数字で言うか、書かない。
-- 記入欄「【理由を書いてください】」の前には事実だけを書く。「〜に伴う」「〜のため」などの推測を書かない。
-- 担当者の補足は、当てはまる欄に 1 回だけ書く（選定理由の末尾に付け足さない）。判断の要る理由の欄では、事実の側の根拠（例：規程を満たす見積の最安である）と補足を組み合わせて 1 つの理由にする。補足の内容には根拠の番号を付けない。
+- 評価の言葉（「問題ない」「問題なく」「確実に」「総合的に判断して」「後述する」など）を使わない。事実の数字で言うか、書かない。
+- 選定理由では、ほかの会社を選ばない理由を繰り返さない（見かけの価格に一言触れるまで）。それは非選定理由の欄に書く。
+- 退ける会社に有利な点（選定先より安い・早い・評価が高い）があれば、非選定理由でそれに触れてから退ける（何を諦めたかを隠さない）。
+- 欄の見出し（「第7条2項の理由」など）を本文の書き出しで繰り返さない。
+- 記入欄「【理由を書いてください】」の前には事実だけを書く。「〜に伴う」「〜のため」などの推測を書かない。記入欄はその欄の最後の文に置き、根拠の番号は記入欄の前に付ける。
+- 担当者の補足は、当てはまる欄に 1 回だけ書く（選定理由の末尾に付け足さない）。判断の要る理由の欄では、事実の側の根拠（例：規程を満たす見積の最安である、依頼数量あたりの費用はほかの見積の方が高い）と補足をつなぎ、「〜であるが、〜であり、〜のため、同社に発注する」と結論まで 1 つの理由にする（事実と補足を並べるだけにしない）。補足の内容には根拠の番号を付けない。
 - 用語は「規程」「希望納期」「総調達コスト」を使う（「規定」「希望日時」は使わない）。
 - 【担当者の補足・指示】で文体・長さ・順序の指定があれば、ここに書いた既定よりそちらに従う。「簡潔に」「短く」なら、要点を残して文と語を削り、全体の文字数を必ず減らす。
 
@@ -65,13 +69,13 @@ SYSTEM = """あなたは製造業の購買課のベテラン購買担当です�
 【例の担当者の補足】这家公司的鞋我们工厂一直在用，换尺码很快
 【例の出力】
 <<selection_reason>>
-東和セーフティに発注する。依頼は納期優先で、11 月の新ライン立ち上げに合わせて増員分をそろえる必要があるところ、同社の着荷予定は 10/30（金）と希望納期 11/6（金）の 5 営業日前で、規程を満たす見積のうち最も早い[[E1]][[E3]][[E6]]。総調達コストは 488,000円で、予算内に収まる[[E5]][[E7]]。北斗商会は見積書の金額こそ 452,000円と最も低いが、必須条件の耐油底オプションと送料を加えると 498,000円となり、実際には選定先より高い[[E12]]。なお、同社の製品は当工場で継続して使用しており、サイズ交換への対応も早い。
+東和セーフティに発注する。依頼は納期優先で、11 月の新ライン立ち上げに合わせて増員分をそろえる必要があるところ、同社の着荷予定は 10/30（金）と希望納期 11/6（金）の 5 営業日前で、規程を満たす見積のうち最も早い[[E1]][[E3]][[E6]]。総調達コストは 488,000円で、予算内に収まる[[E5]][[E7]]。北斗商会は見積書の金額こそ 452,000円と最も低いが、必須条件の耐油底オプションと送料を加えると 498,000円となり、実際には選定先より高い[[E12]]。
 <<non_selection:Q-2>>
 丸三産業は総調達コストが最も安いが、着荷が選定先より 4 営業日遅く、新ライン立ち上げに向けた納期優先の依頼に対して余裕が小さいため選定しなかった[[E10]]。
 <<non_selection:Q-3>>
 北斗商会は、必須条件のオプションと送料を含めると選定先より 10,000円（2.0%）高く、着荷も早くないため選定しなかった[[E13]]。
 <<special:A13-3>>
-規程を満たす見積の最安は丸三産業の 476,000円で、選定先はこれより 12,000円（2.5%）高い[[E8]]。依頼は納期優先であり、4 営業日早く着く選定先を選ぶことで立ち上げまでの余裕を確保できるため、この差額は許容できると判断した[[E1]][[E10]]。
+規程を満たす見積の最安は丸三産業の 476,000円で、選定先はこれより 12,000円（2.5%）高い[[E8]]。依頼は納期優先であり、4 営業日早く着く選定先を選ぶことで立ち上げまでの余裕を確保できる[[E1]][[E10]]。加えて、同社の安全靴は当工場で使い続けており、サイズ交換への対応も早いため、この差額は許容できると判断した。
 
 ## 出力の形（この形だけで出力する）
 <<selection_reason>>
@@ -113,7 +117,7 @@ def parse_body(text: str, base: ApplicationBody | None = None) -> ApplicationBod
         if key == "selection_reason":
             body.selection_reason = content
         elif key.startswith("non_selection."):
-            body.non_selection[key.split(".", 1)[1]] = content
+            body.non_selection[key.split(".", 1)[1]] = _conclude(content)
         else:
             body.special_reasons[key.split(".", 1)[1]] = content
     return body
@@ -124,6 +128,9 @@ _WRAPPED_HOLE = re.compile(r"\[+(【[^】]*】)\]+")
 
 _BARE_TAME = re.compile(r"ため((?:\s*\[\[F\d+\]\])*)。")
 _MERGED_CITES = re.compile(r"\[\[F\d+(?:\]\[F\d+)+\]\]")
+# 括弧の欠けた引用（[[F8] ・ [F8]]）
+_HALF_CITE = re.compile(r"\[?\[(F\d+)\]\]?")
+_HOLE_THEN_CITES = re.compile(r"(【[^】]*】)((?:\[\[F\d+\]\])+)")
 
 
 def _split_cites(m: re.Match[str]) -> str:
@@ -134,7 +141,22 @@ def _tidy(text: str) -> str:
     """書式の崩れを直す：記入欄を引用の括弧で包む（[【…】]）、番号をまとめた引用（[[F1][F4]]）、
     「〜ため。」で終わる文（→「〜ためである。」）。"""
     text = _MERGED_CITES.sub(_split_cites, _WRAPPED_HOLE.sub(r"\1", text))
+    text = _HALF_CITE.sub(r"[[\1]]", text)
+    text = _HOLE_THEN_CITES.sub(r"\2\1", text)
     return _BARE_TAME.sub(r"ためである\1。", text).strip()
+
+
+_CONCLUDED = re.compile(
+    r"選定しなかった|選定の対象としなかった|理由のとおり|選べない|選定できない|【"
+)
+_OPEN_END = re.compile(r"(い|る|ない|である)((?:\[\[F\d+\]\])*)。$")
+
+
+def _conclude(text: str) -> str:
+    """非選定理由が事実だけで終わっていたら（「〜高い。」）、「〜ため選定しなかった。」で結ぶ。"""
+    if _CONCLUDED.search(text):
+        return text
+    return _OPEN_END.sub(r"\1ため選定しなかった\2。", text)
 
 
 class SectionStream:
@@ -213,11 +235,22 @@ class DraftContext:
                     and any(r.code == "A13-3" for r in self.required)
                     and "A13-3" not in self.sheet.factual_reasons
                 )  # fmt: skip
+                # 退ける会社の有利な点（選定先より安い・早い）。決裁者が知りたい「何を諦めたか」
+                plus = [
+                    f.id for f in self.sheet.facts
+                    if f.quote_id == qid and f.key.startswith(f"{qid}.vs_chosen.")
+                    and ("安い" in f.text or "早い" in f.text)
+                ]  # fmt: skip
                 if basis:
-                    note = f"（決め手の事実：{'・'.join(basis)}）"
+                    note = f"（決め手の事実：{'・'.join(basis)}"
+                    note += f"。有利な点 {'・'.join(plus)} にも触れてから退ける）" if plus else "）"
                 elif same_judgment:
                     # 最安を選ばない判断は第 13 条 3 項の欄で 1 回だけ書く（記入欄を 2 つにしない）
-                    note = "（決め手は第13条3項の理由と同じ：事実の差を書き「第13条3項の理由のとおり選定しなかった」と結ぶ。記入欄は置かない）"
+                    note = (
+                        "（決め手は第13条3項の理由と同じ：有利な点"
+                        + (f"（{'・'.join(plus)}）" if plus else "")
+                        + "を書き「第13条3項の理由のとおり選定しなかった」と結ぶ。記入欄は置かない）"
+                    )
                 else:
                     note = (
                         "（事実には決め手がない：事実の差を書いて【理由を書いてください】を残す）"
@@ -228,6 +261,10 @@ class DraftContext:
                 f.id for key in _REASON_KEYS.get(r.code, ()) if (f := self.sheet.by_key(key))
             )
             cite = f"必ず {need} を引用。" if need else ""
+            if r.code == "A14" and (
+                per := [f.id for f in self.sheet.facts if f.key.endswith(".per_needed")]
+            ):
+                cite += f"使える事実：依頼数量あたりの費用 {'・'.join(per)}（ほかの見積の方が高ければ、それを根拠にする）。"
             how = (
                 "事実から書ける"
                 if r.code in self.sheet.factual_reasons
@@ -352,18 +389,28 @@ async def _stream_text(
                 yield {"type": "delta", "section": section, "text": text}
 
 
-def _fix_prompt(ctx: DraftContext, body: ApplicationBody, result: CheckResult) -> str:
+def _fix_prompt(
+    ctx: DraftContext, body: ApplicationBody, result: CheckResult, note: str | None = None
+) -> str:
+    """検証の指摘を渡して直させる。担当者の補足（note）があれば、記入欄もその補足で埋めさせる。"""
     issues = "\n".join(
         f"- 欄 {i.section}：{i.message}"
         + (f"（該当：{i.span}）" if i.span else "")
         + (f" 近い事実 → {i.hint}" if i.hint else "")
         for i in result.blocking
-        if not (i.kind == "reason" and PLACEHOLDER in (i.span or ""))
+        if note or not (i.kind == "reason" and PLACEHOLDER in (i.span or ""))
+    )
+    extra = (
+        f"\n【担当者の補足・指示】\n{note}\n記入欄「{PLACEHOLDER}」は、この補足と事実の一覧の根拠を"
+        "つないだ日本語の理由の文に置き換える。補足は言い換えるだけにし、補足に書かれていない評価"
+        "（品質・対応・信頼・問題がない等）を一切足さない。\n"
+        if note
+        else ""
     )
     return (
         ctx.context_text()
-        + f"\n【いまの申請書】\n{format_body(body)}\n\n【検証の指摘】\n{issues}\n\n"
-        "指摘の箇所だけを事実に合わせて直し、ほかの文は変えずに、全体を同じ形で出力してください。"
+        + f"\n【いまの申請書】\n{format_body(body)}\n\n【検証の指摘】\n{issues}\n{extra}\n"
+        "指摘の箇所だけを直し、ほかの文は変えずに、全体を同じ形で出力してください。"
     )
 
 
@@ -380,11 +427,16 @@ async def draft(
     reasons = "、".join(f"{r.article}（{r.label}）" for r in ctx.required)
     yield {"type": "step", "id": "reasons", "status": "done",
            "label": f"必要な理由：{reasons}" if reasons else "規程が求める特別な理由はありません"}  # fmt: skip
-    user = ctx.context_text() + (
-        f"\n【担当者の補足・指示】\n{instruction.strip()}\n"
-        if instruction and instruction.strip()
-        else ""
-    )
+    user = ctx.context_text()
+    if instruction and instruction.strip():
+        user += f"\n【担当者の補足・指示】\n{instruction.strip()}\n"
+        # 判断の要る理由があれば、補足をどの欄の材料にするかをコードが示す（AI が迷って記入欄を残さないように）
+        if judge := ctx.needs_judgment():
+            arts = "・".join(r.article for r in judge)
+            user += (
+                f"（この補足は{arts}の理由の材料。その欄に、事実の側の根拠と補足をつないだ理由の文を書く。"
+                "補足が理由として弱く見えても記入欄は残さず、補足の範囲で書く）\n"
+            )
     responses: list[LLMResponse] = []
     yield {"type": "step", "id": "write", "status": "running", "label": "下書きを書いています"}
     try:
@@ -415,6 +467,12 @@ async def draft(
         return
     body = parse_body(_translate(ctx, str(responses[-1].data.get("text", ""))))
     yield {"type": "step", "id": "write", "status": "done", "label": "下書きを書きました"}
+    # 補足がないのに、取引の実績・過去の使用など事実にない関係を書いたら、その文を削る（盲評価で見つかった作りごと）
+    if not (instruction and instruction.strip()):
+        dropped = _drop_unfounded(body, ctx.sheet)
+        if dropped:
+            yield {"type": "step", "id": "unfounded", "status": "done",
+                   "label": f"事実にない記述を {dropped} 文削りました（取引実績など。補足で渡せば書けます）"}  # fmt: skip
     # 判断の要る理由は、担当者が指示で渡していなければ、AI の文がどうであれ記入欄を残す
     if not (instruction and instruction.strip()):
         added = [r for r in ctx.needs_judgment()
@@ -428,7 +486,13 @@ async def draft(
     yield {"type": "check", "result": result.model_dump()}
 
     # 人の判断が要る理由の記入欄は、AI が直すものではない（担当者が書く）。それ以外の指摘だけ直させる
-    waiting = [i for i in result.blocking if i.kind == "reason" and PLACEHOLDER in (i.span or "")]
+    # 担当者が補足を渡していれば、記入欄は AI が補足で埋める対象（渡していなければ担当者が書く）
+    note = instruction.strip() if instruction and instruction.strip() else None
+    waiting = (
+        []
+        if note
+        else [i for i in result.blocking if i.kind == "reason" and PLACEHOLDER in (i.span or "")]
+    )
     if waiting:
         yield {"type": "step", "id": "human", "status": "done",
                "label": f"人の判断が要る理由は、記入欄を残しました（{len(waiting)} か所）"}  # fmt: skip
@@ -444,7 +508,7 @@ async def draft(
             fixed: LLMResponse | None = None
             async for x in _stream_text(
                 llm,
-                _request(ctx, TASK_REVISE, _fix_prompt(ctx, body, result), settings),
+                _request(ctx, TASK_REVISE, _fix_prompt(ctx, body, result, note), settings),
                 mode,
                 record,
                 ctx,
@@ -455,6 +519,9 @@ async def draft(
             assert fixed is not None
             responses.append(fixed)
             body2 = parse_body(_translate(ctx, str(fixed.data.get("text", ""))), base=body)
+            if note and (back := _keep_praise_out(body2, body, ctx.sheet, note)):
+                yield {"type": "step", "id": "praise", "status": "done",
+                       "label": "補足にない評価が入ったので、" + "・".join(back) + " は記入欄に戻しました"}  # fmt: skip
             result2 = _check(ctx, body2)
             if len(result2.blocking) < len(result.blocking):
                 body, result = body2, result2
@@ -540,6 +607,55 @@ async def revise(
         "check": result.model_dump(),
         "usage": _usage(responses),
     }
+
+
+# 補足で記入欄を埋めたとき、補足にも事実にもない評価の言葉が入ったら、その欄は記入欄に戻す（誇張より空欄）
+_PRAISE = re.compile(
+    r"問題なく|問題がない|問題ない|信頼|安定|良好|迅速|確実|高品質|品質が|実績が豊富|定評"
+)
+
+
+def _keep_praise_out(
+    body: ApplicationBody, fixed_from: ApplicationBody, sheet: FactSheet, note: str
+) -> list[str]:
+    """fixed_from（直す前）で記入欄だった欄に、根拠のない評価語が入っていたら直す前の文に戻す。"""
+    facts = "".join(f.text for f in sheet.facts) + note
+    back = []
+    for key, old in fixed_from.special_reasons.items():
+        new = body.special_reasons.get(key, "")
+        if PLACEHOLDER in old and (m := _PRAISE.search(new)) and m.group(0) not in facts:
+            body.special_reasons[key] = old
+            back.append(key)
+    return back
+
+
+_UNFOUNDED = re.compile(
+    r"取引実績|取引の実績|取引関係|使用実績|継続して使用|使い続けて|付き合い|信頼関係"
+)
+
+
+def _drop_unfounded(body: ApplicationBody, sheet: FactSheet) -> int:
+    """事実の一覧にない「取引実績」などの文を本文から除く。除いた文の数を返す。"""
+    facts = "".join(f.text for f in sheet.facts)
+    n = 0
+
+    def clean(text: str) -> str:
+        nonlocal n
+        keep = []
+        for sent in re.split(r"(?<=。)", text):
+            m = _UNFOUNDED.search(sent)
+            if m and m.group(0) not in facts:
+                n += 1
+                continue
+            keep.append(sent)
+        return "".join(keep).strip()
+
+    body.selection_reason = clean(body.selection_reason)
+    for k in body.non_selection:
+        body.non_selection[k] = clean(body.non_selection[k])
+    for k in body.special_reasons:
+        body.special_reasons[k] = clean(body.special_reasons[k])
+    return n
 
 
 # 画面の定番の指示（frontend の DEFAULT_CHIPS）。理由の中身を渡さない、文体・長さ・順序の指示

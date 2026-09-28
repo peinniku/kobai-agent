@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = Field(
         default=None, validation_alias=AliasChoices("KOBAI_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY")
     )
+    deepseek_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "KOBAI_DEEPSEEK_API_KEY", "DEEPSEEK_API_KEY", "DEEP_SEEK_API_KEY"
+        ),
+    )
     # 1 日（東京）の実 API 呼び出しの上限額（推定、円）。超えたら記録済みの応答だけで動く
     llm_daily_budget_jpy: float = 100.0
     llm_timeout_s: float = 120.0

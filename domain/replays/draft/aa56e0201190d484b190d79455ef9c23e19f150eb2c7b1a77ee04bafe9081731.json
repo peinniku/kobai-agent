@@ -1,0 +1,24 @@
+{
+  "key": "aa56e0201190d484b190d79455ef9c23e19f150eb2c7b1a77ee04bafe9081731",
+  "task": "draft",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "12",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T10:27:26+00:00",
+  "meta": {
+    "case": "REQ-2026-0512",
+    "scenario": "draft-alt",
+    "quote": "Q-0512-03"
+  },
+  "usage": {
+    "input_tokens": 3387,
+    "output_tokens": 296
+  },
+  "latency_ms": 3284,
+  "cost_jpy": 0.2634,
+  "response": {
+    "text": "<<selection_reason>>\nシステムの推薦とは異なるが、グローバルテックサプライ合同会社に発注する[[F9]]。依頼は納期優先で、10月末の配属に間に合わせる必要があるところ[[F1]][[F4]]、同社の総調達コストは 2,130,000円で予算内に収まり[[F6]][[F8]]、希望納期 10/23（金）の 3 営業日前の 10/20（火）に着荷予定で間に合う[[F7]]。\n<<non_selection:Q-0512-01>>\nアオバ情報システムは着荷が選定先より 2 営業日早いものの、総調達コストは選定先より 90,000円（4.2%）高い[[F13]][[F14]]。【理由を書いてください】\n<<non_selection:Q-0512-02>>\nテクノリンクは着荷が選定先より 2 営業日早い一方で、総調達コストは予算を 40,000円 超え、選定先より 210,000円（9.9%）高いため選定しなかった[[F18]][[F20]][[F22]]。"
+  }
+}

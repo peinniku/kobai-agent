@@ -1,0 +1,24 @@
+{
+  "key": "9cf31e5a54099cba0618dbaffc26958c4a2fa66fa4de1244becada971c1cd676",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "12",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T14:36:30+00:00",
+  "meta": {
+    "case": "REQ-2026-0533",
+    "scenario": "revise",
+    "instruction": "決裁者の差し戻しコメントを反映して直す：選定理由に、必須条件を満たしていることも書き添えてください"
+  },
+  "usage": {
+    "input_tokens": 2956,
+    "output_tokens": 129
+  },
+  "latency_ms": 4280,
+  "cost_jpy": 0.1814,
+  "response": {
+    "text": "<<selection_reason>>\nアオバ情報システムに発注する。依頼はコスト優先であり、必須条件を満たしつつ、総調達コストは 298,000円と予算内に収まる[[F1]][[F3]][[F5]][[F7]]。着荷予定は 9/25（金）で、希望納期 9/30（水）に間に合う[[F6]]。\n<<special:A7-2>>\n見積はアオバ情報の 1 社のみであり[[F9]]、【理由を書いてください】。"
+  }
+}

@@ -2,6 +2,7 @@
 # checked_on が空の行は仮の値。公式の価格表を見て更新する。
 #   Gemini：https://ai.google.dev/gemini-api/docs/pricing
 #   Claude：https://docs.claude.com/en/docs/about-claude/pricing
+#   DeepSeek：https://api-docs.deepseek.com/quick_start/pricing（混む時間帯・キャッシュなしの値。空いている時間は半額）
 # 無料枠で呼んだ場合も、有料枠ならいくらかかるかの目安として同じ単価で数える。
 models:
   gemini-3.5-flash-lite: {input: 0.30, output: 2.50, checked_on: 2026-09-28}
@@ -9,5 +10,7 @@ models:
   gemini-3.8-flash: {input: 0.75, output: 3.75, checked_on: 2026-09-28}
   gemini-2.5-flash-lite: {input: 0.10, output: 0.40, checked_on: 2026-09-28}
   gemini-2.5-flash: {input: 0.30, output: 2.50, checked_on: 2026-09-28}
+  deepseek-flash: {input: 0.30, output: 1.20, checked_on: 2026-09-28}
+  deepseek-v4-pro: {input: 1.32, output: 3.96, checked_on: 2026-09-28}
   claude-haiku-4-5: {input: 1.00, output: 5.00, checked_on: }
   claude-sonnet-5: {input: 3.00, output: 15.00, checked_on: }

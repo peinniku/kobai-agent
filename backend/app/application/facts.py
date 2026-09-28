@@ -216,7 +216,11 @@ def build_facts(c: CaseInput, ev: CaseEvaluation) -> FactSheet:
     chosen = ev.quotes.get(ev.chosen) if ev.chosen else None
 
     label = "納期優先" if ev.recommendation.priority == "delivery" else "コスト優先"
-    sheet.add("priority", f"依頼の優先条件：{label}（{'、'.join(req.priorities) or '指定なし'}）")
+    sheet.add(
+        "priority",
+        f"依頼の優先条件：{label}"
+        + (f"（依頼書：{'、'.join(req.priorities)}）" if req.priorities else ""),
+    )
     sheet.add(
         "request",
         f"依頼：{req.quantity:,} {req.unit}、予算 {yen(req.budget_amount)}、希望納期 {md(req.desired_date)}",
@@ -242,6 +246,24 @@ def build_facts(c: CaseInput, ev: CaseEvaluation) -> FactSheet:
             sheet.add("chosen.recommended", "選定先はシステムの推薦と同じ")
         else:
             sheet.add("chosen.not_recommended", "選定先はシステムの推薦と異なる（担当者の判断）")
+
+    # 第 14 条（標準単価の 120% 超）のとき：依頼数量あたりの費用を見積ごとに並べる（担当者が理由を書く材料）
+    if (
+        chosen is not None
+        and chosen.findings.get("R-B4")
+        and chosen.findings["R-B4"].result == "warn"
+    ):
+        for e in ev.quotes.values():
+            if e.total is not None and (e.eligible or e.quote_id == chosen.quote_id):
+                key = "chosen" if e.quote_id == chosen.quote_id else e.quote_id
+                per = e.total / req.quantity
+                sheet.add(
+                    f"{key}.per_needed",
+                    f"{sheet.suppliers[e.quote_id]}の、依頼数量 {req.quantity:,} {req.unit}あたりの費用は"
+                    f" 1 {req.unit} {per:,.1f}円（総調達コスト {yen(e.total)}÷{req.quantity:,}）",
+                    e.quote_id,
+                    "cost",
+                )
 
     # 最安（規程を満たす見積のうち総調達コストが最も低いもの）
     cheapest_id = ev.recommendation.cheapest_quote_id

@@ -1,0 +1,24 @@
+{
+  "key": "d7917759e30ad226f53ba0665b59cfc6eba16baf4da672218ecaf012a35d39a8",
+  "task": "draft",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "12",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T14:35:55+00:00",
+  "meta": {
+    "case": "REQ-2026-0533",
+    "scenario": "draft-hint",
+    "quote": "Q-0533-01"
+  },
+  "usage": {
+    "input_tokens": 2823,
+    "output_tokens": 171
+  },
+  "latency_ms": 4970,
+  "cost_jpy": 0.1912,
+  "response": {
+    "text": "<<selection_reason>>\nアオバ情報システムに発注する。依頼はコスト優先であり、同社の総調達コストは 298,000円と予算内に収まる[[F1]][[F5]][[F7]]。着荷予定は 9/25（金）と希望納期 9/30（水）の 3 営業日前であり、納期にも間に合う[[F2]][[F6]]。\n<<special:A7-2>>\n有効な見積は 1 社のみであり、規程で求められる 2 社以上の見積を満たさない[[F9]]。既設の同型モニターと機種をそろえる必要があり、この機種を扱う取引先がほかにないため、同社に発注する。"
+  }
+}

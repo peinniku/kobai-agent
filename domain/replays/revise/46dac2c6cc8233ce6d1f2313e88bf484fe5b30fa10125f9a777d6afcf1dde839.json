@@ -1,0 +1,24 @@
+{
+  "key": "46dac2c6cc8233ce6d1f2313e88bf484fe5b30fa10125f9a777d6afcf1dde839",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "12",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T10:34:19+00:00",
+  "meta": {
+    "case": "REQ-2026-0536",
+    "scenario": "revise",
+    "instruction": "簡潔に"
+  },
+  "usage": {
+    "input_tokens": 3406,
+    "output_tokens": 162
+  },
+  "latency_ms": 3267,
+  "cost_jpy": 0.214,
+  "response": {
+    "text": "<<selection_reason>>\nアオバ情報システムに発注する。依頼はコスト優先で[[F1]]、総調達コストは 357,600円で予算内に収まり[[F6]][[F8]]、着荷予定は 10/14（水）と希望納期に間に合う[[F2]][[F7]]。\n<<non_selection:Q-0536-02>>\nミナト電機商事株式会社は選定先より 12,600円（3.7%）安いが[[F14]]、納期遵守率が基準の 85% 未満であるため選定しなかった[[F10]][[F13]]。"
+  }
+}

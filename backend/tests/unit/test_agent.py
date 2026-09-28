@@ -79,6 +79,17 @@ async def _run(
     return [e async for e in draft(ctx, instruction=None, llm=llm, settings=_settings(tmp))], fake
 
 
+async def _run_with(
+    ctx: DraftContext, respond: Any, tmp: Path, instruction: str
+) -> tuple[list[dict[str, Any]], FakeProvider]:
+    fake = FakeProvider(respond)
+    llm = LLMService(_settings(tmp), MemoryCallStore(), live=lambda _m: fake)
+    events = [
+        e async for e in draft(ctx, instruction=instruction, llm=llm, settings=_settings(tmp))
+    ]
+    return events, fake
+
+
 async def test_a_wrong_number_is_fixed_once_automatically(tmp_path: Path) -> None:
     ctx = _ctx()
     good = format_body(template_draft(ctx.sheet, ctx.required))
@@ -231,3 +242,61 @@ def test_merged_citations_are_split() -> None:
         "<<selection_reason>>\nコスト優先の依頼であり[[F1][F4]]、予算内に収まる[[F9]]。"
     )
     assert body.selection_reason == "コスト優先の依頼であり[[F1]][[F4]]、予算内に収まる[[F9]]。"
+
+
+def test_a_non_selection_reason_always_reaches_its_conclusion() -> None:
+    body = parse_body("<<non_selection:Q-1>>\n選定先より 86,000円（12.1%）高い[[F14]]。")
+    assert (
+        body.non_selection["Q-1"] == "選定先より 86,000円（12.1%）高いため選定しなかった[[F14]]。"
+    )
+
+
+def test_the_advantages_of_a_rejected_quote_are_pointed_out() -> None:
+    """退ける会社の有利な点（0512 のグローバルテックサプライは 90,000円安い）を書く欄に示す。"""
+    notes = dict(_ctx().sections())
+    assert "有利な点" in notes["non_selection:Q-0512-03"]
+
+
+def test_citations_missing_a_bracket_are_repaired() -> None:
+    body = parse_body(
+        "<<selection_reason>>\n予算内に収まる[[F1]][[F8]。高くなる[F17]]。安い[[F5]]。"
+    )
+    assert body.selection_reason == "予算内に収まる[[F1]][[F8]]。高くなる[[F17]]。安い[[F5]]。"
+
+
+async def test_a_relationship_nobody_mentioned_is_removed(tmp_path: Path) -> None:
+    """補足がないのに「取引実績がある」と書いたら、その文を削る（盲評価で 0512 に作りごとが出た）。"""
+    ctx = _ctx()
+    body = template_draft(ctx.sheet, ctx.required)
+    body.selection_reason += "なお、同社とはこれまでに複数回の取引実績がある。"
+    events, _ = await _run(ctx, lambda _r: {"text": format_body(body)}, tmp_path)
+    assert "取引実績" not in events[-1]["body"]["selection_reason"]
+    assert any(
+        "事実にない記述を 1 文削りました" in e["label"] for e in events if e["type"] == "step"
+    )
+
+
+def test_citations_after_a_blank_move_before_it() -> None:
+    body = parse_body(
+        "<<special:A13-3>>\n依頼はコスト優先であるが、【理由を書いてください】[[F1]]。"
+    )
+    assert (
+        body.special_reasons["A13-3"]
+        == "依頼はコスト優先であるが、[[F1]]【理由を書いてください】。"
+    )
+
+
+async def test_a_blank_filled_with_praise_nobody_gave_goes_back(tmp_path: Path) -> None:
+    """補足「多次采购」で記入欄を埋めさせたとき、「問題なく対応できている」と誇張したら記入欄に戻す。"""
+    ctx = _ctx("REQ-2026-0521")
+    base = template_draft(ctx.sheet, ctx.required)
+    praised = base.model_copy(deep=True)
+    praised.special_reasons["A14"] = (
+        "同社とは何度も取引があり、問題なく対応できているため発注する[[F7]]。"
+    )
+    calls = iter([format_body(base), format_body(praised)])
+    events, _ = await _run_with(
+        ctx, lambda _r: {"text": next(calls)}, tmp_path, "我们之前在这家公司多次采购"
+    )
+    assert "【理由を書いてください】" in events[-1]["body"]["special_reasons"]["A14"]
+    assert any("記入欄に戻しました" in e["label"] for e in events if e["type"] == "step")
