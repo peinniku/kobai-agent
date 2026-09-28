@@ -1846,6 +1846,208 @@
         ]
       }
     },
+    "/api/mail/webhook": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Webhook",
+        "description": "Mailpit の新着の知らせ。本文はメールの要約（ID・Message-ID・差出人）。",
+        "operationId": "webhook_api_mail_webhook_post",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mail/fetch": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Fetch",
+        "description": "今すぐ受信：Mailpit の最近のメールのうち、まだ取り込んでいないものを取り込む。",
+        "operationId": "fetch_api_mail_fetch_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/mail/unrouted": {
+      "get": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Unrouted",
+        "operationId": "unrouted_api_mail_unrouted_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MailOut"
+                  },
+                  "type": "array",
+                  "title": "Response Unrouted Api Mail Unrouted Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/mail/{mail_id}/assign": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Assign",
+        "operationId": "assign_api_mail__mail_id__assign_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mail_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Mail Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_no}/mails": {
+      "get": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Case Mails",
+        "operationId": "case_mails_api_cases__case_no__mails_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MailOut"
+                  },
+                  "title": "Response Case Mails Api Cases  Case No  Mails Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users": {
       "get": {
         "tags": [
@@ -2309,6 +2511,24 @@
           "approver_name"
         ],
         "title": "ApprovalTierOut"
+      },
+      "AssignIn": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "as_quote": {
+            "type": "boolean",
+            "title": "As Quote",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no"
+        ],
+        "title": "AssignIn"
       },
       "Body_upload_documents_api_cases__case_no__documents_post": {
         "properties": {
@@ -3582,6 +3802,19 @@
         ],
         "title": "FactOut"
       },
+      "FetchOut": {
+        "properties": {
+          "received": {
+            "type": "integer",
+            "title": "Received"
+          }
+        },
+        "type": "object",
+        "required": [
+          "received"
+        ],
+        "title": "FetchOut"
+      },
       "FindingOut": {
         "properties": {
           "rule_id": {
@@ -3786,6 +4019,124 @@
           "user"
         ],
         "title": "LoginOut"
+      },
+      "MailOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "case_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case No"
+          },
+          "supplier_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Code"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "from_addr": {
+            "type": "string",
+            "title": "From Addr"
+          },
+          "to_addr": {
+            "type": "string",
+            "title": "To Addr"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "attachments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Attachments"
+          },
+          "reply_to_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To Id"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "direction",
+          "kind",
+          "status",
+          "case_no",
+          "supplier_code",
+          "supplier_name",
+          "from_addr",
+          "to_addr",
+          "subject",
+          "body",
+          "attachments",
+          "reply_to_id",
+          "at"
+        ],
+        "title": "MailOut"
       },
       "MonthlyOut": {
         "properties": {

@@ -53,6 +53,14 @@ class Settings(BaseSettings):
             "KOBAI_DEEPSEEK_API_KEY", "DEEPSEEK_API_KEY", "DEEP_SEEK_API_KEY"
         ),
     )
+    # メール（docs/m5_mail.md）：送信は Mailpit の SMTP、受信は Mailpit の API から。外には出さない
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    mailpit_url: str = "http://localhost:8025"
+    # Mailpit からの新着の知らせ（Webhook）に付ける合言葉。空なら確かめない（開発用）
+    mail_webhook_token: str = ""
+    # 会社のメールの領域。送信元は担当者のアドレス、ここにない差出人のメールだけを受信として扱う
+    mail_domain: str = "asanagi-seimitsu.example.jp"
     # 1 日（東京）の実 API 呼び出しの上限額（推定、円）。超えたら記録済みの応答だけで動く
     llm_daily_budget_jpy: float = 100.0
     llm_timeout_s: float = 120.0

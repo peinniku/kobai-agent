@@ -10,6 +10,7 @@ from app.models.application import (
 from app.models.base import Base
 from app.models.ingest import QuoteDocument, QuoteExtraction
 from app.models.llm import LlmCall
+from app.models.mail import MailMessage
 from app.models.master import (
     ApprovalTier,
     BudgetAccount,
@@ -39,6 +40,7 @@ __all__ = [
     "Category",
     "Department",
     "LlmCall",
+    "MailMessage",
     "Product",
     "PurchaseOrder",
     "QuoteDocument",

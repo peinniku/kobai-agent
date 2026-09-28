@@ -95,7 +95,7 @@ deploy/     Caddy（HTTPS・配信）、PostgreSQL の初期化
 必要なもの：Docker、[uv](https://docs.astral.sh/uv/)、Node.js 24
 
 ```bash
-make db     # PostgreSQL を起動
+make db     # PostgreSQL と Mailpit（手元だけのメールサーバ）を起動
 make api    # API（:8000）。マイグレーションとシードも行う
 make web    # 画面（:5173）
 make test   # テスト
@@ -103,6 +103,8 @@ make lint   # 静的検査
 ```
 
 API の仕様は http://localhost:8000/api/docs で見られます。
+仕入先とのメール（見積依頼・照会・返信）はすべて手元の Mailpit に届き、外には一通も出ません。
+受信箱は http://localhost:8025 で見られます（宛先はすべて `*.example.jp`）。
 
 ## ドキュメント
 

@@ -21,6 +21,19 @@ services:
       retries: 30
     restart: unless-stopped
 
+  # 手元だけのメールサーバ（docs/m5_mail.md §2）。外には一通も出ない。受信箱は http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    environment:
+      MP_MAX_MESSAGES: 2000
+      TZ: Asia/Tokyo
+      # 新着を API に知らせる。全体起動時は api コンテナへ。開発時（API は手元）は make db が
+      # MAIL_WEBHOOK_URL を host.docker.internal:8000 に替える
+      MP_WEBHOOK_URL: ${MAIL_WEBHOOK_URL:-http://api:8000/api/mail/webhook}?token=${KOBAI_MAIL_WEBHOOK_TOKEN:-}
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    restart: unless-stopped
+
   api:
     build: {context: ., dockerfile: backend/Dockerfile}
     environment:
@@ -31,10 +44,14 @@ services:
       KOBAI_LLM_PROVIDER: ${KOBAI_LLM_PROVIDER:-auto}
       KOBAI_LLM_DAILY_BUDGET_JPY: ${KOBAI_LLM_DAILY_BUDGET_JPY:-100}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      KOBAI_SMTP_HOST: mailpit
+      KOBAI_MAILPIT_URL: http://mailpit:8025
+      KOBAI_MAIL_WEBHOOK_TOKEN: ${KOBAI_MAIL_WEBHOOK_TOKEN:-}
     volumes:
       - storage:/app/backend/var/storage
     depends_on:
       db: {condition: service_healthy}
+      mailpit: {condition: service_started}
     restart: unless-stopped
 
   web:
