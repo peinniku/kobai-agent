@@ -110,11 +110,20 @@ function rfqGuide(r: Rfq): Guide | null {
 }
 
 /** いまの状態から、次にやることを 1 文と 1 つの主な操作に。 */
-function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean): Guide | null {
+export type Review = { count: number; open: () => void } | null;
+
+function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review: Review): Guide | null {
   const app = s.app;
   if (!ev || !app) return null;
   const r = ev.recommendation;
   if (r.out_of_scope) return { tone: "warn", text: "この購買は規程の対象外です。設備投資の手続きへ案内し、案件を取り下げます" };
+  if (review && review.count && (!ev.quotes.length || !app.selection.quote_id)) {
+    return {
+      tone: "accent",
+      text: `届いた見積が ${review.count} 件、確認を待っています。読み取った値を原本と見比べて確定すると、比較に入ります`,
+      primary: isBuyer ? { label: "見積を確かめる", icon: <Check className="size-3.5" />, onClick: review.open } : undefined,
+    };
+  }
   if (!ev.quotes.length) return { tone: "neutral", text: "見積の到着を待っています。届いたら「見積の原本」に入れてください" };
   if (!app.selection.quote_id) {
     return {
@@ -176,7 +185,7 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean): Guide 
 const TONE = { neutral: "bg-line-2", accent: "bg-accent", warn: "bg-warn", pass: "bg-pass" } as const;
 
 /** 画面の下に常駐する操作バー：いまやることを 1 文で、主な操作を右に。 */
-export function ActionBar({ ev, s, isBuyer, rfq, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; rfq?: Rfq | null; extra?: ReactNode }) {
+export function ActionBar({ ev, s, isBuyer, rfq, review = null, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; rfq?: Rfq | null; review?: Review; extra?: ReactNode }) {
   const app = s.app;
   if (app?.can_approve && app.status === "pending") {
     return (
@@ -191,7 +200,7 @@ export function ActionBar({ ev, s, isBuyer, rfq, extra }: { ev: Evaluation | und
       </div>
     );
   }
-  const g = rfq ? rfqGuide(rfq) : guide(ev, s, isBuyer);
+  const g = rfq ? rfqGuide(rfq) : guide(ev, s, isBuyer, review);
   if (!g) return null;
   return (
     <div role="region" aria-label="いまやること" className="action-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-panel px-4 py-3 shadow-lift ring-1 ring-line">

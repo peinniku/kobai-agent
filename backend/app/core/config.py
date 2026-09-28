@@ -61,6 +61,10 @@ class Settings(BaseSettings):
     mail_webhook_token: str = ""
     # 会社のメールの領域。送信元は担当者のアドレス、ここにない差出人のメールだけを受信として扱う
     mail_domain: str = "asanagi-seimitsu.example.jp"
+    # 仕入先シミュレータ（docs/m5_mail.md §6）：デモの日付を API から聞き、返信の前に待つ秒数
+    api_url: str = "http://localhost:8000"
+    sim_delay_seconds: int = 10
+    sim_state_path: Path = Path("var/simulator/state.json")
     # 1 日（東京）の実 API 呼び出しの上限額（推定、円）。超えたら記録済みの応答だけで動く
     llm_daily_budget_jpy: float = 100.0
     llm_timeout_s: float = 120.0

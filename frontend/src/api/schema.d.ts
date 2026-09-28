@@ -690,7 +690,7 @@ export interface paths {
         put?: never;
         /**
          * Webhook
-         * @description Mailpit の新着の知らせ。本文はメールの要約（ID・Message-ID・差出人）。
+         * @description Mailpit の新着の知らせ。知らせは取りこぼされうるので、ID ではなく「まだ取り込んでいないもの全部」を取る。
          */
         post: operations["webhook_api_mail_webhook_post"];
         delete?: never;
@@ -710,7 +710,7 @@ export interface paths {
         put?: never;
         /**
          * Fetch
-         * @description 今すぐ受信：Mailpit の最近のメールのうち、まだ取り込んでいないものを取り込む。
+         * @description 今すぐ受信：Webhook が届かなかったときの取り直し。
          */
         post: operations["fetch_api_mail_fetch_post"];
         delete?: never;

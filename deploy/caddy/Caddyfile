@@ -11,6 +11,11 @@
 		-Server
 	}
 
+	# 仕入先シミュレータ（M8 でログイン後だけ開けるようにする）
+	handle /sim/api/* {
+		reverse_proxy simulator:8100
+	}
+
 	handle /api/* {
 		reverse_proxy api:8000 {
 			flush_interval -1

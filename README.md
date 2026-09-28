@@ -98,6 +98,7 @@ deploy/     Caddy（HTTPS・配信）、PostgreSQL の初期化
 make db     # PostgreSQL と Mailpit（手元だけのメールサーバ）を起動
 make api    # API（:8000）。マイグレーションとシードも行う
 make web    # 画面（:5173）
+make sim    # 仕入先シミュレータ（:8100、画面は /simulator）
 make test   # テスト
 make lint   # 静的検査
 ```
@@ -105,6 +106,8 @@ make lint   # 静的検査
 API の仕様は http://localhost:8000/api/docs で見られます。
 仕入先とのメール（見積依頼・照会・返信）はすべて手元の Mailpit に届き、外には一通も出ません。
 受信箱は http://localhost:8025 で見られます（宛先はすべて `*.example.jp`）。
+仕入先の返信は、仕入先シミュレータ（画面の「デモ ＞ 仕入先シミュレータ」）が代わりに書きます。
+自動の仕入先は 10 秒後に返信し、その間に「止めて手で返す」で手動に切り替えられます。
 
 ## ドキュメント
 

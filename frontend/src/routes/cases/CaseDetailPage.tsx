@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, ChevronLeft, type LucideIcon, Package, Wallet } from "lucide-react";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { Schemas } from "@/api/client";
 import { useCrumbs } from "@/components/shell/crumbs";
@@ -105,6 +105,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const quotes = useQuery(q.quotes(caseNo));
   const session = useApplicationSession(caseNo);
   const { user } = useAuth();
+  const navigate = useNavigate();
   const canAct = user?.role === "buyer";
   const [expanded, setExpanded] = useState(() => openApplication || readExpanded());
   const [tabPicked, setTab] = useState<"compare" | "application">(openApplication ? "application" : "compare");
@@ -151,8 +152,14 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const canEditCase = canEditQuotes && ["comparing", "drafting", "returned"].includes(c.status);
   const inboxFirst = (quotes.data ?? []).some((r) => r.status === "reading" || r.status === "review");
   const stage = stageOf(c.status, session.app?.status);
-  const hasPane = inRfq ? Boolean(ev.data) : Boolean(ev.data && ev.data.quotes.length && !ev.data.recommendation.out_of_scope);
-  const showMail = inRfq || (paneTab === "mail" && rfq.mails.length > 0);
+  const hasQuotes = Boolean(ev.data?.quotes.length);
+  const hasPane = Boolean(ev.data && !ev.data.recommendation.out_of_scope && (inRfq || hasQuotes || rfq.mails.length > 0));
+  // 比較できる見積がまだないあいだは、右はメール（届いた返信を見られるように）
+  const showMail = inRfq || !hasQuotes || (paneTab === "mail" && rfq.mails.length > 0);
+  const toReview = (quotes.data ?? []).filter((r) => r.status === "review");
+  const review = canEditQuotes && toReview.length
+    ? { count: toReview.length, open: () => void navigate({ to: "/cases/$caseNo/quotes/$key", params: { caseNo: c.case_no, key: toReview[0]!.key } }) }
+    : null;
   const wide = expanded && hasPane && !showMail;
 
   const compare = ev.isPending ? (
@@ -164,7 +171,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
       {/* 読み取り中・確認待ちの原本があれば、次にやることとして一番上に */}
       {inRfq && <RfqCandidates r={rfq} />}
       {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
-      {!(inRfq && !ev.data.quotes.length) && <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />}
+      {(ev.data.quotes.length > 0 || ev.data.recommendation.out_of_scope) && <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />}
       {ev.data.quotes.length > 0 ? (
         <QuoteTable ev={ev.data} caseNo={c.case_no} canEdit={canEditCase} />
       ) : (
@@ -219,7 +226,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
                 onClick={() => setTab(t)}
                 className={cx("h-8 rounded-md text-sm font-medium transition-colors duration-150", tab === t ? "bg-panel text-ink shadow-card" : "text-ink-2")}
               >
-                {t === "compare" ? (inRfq ? "依頼先" : "比較・選定") : inRfq ? "メール" : "申請書"}
+                {t === "compare" ? (inRfq ? "依頼先" : "比較・選定") : showMail ? "メール" : "申請書"}
               </button>
             ))}
           </div>
@@ -251,7 +258,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
               )}
             >
               {showMail ? (
-                <MailPane r={rfq} header={inRfq ? undefined : <PaneTabs value="mail" onChange={setPaneTab} mails={rfq.mails.length} />} />
+                <MailPane r={rfq} header={inRfq || !hasQuotes ? undefined : <PaneTabs value="mail" onChange={setPaneTab} mails={rfq.mails.length} />} />
               ) : (
                 <div className="flex h-full min-h-0 flex-col">
                   {rfq.mails.length > 0 && (
@@ -269,7 +276,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
         </div>
 
         <div className="sticky bottom-3 z-20 mt-auto">
-          <ActionBar ev={ev.data} s={session} isBuyer={canAct} rfq={inRfq ? rfq : null} />
+          <ActionBar ev={ev.data} s={session} isBuyer={canAct} rfq={inRfq ? rfq : null} review={review} />
         </div>
       </div>
     </HighlightProvider>

@@ -185,7 +185,7 @@ async def send(
             transport.Outgoing(
                 from_name=f"{buyer.name}（{company}）", from_addr=buyer.email,
                 to_name=s.contact_name, to_addr=s.contact_email,
-                subject=m.subject, body=m.body, case_no=case.case_no,
+                subject=m.subject, body=m.body, case_no=case.case_no, kind="rfq",
             ),
             settings.mail_domain,
         )  # fmt: skip
@@ -211,9 +211,9 @@ async def send(
 
 
 async def mark_answered(
-    db: AsyncSession, case: Case, supplier_code: str, mail: MailMessage
+    db: AsyncSession, case: Case, supplier_code: str, mail: MailMessage, *, declined: bool = False
 ) -> None:
-    """見積の返信が来た依頼に印を付ける。全社から返ったら「確認・比較中」へ。"""
+    """見積の返信（または辞退）が来た依頼に印を付ける。全社から返ったら「確認・比較中」へ。"""
     rfq = await db.scalar(
         select(Rfq)
         .where(Rfq.case_id == case.id, Rfq.supplier_code == supplier_code,
@@ -224,6 +224,7 @@ async def mark_answered(
         return
     rfq.answered_at = mail.sent_at or now()
     rfq.answer_mail_id = mail.id
+    rfq.declined = declined
     await db.flush()
     open_ = await db.scalar(
         select(Rfq.id).where(Rfq.case_id == case.id, Rfq.answered_at.is_(None),

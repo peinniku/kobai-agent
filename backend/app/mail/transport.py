@@ -27,6 +27,7 @@ class Outgoing:
     body: str
     case_no: str
     in_reply_to: str | None = None
+    kind: str | None = None  # rfq / inquiry（仕入先シミュレータが何への返信かを知るため）
 
 
 def build(mail: Outgoing, domain: str) -> EmailMessage:
@@ -37,6 +38,8 @@ def build(mail: Outgoing, domain: str) -> EmailMessage:
     msg["Date"] = format_datetime(datetime.now(UTC))
     msg["Message-ID"] = make_msgid(domain=domain)
     msg["X-Kobai-Case"] = mail.case_no
+    if mail.kind:
+        msg["X-Kobai-Kind"] = mail.kind
     if mail.in_reply_to:
         msg["In-Reply-To"] = mail.in_reply_to
         msg["References"] = mail.in_reply_to

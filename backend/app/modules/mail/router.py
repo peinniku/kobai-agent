@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 from datetime import date, datetime
 from functools import cache
 from typing import Any
@@ -35,6 +37,7 @@ from app.modules.auth.deps import CurrentUser, Db
 from app.modules.cases.router import visible_cases
 
 router = APIRouter(prefix="/api", tags=["mail"])
+log = logging.getLogger("kobai.mail")
 
 
 class MailOut(BaseModel):
@@ -92,69 +95,82 @@ async def _out(db: Db, mails: list[MailMessage]) -> list[MailOut]:
     ]
 
 
-async def _take(mailpit_ids: list[str]) -> list[intake.Received]:
-    """Mailpit の ID ごとに原文を取り、取り込む。読み取りは呼び出し側で裏にかける。"""
+RESYNC_SECONDS = 3.0  # Webhook の後、もう一度見るまでの秒数
+_sync_lock = asyncio.Lock()  # 同じメールを 2 か所から同時に取り込まないように
+
+
+async def _sync() -> list[intake.Received]:
+    """Mailpit の最近のメールのうち、まだ取り込んでいないものを取り込む。"""
     settings = get_settings()
     mp = Mailpit(settings)
-    got = []
-    async with get_sessionmaker()() as db:
-        for mid in mailpit_ids:
-            raw = await mp.raw(mid)
-            if r := await intake.intake(db, raw, settings=settings, mailpit_id=mid):
-                got.append(r)
-        await db.commit()
-        return got
+    async with _sync_lock:
+        recent = await mp.recent()
+        got = []
+        async with get_sessionmaker()() as db:
+            known = set((await db.scalars(select(MailMessage.message_id))).all())
+            for s in recent:
+                mid = f"<{s.message_id.strip('<>')}>"
+                if (
+                    not s.message_id
+                    or mid in known
+                    or s.from_addr.lower().endswith("@" + settings.mail_domain)
+                ):
+                    continue
+                if r := await intake.intake(
+                    db, await mp.raw(s.id), settings=settings, mailpit_id=s.id
+                ):
+                    got.append(r)
+            await db.commit()
+            cases = {c.id: c.case_no for c in (await db.scalars(select(Case))).all()}
+    for r in got:
+        r.case_no = cases.get(r.mail.case_id) if r.mail.case_id else None
+    return got
 
 
-def _read_later(
-    background: BackgroundTasks, got: list[intake.Received], cases: dict[int, str]
-) -> None:
+async def _read(got: list[intake.Received]) -> None:
     settings = get_settings()
     for r in got:
-        if r.mail.case_id and r.quote_keys:
+        if r.case_no:
             for key in r.quote_keys:
-                background.add_task(ingest.read_in_background, cases[r.mail.case_id], key, settings)
+                await ingest.read_in_background(r.case_no, key, settings)
 
 
-async def _case_nos() -> dict[int, str]:
-    async with get_sessionmaker()() as db:
-        return {c.id: c.case_no for c in (await db.scalars(select(Case))).all()}
+async def _sync_and_read(delay: float = 0) -> None:
+    """Webhook の後：取り込んで読み取る。Mailpit は続けて届いたメールの知らせをまとめることがあるので、
+    少し待ってもう一度見る。"""
+    if delay:
+        await asyncio.sleep(delay)
+    try:
+        await _read(await _sync())
+    except httpx.HTTPError:
+        log.warning("Mailpit につながらず、受信できませんでした")
 
 
 @router.post("/mail/webhook", status_code=status.HTTP_204_NO_CONTENT)
 async def webhook(request: Request, background: BackgroundTasks, token: str = "") -> Response:
-    """Mailpit の新着の知らせ。本文はメールの要約（ID・Message-ID・差出人）。"""
+    """Mailpit の新着の知らせ。知らせは取りこぼされうるので、ID ではなく「まだ取り込んでいないもの全部」を取る。"""
     settings = get_settings()
     if settings.mail_webhook_token and token != settings.mail_webhook_token:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "合言葉が違います")
     s = summary_of(await request.json())
-    if not s.id or s.from_addr.lower().endswith("@" + settings.mail_domain):
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
-    got = await _take([s.id])
-    _read_later(background, got, await _case_nos())
+    if s.from_addr.lower().endswith("@" + settings.mail_domain):
+        return Response(status_code=status.HTTP_204_NO_CONTENT)  # こちらから送ったもの
+    background.add_task(_sync_and_read)
+    background.add_task(_sync_and_read, RESYNC_SECONDS)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/mail/fetch", response_model=FetchOut)
 async def fetch(user: CurrentUser, background: BackgroundTasks) -> FetchOut:
-    """今すぐ受信：Mailpit の最近のメールのうち、まだ取り込んでいないものを取り込む。"""
+    """今すぐ受信：Webhook が届かなかったときの取り直し。"""
     _may_handle_mail(user)
-    settings = get_settings()
     try:
-        recent = await Mailpit(settings).recent()
+        got = await _sync()
     except httpx.HTTPError as e:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "メールサーバにつながりません"
         ) from e
-    async with get_sessionmaker()() as db:
-        known = set((await db.scalars(select(MailMessage.message_id))).all())
-    todo = [
-        s.id for s in recent
-        if s.message_id and f"<{s.message_id.strip('<>')}>" not in known and s.message_id not in known
-        and not s.from_addr.lower().endswith("@" + settings.mail_domain)
-    ]  # fmt: skip
-    got = await _take(todo)
-    _read_later(background, got, await _case_nos())
+    background.add_task(_read, got)
     return FetchOut(received=len(got))
 
 
@@ -184,7 +200,8 @@ async def assign(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "案件が見つかりません")
     got = await intake.assign(db, mail, case, as_quote=body.as_quote)
     await db.commit()
-    _read_later(background, [got], {case.id: case.case_no})
+    got.case_no = case.case_no
+    background.add_task(_read, [got])
     return (await _out(db, [mail]))[0]
 
 

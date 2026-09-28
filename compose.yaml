@@ -54,6 +54,23 @@ services:
       mailpit: {condition: service_started}
     restart: unless-stopped
 
+  # 仕入先シミュレータ：Mailpit の依頼・照会に返信する別のプロセス（docs/m5_mail.md §6）
+  simulator:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ["uv", "run", "--no-sync", "uvicorn", "app.simulator.main:app", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      KOBAI_ENV: ${KOBAI_ENV:-dev}
+      KOBAI_SMTP_HOST: mailpit
+      KOBAI_MAILPIT_URL: http://mailpit:8025
+      KOBAI_API_URL: http://api:8000
+      KOBAI_SIM_STATE_PATH: /app/backend/var/simulator/state.json
+    healthcheck: {disable: true}
+    volumes:
+      - storage:/app/backend/var/storage
+    depends_on:
+      mailpit: {condition: service_started}
+    restart: unless-stopped
+
   web:
     build: {context: ., dockerfile: frontend/Dockerfile}
     environment:

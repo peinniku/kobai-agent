@@ -180,14 +180,18 @@ async def test_webhook_and_fetch_take_mail_from_mailpit(
 
     monkeypatch.setattr(Mailpit, "raw", raw)
     monkeypatch.setattr(Mailpit, "recent", recent)
+    from app.modules.mail import router
 
+    monkeypatch.setattr(router, "RESYNC_SECONDS", 0)
+
+    # 知らせは 1 通分でも、まだ取り込んでいないものは全部取る（Mailpit は知らせをまとめることがある）
     r = await client.post(
         "/api/mail/webhook", json={"ID": "mp-1", "From": {"Address": s.contact_email}}
     )
     assert r.status_code == 204
     h = await login(client, "kitamura")
-    got = (await client.post("/api/mail/fetch", headers=h)).json()
-    assert got == {"received": 1}  # mp-1 は Webhook で取り込み済み
+    rows = (await client.get(f"/api/cases/{CASE}/mails", headers=h)).json()
+    assert {"[REQ-2026-0525] 納期のご連絡", "[REQ-2026-0525] 追記"} <= {m["subject"] for m in rows}
     assert (await client.post("/api/mail/fetch", headers=h)).json() == {"received": 0}
 
 

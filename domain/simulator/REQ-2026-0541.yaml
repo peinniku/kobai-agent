@@ -1,0 +1,69 @@
+# 仕入先シミュレータが見積依頼に返す見積（docs/m5_mail.md §6）。
+# 基準案件に見積のない依頼（REQ-2026-0541）用。書式は判定エンジンの見積（Quote）と同じ。
+# 日付は基準日の世界（2026-10-01）で書き、返信するときにデモの日付へ写す。
+case_no: REQ-2026-0541
+quotes:
+  - id: Q-0541-A
+    supplier: SUP-101
+    format: xlsx
+    channel: mail
+    quote_no: AIS-Q26-0418
+    issued_on: 2026-10-01
+    valid_until: 2026-10-31
+    lines:
+      - {description: "24型ワイド液晶モニター USB-C(65W給電) 3年保証", unit_price: 27800, quantity: 20, amount: 556000}
+    stated_subtotal: 556000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-20}
+    requirements: {usbc: base, warranty: base}
+
+  - id: Q-0541-B
+    supplier: SUP-102
+    format: pdf
+    channel: mail
+    quote_no: TL-261003-12
+    issued_on: 2026-10-02
+    valid_until: 2026-11-02
+    lines:
+      - {description: "24インチ液晶ディスプレイ USB Type-C入力 65W PD対応", unit_price: 26500, quantity: 20, amount: 530000}
+    stated_subtotal: 530000
+    shipping: {mode: separate, amount: 3300}
+    delivery: {kind: shipment, date: 2026-10-22}
+    requirements: {usbc: base, warranty: "option:ext3"}
+    options:
+      - {id: ext3, name: 延長保証（標準1年→3年）, unit_price: 1200, quantity: 20}
+    document:
+      remarks: ["メーカー標準保証は1年です。3年保証はオプションにて承ります。"]
+
+  - id: Q-0541-C
+    supplier: SUP-110
+    format: mail_body_en
+    channel: mail
+    quote_no: GTS-QT-26-1187
+    issued_on: 2026-10-02
+    valid_until: 2026-10-16
+    lines:
+      - {description: "24\" LCD Monitor, USB-C input (65W PD)", unit_price: 25900, quantity: 20, amount: 518000}
+    stated_subtotal: 518000
+    shipping: {mode: free_over, threshold: 300000, amount: 2500}
+    delivery: {kind: arrival, date: 2026-10-23}
+    requirements: {usbc: base, warranty: "option:ext3"}
+    options:
+      - {id: ext3, name: "Extended warranty (1 to 3 years)", unit_price: 2500, quantity: 20}
+    document:
+      language: en
+      remarks: ["Standard manufacturer warranty is 1 year.", "Option: Extended warranty (1 to 3 years), JPY 2,500 per unit x 20 = JPY 50,000.", "Prices exclude consumption tax."]
+
+  - id: Q-0541-D
+    supplier: SUP-103
+    format: scan_jpg
+    channel: mail
+    quote_no: MD-2610-055
+    issued_on: 2026-10-02
+    valid_until: 2026-11-01
+    lines:
+      - {description: "24インチ液晶モニター(USB-C給電65W・3年保証)", unit_price: 26800, quantity: 20, amount: 536000}
+    stated_subtotal: 536000
+    shipping: {mode: separate, amount: 2000}
+    delivery: {kind: arrival, date: 2026-10-27}
+    requirements: {usbc: base, warranty: base}

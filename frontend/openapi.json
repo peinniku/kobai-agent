@@ -1852,7 +1852,7 @@
           "mail"
         ],
         "summary": "Webhook",
-        "description": "Mailpit の新着の知らせ。本文はメールの要約（ID・Message-ID・差出人）。",
+        "description": "Mailpit の新着の知らせ。知らせは取りこぼされうるので、ID ではなく「まだ取り込んでいないもの全部」を取る。",
         "operationId": "webhook_api_mail_webhook_post",
         "parameters": [
           {
@@ -1889,7 +1889,7 @@
           "mail"
         ],
         "summary": "Fetch",
-        "description": "今すぐ受信：Mailpit の最近のメールのうち、まだ取り込んでいないものを取り込む。",
+        "description": "今すぐ受信：Webhook が届かなかったときの取り直し。",
         "operationId": "fetch_api_mail_fetch_post",
         "responses": {
           "200": {

@@ -363,7 +363,11 @@ def build_view(world: World, case: CaseFile, quote: Quote, dates: Dates) -> Quot
                 f"Shipping: JPY {yen(sh.amount)}" if en else f"送料 {yen(sh.amount)}円（税抜）"
             )
         elif sh.mode == "free_over":
-            remarks.append(f"{yen(sh.threshold)}円以上のご注文で送料無料")
+            remarks.append(
+                f"Free shipping on orders of JPY {yen(sh.threshold)} or more"
+                if en
+                else f"{yen(sh.threshold)}円以上のご注文で送料無料"
+            )
 
     # 有効期限：備考で触れていれば（「30 日間有効」など）欄には書かない
     valid_text = None

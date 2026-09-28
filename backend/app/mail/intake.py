@@ -26,12 +26,15 @@ from app.mail import rfq
 from app.models import Case, CaseEvent, MailMessage, Supplier
 
 CASE_TAG = re.compile(r"\[(REQ-\d{4}-\d{4})\]")
+# 見積依頼への辞退の返信（添付がなく、本文にこれらの語がある）
+DECLINE = re.compile(r"辞退|見送らせ|お受けいたしかね|decline", re.IGNORECASE)
 
 
 @dataclass
 class Received:
     mail: MailMessage
     quote_keys: list[str] = field(default_factory=list)  # 読み取りにかける見積
+    case_no: str | None = None
 
 
 def parse(raw: bytes) -> EmailMessage:
@@ -94,8 +97,13 @@ async def intake(
         return None
     case, supplier_code, parent = await _route(db, msg, from_addr)
     atts = attachments_of(msg)
+    body = body_of(msg)
+    declined = (
+        parent is not None and parent.kind == "rfq" and not atts and bool(DECLINE.search(body))
+    )
     kind = (
-        "answer" if parent is not None and parent.kind == "inquiry"
+        "other" if declined
+        else "answer" if parent is not None and parent.kind == "inquiry"
         else "quote" if (parent is not None and parent.kind == "rfq") or (case is not None and atts)
         else "other"
     )  # fmt: skip
@@ -109,7 +117,7 @@ async def intake(
         case_id=case.id if case else None, supplier_code=supplier_code,
         reply_to_id=parent.id if parent else None,
         from_addr=from_addr, to_addr=parseaddr(str(msg["To"] or ""))[1],
-        subject=str(msg["Subject"] or ""), body=body_of(msg), message_id=message_id,
+        subject=str(msg["Subject"] or ""), body=body, message_id=message_id,
         in_reply_to=str(msg["In-Reply-To"] or "") or None, references=str(msg["References"] or "") or None,
         attachments=[{"filename": n, "size": len(d)} for n, d in atts],
         raw_path=rel, mailpit_id=mailpit_id, sent_at=received_at,
@@ -121,8 +129,10 @@ async def intake(
         db.add(CaseEvent(case_id=case.id, actor_id=None, type="mail.received",
                          data={"mail": mail.id, "kind": kind, "supplier": supplier_code,
                                "subject": mail.subject}))  # fmt: skip
+    if case is not None and declined and supplier_code:
+        await rfq.mark_answered(db, case, supplier_code, mail, declined=True)
     if case is not None and kind == "quote":
-        files = atts or [(f"{mail.subject or 'メール'}.eml", raw)]
+        files = atts or [("メール本文.eml", raw)]
         quotes = await ingest.receive(db, case, files, user=None, source="mail")
         mail.attachments = [
             {"filename": n, "size": len(d), "quote": q.key}
@@ -144,7 +154,7 @@ async def assign(db: AsyncSession, mail: MailMessage, case: Case, *, as_quote: b
     if as_quote:
         raw = storage.load(mail.raw_path) if mail.raw_path else b""
         msg = parse(raw)
-        files = attachments_of(msg) or [(f"{mail.subject or 'メール'}.eml", raw)]
+        files = attachments_of(msg) or [("メール本文.eml", raw)]
         quotes = await ingest.receive(db, case, files, user=None, source="mail")
         mail.kind = "quote"
         mail.status = "ingested"
