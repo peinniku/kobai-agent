@@ -17,7 +17,7 @@ from app.core.config import get_settings
 from app.core.db import get_sessionmaker
 from app.mail import intake, transport
 from app.mail.mailpit import Mailpit
-from app.models import Case, MailMessage, Rfq, Supplier
+from app.models import Case, CaseQuote, MailMessage, Rfq, Supplier
 from tests.api.conftest import login
 
 CASE = "REQ-2026-0525"  # 担当：北村
@@ -316,4 +316,30 @@ async def test_rfq_send_records_requests_and_answers_close_them(client: AsyncCli
         assert c is not None
         c.status = "received"
         await db.execute(delete(Rfq).where(Rfq.case_id == c.id))
+        await db.commit()
+
+
+async def test_routing_never_guesses() -> None:
+    """振り分けの評価（docs/m5_mail.md §10）：件名を書き換えた返信はヘッダで、目印が当てにならないものは人へ。"""
+    s = await _supplier()
+    mid = await _sent_rfq(s)
+    # 件名を書き換えても（案件番号なし）、返信先のヘッダで振り分ける
+    r1 = await _take(_reply(s.contact_email, "お見積書送付の件", in_reply_to=mid, attach=False))
+    assert r1 is not None and r1.mail.case_id is not None and r1.mail.reply_to_id is not None
+    # References の途中にだけこちらの Message-ID がある返信も同じ
+    msg = intake.parse(_reply(s.contact_email, "Fw: 見積"))
+    del msg["References"]
+    msg["References"] = f"<other@x.example.jp> {mid}"
+    r2 = await _take(msg.as_bytes())
+    assert r2 is not None and r2.mail.case_id is not None
+    # 存在しない案件番号の件名は、推測せず振り分け待ちへ
+    r3 = await _take(_reply(s.contact_email, "[REQ-2026-9999] 見積"))
+    assert r3 is not None and r3.mail.status == "unrouted" and r3.mail.case_id is None
+    # 後片付け：読み取りに回した見積を取り消す
+    async with get_sessionmaker()() as db:
+        for r in (r1, r2):
+            for q in (
+                await db.scalars(select(CaseQuote).where(CaseQuote.key.in_(r.quote_keys)))
+            ).all():
+                q.status = "cancelled"
         await db.commit()
