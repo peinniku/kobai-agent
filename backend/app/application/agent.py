@@ -131,18 +131,26 @@ _MERGED_CITES = re.compile(r"\[\[F\d+(?:\]\[F\d+)+\]\]")
 # 括弧の欠けた引用（[[F8] ・ [F8]]）
 _HALF_CITE = re.compile(r"\[?\[(F\d+)\]\]?")
 _HOLE_THEN_CITES = re.compile(r"(【[^】]*】)((?:\[\[F\d+\]\])+)")
+_CITES_BEFORE_HOLE = re.compile(r"([、。])\s*((?:\[\[F\d+\]\])+)\s*(【[^】]*】)")
 
 
 def _split_cites(m: re.Match[str]) -> str:
     return "".join(f"[[{x}]]" for x in re.findall(r"F\d+", m.group(0)))
 
 
+_STRAY_MARK = re.compile(r"\s*<<[^<>]*>>[\s\S]*$")
+
+
 def _tidy(text: str) -> str:
     """書式の崩れを直す：記入欄を引用の括弧で包む（[【…】]）、番号をまとめた引用（[[F1][F4]]）、
     「〜ため。」で終わる文（→「〜ためである。」）。"""
+    # 読めない欄の印（<<special:>> など）と、その後ろは捨てる（書く欄にない欄を作った崩れ）
+    text = _STRAY_MARK.sub("", text)
     text = _MERGED_CITES.sub(_split_cites, _WRAPPED_HOLE.sub(r"\1", text))
     text = _HALF_CITE.sub(r"[[\1]]", text)
     text = _HOLE_THEN_CITES.sub(r"\2\1", text)
+    # 記入欄の前に浮いた番号は、直前の句の終わりへ（「…であるが[[F1]]、【理由…】」）
+    text = _CITES_BEFORE_HOLE.sub(r"\2\1\3", text)
     return _BARE_TAME.sub(r"ためである\1。", text).strip()
 
 

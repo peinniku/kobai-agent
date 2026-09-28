@@ -1,0 +1,132 @@
+{
+  "p01": {
+    "A": "replay",
+    "B": "deepseek",
+    "labels": {
+      "replay": "gemini-3.5-flash-lite",
+      "deepseek": "deepseek-flash"
+    },
+    "case": "REQ-2026-0512",
+    "scenario": "draft"
+  },
+  "p02": {
+    "A": "replay",
+    "B": "deepseek",
+    "labels": {
+      "replay": "gemini-3.5-flash-lite",
+      "deepseek": "deepseek-flash"
+    },
+    "case": "REQ-2026-0512",
+    "scenario": "draft-alt"
+  },
+  "p03": {
+    "A": "replay",
+    "B": "deepseek",
+    "labels": {
+      "replay": "gemini-3.5-flash-lite",
+      "deepseek": "deepseek-flash"
+    },
+    "case": "REQ-2026-0518",
+    "scenario": "draft"
+  },
+  "p04": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0518",
+    "scenario": "draft-alt"
+  },
+  "p05": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0518",
+    "scenario": "draft-alt"
+  },
+  "p06": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0521",
+    "scenario": "draft"
+  },
+  "p07": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0521",
+    "scenario": "draft-alt"
+  },
+  "p08": {
+    "A": "replay",
+    "B": "deepseek",
+    "labels": {
+      "replay": "gemini-3.5-flash-lite",
+      "deepseek": "deepseek-flash"
+    },
+    "case": "REQ-2026-0521",
+    "scenario": "draft-hint"
+  },
+  "p09": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0533",
+    "scenario": "draft"
+  },
+  "p10": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0533",
+    "scenario": "draft-hint"
+  },
+  "p11": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0536",
+    "scenario": "draft"
+  },
+  "p12": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0536",
+    "scenario": "draft-alt"
+  },
+  "p13": {
+    "A": "deepseek",
+    "B": "replay",
+    "labels": {
+      "deepseek": "deepseek-flash",
+      "replay": "gemini-3.5-flash-lite"
+    },
+    "case": "REQ-2026-0537",
+    "scenario": "draft"
+  }
+}

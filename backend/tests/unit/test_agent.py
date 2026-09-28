@@ -282,7 +282,7 @@ def test_citations_after_a_blank_move_before_it() -> None:
     )
     assert (
         body.special_reasons["A13-3"]
-        == "依頼はコスト優先であるが、[[F1]]【理由を書いてください】。"
+        == "依頼はコスト優先であるが[[F1]]、【理由を書いてください】。"
     )
 
 
@@ -300,3 +300,12 @@ async def test_a_blank_filled_with_praise_nobody_gave_goes_back(tmp_path: Path) 
     )
     assert "【理由を書いてください】" in events[-1]["body"]["special_reasons"]["A14"]
     assert any("記入欄に戻しました" in e["label"] for e in events if e["type"] == "step")
+
+
+def test_a_stray_section_mark_is_dropped() -> None:
+    """書く欄にない空の印（<<special:>>）を出しても、非選定理由に混ぜない（DeepSeek で起きた）。"""
+    body = parse_body(
+        "<<non_selection:Q-1>>\n安いが基準を満たさないため選定しなかった[[F13]]。\n<<special:>>\n【理由を書いてください】"
+    )
+    assert body.non_selection["Q-1"] == "安いが基準を満たさないため選定しなかった[[F13]]。"
+    assert body.special_reasons == {}

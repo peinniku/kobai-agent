@@ -13,7 +13,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date
 
 from app.domain.calendar import business_days_between
-from app.domain.rules import CaseEvaluation, CaseInput, Priority, QuoteEvaluation
+from app.domain.rules import PRICE_TOLERANCE, CaseEvaluation, CaseInput, Priority, QuoteEvaluation
 
 WEEKDAY = "月火水木金土日"
 
@@ -129,9 +129,11 @@ def _quote_facts(
     # 規程で引っかかったこと（不適合・要確認・情報不足）は、判定の文をそのまま事実にする
     for f in e.findings.values():
         if f.result in ("fail", "warn", "missing"):
+            # 第 14 条は基準（標準単価の 120%）も事実に含める（「120% を超える」と書けるように）
+            limit = f"、基準は標準単価の {PRICE_TOLERANCE:.0%}" if f.rule_id == "R-B4" else ""
             fact = sheet.add(
                 f"{prefix}.{f.rule_id}",
-                f"{name}：{_plain(f.message)}（{f.article}）",
+                f"{name}：{_plain(f.message)}{limit}（{f.article}）",
                 q,
                 _field_of(f.rule_id),
             )
