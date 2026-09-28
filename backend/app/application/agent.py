@@ -26,7 +26,7 @@ from app.domain.rules import RequiredReason
 from app.llm.service import LLMService, Mode
 from app.llm.types import LLMError, LLMRequest, LLMResponse, LLMUnavailable, TextPart
 
-PROMPT_VERSION = "9"
+PROMPT_VERSION = "10"
 TASK_DRAFT = "draft"
 TASK_REVISE = "revise"
 
@@ -51,7 +51,13 @@ SYSTEM = """あなたは製造業の購買課のベテラン購買担当です�
 - 選定理由：3〜5 文。最初の文で結論と主な決め手を言う。次に比較（最安や見かけの価格との違い、差額と率）、依頼の事情（優先条件と、依頼の補足にある背景）に照らした判断、決裁者が知っておくべき注意点の順。数字は決め手になるものだけを使い、事実を 1 つずつ並べない。
 - 非選定理由：1〜2 文。【書く欄】に示した決め手の事実を使い、「それが依頼に対して何を意味するか」まで書く（例：予算を超えるため選べない、納期優先の依頼に対して余裕が小さい）。「システムの推薦と異なる」は理由にならない。決め手がないと示した欄は、事実の差を書いて「【理由を書いてください】」を残す。
 - 規程が求める理由：その条文が求めることに直接答える。【書く欄】に「事実から書ける」とあれば事実で論じる。「判断の根拠は事実にない」とあれば、担当者の補足・指示の理由を日本語の文にして書き、なければ事実の部分だけ書いて記入欄を残す。「推薦と同じ」「規程の条件を満たす」「見積が 1 社である」は理由にならない。
-- 「システムの推薦と同じ」は書かない（決裁者は申請書の要約で分かる）。推薦と異なる選択のときだけ、結論の文でそのことを述べる。
+- 「システムの推薦と同じ」は書かない（決裁者は申請書の要約で分かる）。推薦と異なる選択のときは、最初の文を「システムの推薦とは異なるが、〇〇に発注する。」とする。
+- 決め手は 1〜2 つに絞る。予算内・納期に間に合うは、ほかの見積も満たしているなら決め手として並べず、条件を満たすことを短く添える。見積が 1 社だけなら「最も安い」「最も早い」とは書かない。
+- 非選定理由は必ず結論まで書く（「〜ため選定しなかった」または【書く欄】に示した結び）。事実を並べて終えない。
+- 評価の言葉（「問題ない」「総合的に判断して」「問題なく対応可能」など）で締めない。事実の数字で言うか、書かない。
+- 記入欄「【理由を書いてください】」の前には事実だけを書く。「〜に伴う」「〜のため」などの推測を書かない。
+- 担当者の補足は、当てはまる欄に 1 回だけ書く（選定理由の末尾に付け足さない）。判断の要る理由の欄では、事実の側の根拠（例：規程を満たす見積の最安である）と補足を組み合わせて 1 つの理由にする。補足の内容には根拠の番号を付けない。
+- 用語は「規程」「希望納期」「総調達コスト」を使う（「規定」「希望日時」は使わない）。
 - 【担当者の補足・指示】で文体・長さ・順序の指定があれば、ここに書いた既定よりそちらに従う。「簡潔に」「短く」なら、要点を残して文と語を削り、全体の文字数を必ず減らす。
 
 ## 手本（別の案件。番号は E。実際の出力では【事実】の F の番号を使う）
@@ -116,9 +122,19 @@ def parse_body(text: str, base: ApplicationBody | None = None) -> ApplicationBod
 _WRAPPED_HOLE = re.compile(r"\[+(【[^】]*】)\]+")
 
 
+_BARE_TAME = re.compile(r"ため((?:\s*\[\[F\d+\]\])*)。")
+_MERGED_CITES = re.compile(r"\[\[F\d+(?:\]\[F\d+)+\]\]")
+
+
+def _split_cites(m: re.Match[str]) -> str:
+    return "".join(f"[[{x}]]" for x in re.findall(r"F\d+", m.group(0)))
+
+
 def _tidy(text: str) -> str:
-    """記入欄を引用の括弧で包む崩れ（[【理由を書いてください】]）を直す。"""
-    return _WRAPPED_HOLE.sub(r"\1", text).strip()
+    """書式の崩れを直す：記入欄を引用の括弧で包む（[【…】]）、番号をまとめた引用（[[F1][F4]]）、
+    「〜ため。」で終わる文（→「〜ためである。」）。"""
+    text = _MERGED_CITES.sub(_split_cites, _WRAPPED_HOLE.sub(r"\1", text))
+    return _BARE_TAME.sub(r"ためである\1。", text).strip()
 
 
 class SectionStream:
@@ -191,11 +207,21 @@ class DraftContext:
         for qid, name in self.sheet.suppliers.items():
             if qid != self.sheet.chosen:
                 basis = self.sheet.basis.get(qid, [])
-                note = (
-                    f"（決め手の事実：{'・'.join(basis)}）"
-                    if basis
-                    else "（事実には決め手がない：事実の差を書いて【理由を書いてください】を残す）"
-                )
+                cheapest = self.sheet.by_key("cheapest")
+                same_judgment = (
+                    not basis and cheapest is not None and cheapest.quote_id == qid
+                    and any(r.code == "A13-3" for r in self.required)
+                    and "A13-3" not in self.sheet.factual_reasons
+                )  # fmt: skip
+                if basis:
+                    note = f"（決め手の事実：{'・'.join(basis)}）"
+                elif same_judgment:
+                    # 最安を選ばない判断は第 13 条 3 項の欄で 1 回だけ書く（記入欄を 2 つにしない）
+                    note = "（決め手は第13条3項の理由と同じ：事実の差を書き「第13条3項の理由のとおり選定しなかった」と結ぶ。記入欄は置かない）"
+                else:
+                    note = (
+                        "（事実には決め手がない：事実の差を書いて【理由を書いてください】を残す）"
+                    )
                 out.append((f"non_selection:{qid}", f"{short_name(name)}を選ばなかった理由{note}"))
         for r in self.required:
             need = "・".join(

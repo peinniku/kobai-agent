@@ -11,12 +11,13 @@ from typing import Any
 from app.eval.drafting import RUNS, summarize
 
 OUT = RUNS.parents[1] / "m4-drafting.md"
-ORDER = ["lite", "replay", "lite-v8", "flash"]
+ORDER = ["lite", "replay", "lite-v9", "lite-v8", "flash"]
 TITLE = {
-    "lite-v8": "Flash-Lite・指示文 v8（比べる前の版）",
-    "lite": "Flash-Lite（既定）：実際に API を呼んだ回",
+    "lite-v9": "Flash-Lite・指示文 v9（一つ前の版）",
+    "lite-v8": "Flash-Lite・指示文 v8",
+    "lite": "Flash-Lite・指示文 v10（既定）：実際に API を呼んだ回",
     "flash": "Flash：下書きの場面だけ（無料枠が 1 日 20 回のため）",
-    "replay": "Flash-Lite：記録から再計算（デモ・CI と同じ流れ）",
+    "replay": "Flash-Lite・指示文 v10：記録から再計算（デモ・CI と同じ流れ、後処理の修正を含む）",
 }
 SCENARIO = {
     "draft": "推薦どおり",

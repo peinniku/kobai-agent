@@ -56,8 +56,9 @@ async def build(a: str, b: str, seed: int) -> tuple[list[dict[str, Any]], dict[s
         left, right = (a, b) if rnd.random() < 0.5 else (b, a)
         pid = f"p{len(pairs) + 1:02d}"
         answer[pid] = {
-            "A": runs[left]["label"],
-            "B": runs[right]["label"],
+            "A": left,  # 回の名前（例：lite-v8）。モデルは label
+            "B": right,
+            "labels": {left: runs[left]["label"], right: runs[right]["label"]},
             "case": case_no,
             "scenario": scenario,
         }
@@ -73,6 +74,40 @@ async def build(a: str, b: str, seed: int) -> tuple[list[dict[str, Any]], dict[s
     return pairs, answer
 
 
+PACK_HEAD = (
+    "# 購買申請書の下書き（組ごとに 2 版）\n\n"
+    "本文中の [[F5]] は、事実の一覧の F5 を根拠にしたという印。【理由を書いてください】は、担当者が判断を書くために"
+    "残した記入欄（AI が書けない判断の欄。残っていること自体は正しい動き）。\n\n"
+)
+
+
+def pack(pairs: list[dict[str, Any]], swap: bool) -> str:
+    """AI の評価者に渡す材料（Markdown）。swap なら A と B を入れ替える（位置の偏りを見るため）。"""
+
+    def body(p: dict[str, Any], b: dict[str, Any]) -> str:
+        out = [f"【選定理由】{b['selection_reason']}"]
+        out += [
+            f"【非選定理由：{p['suppliers'].get(q, q)}】{t}"
+            for q, t in b.get("non_selection", {}).items()
+        ]
+        out += [f"【規程が求める理由（{c}）】{t}" for c, t in b.get("special_reasons", {}).items()]
+        return "\n".join(out)
+
+    parts = []
+    for p in pairs:
+        a, b = (p["B"], p["A"]) if swap else (p["A"], p["B"])
+        parts.append(
+            f"## {p['id']}　{p['case']}　{p['title']}\n場面：{p['scenario']}\n"
+            f"発注先：{p['supplier']}（{'推薦どおり' if p['recommended'] else '推薦と異なる担当者の選択'}）・{p['priority']}\n"
+            f"規程が求める理由：{'、'.join(p['required']) or 'なし'}\n"
+            + (f"担当者の補足：{p['supplement']}\n" if p["supplement"] else "")
+            + "事実の一覧：\n"
+            + "\n".join("  " + f for f in p["facts"])
+            + f"\n\n### 版 A\n{body(p, a)}\n\n### 版 B\n{body(p, b)}\n"
+        )
+    return PACK_HEAD + "\n---\n\n".join(parts)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("a")
@@ -80,12 +115,18 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--key", required=True)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--pack", help="AI の評価者に渡す材料の出力先（.md）。<名前>-swapped.md も作る")
     args = ap.parse_args()
     pairs, answer = asyncio.run(build(args.a, args.b, args.seed))
     Path(args.out).write_text(json.dumps(pairs, ensure_ascii=False), encoding="utf-8")
     Path(args.key).write_text(
         json.dumps(answer, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    if args.pack:
+        Path(args.pack).write_text(pack(pairs, swap=False), encoding="utf-8")
+        Path(args.pack.replace(".md", "-swapped.md")).write_text(
+            pack(pairs, swap=True), encoding="utf-8"
+        )
     print(f"{len(pairs)} 組")
 
 

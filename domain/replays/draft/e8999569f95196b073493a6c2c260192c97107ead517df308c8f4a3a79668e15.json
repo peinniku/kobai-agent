@@ -1,0 +1,24 @@
+{
+  "key": "e8999569f95196b073493a6c2c260192c97107ead517df308c8f4a3a79668e15",
+  "task": "draft",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "10",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T09:58:07+00:00",
+  "meta": {
+    "case": "REQ-2026-0521",
+    "scenario": "draft-hint",
+    "quote": "Q-0521-02"
+  },
+  "usage": {
+    "input_tokens": 2940,
+    "output_tokens": 215
+  },
+  "latency_ms": 2903,
+  "cost_jpy": 0.2129,
+  "response": {
+    "text": "<<selection_reason>>\nサンライズ梱包資材に発注する。依頼はコスト優先であり、同社の総調達コストは 113,600円と規程を満たす見積のうち最も低く、予算内に収まる[[F1]][[F5]][[F8]]。着荷予定も 10/13（火）と希望納期の 10/15（木）に間に合う[[F6]]。\n<<non_selection:Q-0521-01>>\n東邦パッケージは総調達コストが選定先より 4,400円（3.9%）高いため選定しなかった[[F14]]。\n<<special:A14>>\n実効単価 142円は標準単価 110円の 129%であり、第14条の基準を超過する[[F7]]。同社とはこれまでに複数回の取引実績がある。"
+  }
+}

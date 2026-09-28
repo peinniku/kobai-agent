@@ -208,3 +208,26 @@ async def test_a_style_chip_cannot_fill_a_blank_left_for_the_buyer(tmp_path: Pat
         )
     ]
     assert events[-1]["body"]["special_reasons"]["A14"] == "小ロットのためである[[F7]]。"
+
+
+def test_an_unfinished_tame_sentence_is_completed() -> None:
+    body = parse_body("<<selection_reason>>\n取引先がほかにないため[[F9]]。")
+    assert body.selection_reason == "取引先がほかにないためである[[F9]]。"
+
+
+def test_one_judgment_gets_one_blank() -> None:
+    """最安（推薦）を退けた判断は第 13 条 3 項の欄だけに記入欄を置き、非選定理由では参照させる。"""
+    c = WORLD.case("REQ-2026-0518")
+    ci = replace(case_input(WORLD, c), selected="Q-0518-03")
+    ev = evaluate(ci, c.expected.judge_date)
+    ctx = DraftContext(build_facts(ci, ev), ev.required_reasons, [s.name for s in WORLD.suppliers])
+    notes = dict(ctx.sections())
+    assert "第13条3項の理由のとおり" in notes["non_selection:Q-0518-01"]
+    assert "判断の根拠は事実にない" in notes["special:A13-3"]
+
+
+def test_merged_citations_are_split() -> None:
+    body = parse_body(
+        "<<selection_reason>>\nコスト優先の依頼であり[[F1][F4]]、予算内に収まる[[F9]]。"
+    )
+    assert body.selection_reason == "コスト優先の依頼であり[[F1]][[F4]]、予算内に収まる[[F9]]。"

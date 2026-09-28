@@ -56,7 +56,7 @@ def build_argument(
     earliest = min(arrivals) if arrivals else None
     scope = "規程を満たす見積のうち" if chosen.eligible else "見積の中で"
     points = []
-    if chosen.total is not None and chosen.total == cheapest_total:
+    if chosen.total is not None and chosen.total == cheapest_total and len(valid) > 1:
         points.append(f"{scope}総調達コストが最も低い{ids('chosen.total')}")
     if chosen.arrival and chosen.arrival == earliest and len(valid) > 1:
         points.append(f"{scope}最も早く着く{ids('chosen.arrival')}")
@@ -90,6 +90,8 @@ def build_argument(
             )
 
     # 注意点：選定先の要確認と、案件全体の確認
+    if moq := sheet.by_key("chosen.order_quantity"):
+        out.append(f"注意点：{moq.text}（{moq.id}）。余る分があることを 1 文で添える")
     for f in sheet.facts:
         if (
             f.key.startswith(("chosen.R-", "case.R-"))

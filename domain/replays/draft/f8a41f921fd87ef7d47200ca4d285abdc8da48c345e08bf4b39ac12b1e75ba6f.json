@@ -1,0 +1,24 @@
+{
+  "key": "f8a41f921fd87ef7d47200ca4d285abdc8da48c345e08bf4b39ac12b1e75ba6f",
+  "task": "draft",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "10",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T10:04:03+00:00",
+  "meta": {
+    "case": "REQ-2026-0536",
+    "scenario": "draft-alt",
+    "quote": "Q-0536-02"
+  },
+  "usage": {
+    "input_tokens": 2996,
+    "output_tokens": 262
+  },
+  "latency_ms": 3485,
+  "cost_jpy": 0.2331,
+  "response": {
+    "text": "<<selection_reason>>\nシステムの推薦とは異なるが、ミナト電機商事に発注する[[F10]]。依頼はコスト優先であり[[F1]]、新入社員分の追加として同型をそろえるところ[[F4]]、総調達コストは 345,000円と見積の中で最も低く、予算内に収まる[[F6]][[F9]]。着荷予定は希望納期の 3 営業日前で問題なく間に合う[[F7]]。なお、30 日以内の同一部門・同一品類の案件と合算すると 643,000円となり、決裁区分は合算額で判定する[[F16]]。\n<<non_selection:Q-0536-01>>\nアオバ情報システムは総調達コストが選定先より 12,600円（3.7%）高いため選定しなかった[[F14]]。\n<<special:A10>>\nミナト電機商事の納期遵守率は 82%・評価 C であり、基準の 85% 以上を満たさない[[F8]]。【理由を書いてください】"
+  }
+}

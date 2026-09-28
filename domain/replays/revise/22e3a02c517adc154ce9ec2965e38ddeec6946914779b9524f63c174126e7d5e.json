@@ -1,0 +1,24 @@
+{
+  "key": "22e3a02c517adc154ce9ec2965e38ddeec6946914779b9524f63c174126e7d5e",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "10",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T10:00:08+00:00",
+  "meta": {
+    "case": "REQ-2026-0537",
+    "scenario": "revise",
+    "instruction": "納期の根拠を先に"
+  },
+  "usage": {
+    "input_tokens": 2747,
+    "output_tokens": 146
+  },
+  "latency_ms": 2388,
+  "cost_jpy": 0.1784,
+  "response": {
+    "text": "<<selection_reason>>\nみどり事務用品に発注する。希望納期 10/9（金）に対して着荷予定は 10/6（火）と 3 営業日前で、希望納期に間に合う[[F2]][[F6]]。依頼はコスト優先であり、総調達コストは 68,000円で予算内に収まる[[F1]][[F5]][[F8]]。なお、同社の見積書は記載の小計 68,400円 と明細の合計 68,000円 が一致しないため、明細の合計を採る[[F7]]。"
+  }
+}

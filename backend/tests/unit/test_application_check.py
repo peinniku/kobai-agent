@@ -131,3 +131,20 @@ def test_the_argument_explains_what_looks_cheap_and_what_was_given_up() -> None:
     memo = "\n".join(build_argument(ev, build_facts(ci, ev), ev.required_reasons))
     assert "結論：アオバ情報システム" in memo and "依頼の補足" in memo
     assert "代償：グローバルテックサプライ" in memo and "見かけの価格：テクノリンク" in memo
+
+
+def test_one_difference_has_one_rate() -> None:
+    """同じ差額（最安との 90,000円）が欄によって 4.1% と 4.2% にならない（盲評価で指摘）。"""
+    sheet, _ = _setup("REQ-2026-0512")
+    texts = [f.text for f in sheet.facts if "90,000円" in f.text]
+    assert len(texts) == 2 and all("（4.2%）" in t for t in texts)
+
+
+def test_a_single_quote_is_never_called_the_cheapest() -> None:
+    from app.application.argument import build_argument
+
+    c = WORLD.case("REQ-2026-0537")
+    ci = case_input(WORLD, c)
+    ev = evaluate(ci, judge_date=c.expected.judge_date)
+    memo = "\n".join(build_argument(ev, build_facts(ci, ev), ev.required_reasons))
+    assert "最も低い" not in memo and "最も早く" not in memo

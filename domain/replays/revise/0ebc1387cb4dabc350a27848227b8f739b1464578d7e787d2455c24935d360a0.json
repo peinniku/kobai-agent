@@ -1,0 +1,24 @@
+{
+  "key": "0ebc1387cb4dabc350a27848227b8f739b1464578d7e787d2455c24935d360a0",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "10",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T09:59:04+00:00",
+  "meta": {
+    "case": "REQ-2026-0533",
+    "scenario": "revise",
+    "instruction": "です・ます調で"
+  },
+  "usage": {
+    "input_tokens": 2766,
+    "output_tokens": 119
+  },
+  "latency_ms": 2897,
+  "cost_jpy": 0.1691,
+  "response": {
+    "text": "<<selection_reason>>\nアオバ情報システムに発注します。総調達コストは 298,000円で予算内に収まり[[F5]][[F7]]、着荷予定は希望納期 9/30（水）の 3 営業日前の 9/25（金）で間に合います[[F6]]。\n<<special:A7-2>>\n第7条2項に関し、有効な見積は 1 社のみですが[[F9]]、【理由を書いてください】"
+  }
+}

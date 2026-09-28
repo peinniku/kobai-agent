@@ -184,8 +184,8 @@ async def _context(case_no: str, quote: str | None) -> tuple[DraftContext, str]:
     async with get_sessionmaker()() as s:
         case = await load_case(s, case_no)
         assert case is not None
-        if quote is not None:
-            case.selected_quote_key = quote
+        # 画面で選択を変えていても、評価は場面どおり（None＝推薦）で行う
+        case.selected_quote_key = quote
         ctx, ev = await service.context_for(s, case)
         await s.rollback()
         assert ev.chosen is not None
@@ -256,8 +256,11 @@ async def _selectable(case_no: str) -> tuple[str | None, list[str]]:
     async with get_sessionmaker()() as s:
         case = await load_case(s, case_no)
         assert case is not None
+        case.selected_quote_key = None  # 推薦を基準にする（画面の選択に左右されない）
         _, ev = await service.evaluation_for(s, case)
-        return ev.chosen, [k for k, q in ev.quotes.items() if q.selectable]
+        out = ev.chosen, [k for k, q in ev.quotes.items() if q.selectable]
+        await s.rollback()
+        return out
 
 
 async def run(args: argparse.Namespace) -> dict[str, Any]:

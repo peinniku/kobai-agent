@@ -27,7 +27,7 @@ def yen(n: int) -> str:
 
 
 def pct(part: int, whole: int) -> str:
-    """率は AI に計算させず、ここで出す（小数 1 桁）。"""
+    """率は AI に計算させず、ここで出す（小数 1 桁）。基準は安い方の額にそろえる（同じ差額が 2 つの率にならない）。"""
     return f"{abs(part) / whole * 100:.1f}%"
 
 
@@ -84,6 +84,7 @@ def _quote_facts(
     e: QuoteEvaluation,
     chosen: QuoteEvaluation | None,
     recommended: str | None = None,
+    priority: str = "cost",
 ) -> None:
     name = c.suppliers[e.supplier].name
     sup = c.suppliers[e.supplier]
@@ -143,7 +144,7 @@ def _quote_facts(
             word = "高い" if diff > 0 else "安い"
             fact = sheet.add(
                 f"{q}.vs_chosen.total",
-                f"{name}は選定先より {yen(abs(diff))}（{pct(diff, chosen.total)}）{word}",
+                f"{name}は選定先より {yen(abs(diff))}（{pct(diff, min(e.total, chosen.total))}）{word}",
                 q,
                 "cost",
             )
@@ -181,12 +182,15 @@ def _quote_facts(
             )
             if d > 0:
                 basis.append(fact.id)
-        # 推薦を退けて別の会社を選んだとき、推薦の見積を選ばない決め手は規程の不適合だけ。
-        # 高い・遅いは推薦の時点で承知の上なので、退けた理由は担当者の判断になる
+        # 推薦を退けて別の会社を選んだとき、推薦の見積を選ばない決め手は、規程の不適合と、
+        # 優先条件の軸（コスト優先なら総額、納期優先なら着荷）で推薦の方が劣ることだけ。
+        # それ以外の差（納期優先なのに安さで退けた等）は、担当者の判断になる
         if q == recommended:
+            axis = f"{q}.vs_chosen.{'arrival' if priority == 'delivery' else 'total'}"
             basis = [
-                f.id for f in sheet.facts if f.quote_id == q and ".R-" in f.key and f.id in basis
-            ]
+                f.id for f in sheet.facts
+                if f.id in basis and f.quote_id == q and (".R-" in f.key or f.key == axis)
+            ]  # fmt: skip
         sheet.basis[q] = basis
 
 
@@ -261,7 +265,9 @@ def build_facts(c: CaseInput, ev: CaseEvaluation) -> FactSheet:
 
     for e in ev.quotes.values():
         if chosen is None or e.quote_id != chosen.quote_id:
-            _quote_facts(sheet, c, e, chosen, ev.recommendation.quote_id)
+            _quote_facts(
+                sheet, c, e, chosen, ev.recommendation.quote_id, ev.recommendation.priority
+            )
 
     for f in ev.case_findings.values():
         if f.result == "warn":
