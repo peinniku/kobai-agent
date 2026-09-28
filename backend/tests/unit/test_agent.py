@@ -1,0 +1,121 @@
+"""申請書エージェント：出力の形・流れる文章の分け方・自動の直し・デモの日付。"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+from app.application.agent import (
+    DraftContext,
+    SectionStream,
+    draft,
+    format_body,
+    parse_body,
+    shift_dates,
+    strip_dates,
+)
+from app.application.facts import build_facts
+from app.application.template import template_draft
+from app.core.config import Settings
+from app.domain.loader import load_world
+from app.domain.rules import evaluate
+from app.domain.world_input import case_input
+from app.llm.providers.fake import FakeProvider
+from app.llm.service import LLMService, MemoryCallStore
+
+WORLD = load_world()
+
+
+def _ctx(case_no: str = "REQ-2026-0512") -> DraftContext:
+    c = WORLD.case(case_no)
+    ci = case_input(WORLD, c)
+    ev = evaluate(ci, c.expected.judge_date)
+    return DraftContext(build_facts(ci, ev), ev.required_reasons, [s.name for s in WORLD.suppliers])
+
+
+def test_format_and_parse_round_trip() -> None:
+    ctx = _ctx()
+    body = template_draft(ctx.sheet, ctx.required)
+    assert parse_body(format_body(body)) == body
+
+
+def test_section_stream_waits_for_split_markers() -> None:
+    text = "<<selection_reason>>\n選定した。<<non_selection:Q-0512-02>>\n予算超過。<<special:A13-3>>\n最安ではない。"
+    for size in (1, 3, 7, 50):
+        s = SectionStream()
+        out: dict[str, str] = {}
+        for i in range(0, len(text), size):
+            for sec, t in s.feed(text[i : i + size]):
+                out[sec] = out.get(sec, "") + t
+        assert out == {
+            "selection_reason": "選定した。",
+            "non_selection.Q-0512-02": "予算超過。",
+            "special_reasons.A13-3": "最安ではない。",
+        }, size
+        assert all("<<" not in v for v in out.values())
+
+
+def test_dates_are_shifted_with_weekdays_and_ignored_in_keys() -> None:
+    shift = lambda d: d + timedelta(days=3)  # noqa: E731
+    assert (
+        shift_dates("着荷 10/16（金）、希望納期 10/23", shift, 2026)
+        == "着荷 10/19（月）、希望納期 10/26"
+    )
+    assert shift_dates("10月16日に着く", shift, 2026) == "10月19日に着く"
+    assert strip_dates("着荷 10/16（金）") == strip_dates("着荷 10/19（月）")
+
+
+def _settings(tmp: Path) -> Settings:
+    return Settings(domain_dir=tmp, llm_model_draft="m-draft")
+
+
+async def _run(
+    ctx: DraftContext, respond: Any, tmp: Path
+) -> tuple[list[dict[str, Any]], FakeProvider]:
+    fake = FakeProvider(respond)
+    llm = LLMService(_settings(tmp), MemoryCallStore(), live=lambda _m: fake)
+    return [e async for e in draft(ctx, instruction=None, llm=llm, settings=_settings(tmp))], fake
+
+
+async def test_a_wrong_number_is_fixed_once_automatically(tmp_path: Path) -> None:
+    ctx = _ctx()
+    good = format_body(template_draft(ctx.sheet, ctx.required))
+    bad = good.replace("を 40,000円", "を 45,000円")
+
+    def respond(req: Any) -> dict[str, str]:
+        return {"text": good if req.task == "revise" else bad}
+
+    events, fake = await _run(ctx, respond, tmp_path)
+    labels = [e["label"] for e in events if e["type"] == "step"]
+    assert any("指摘 1 件を直しています" in x for x in labels) and any(
+        "1 か所を直しました" in x for x in labels
+    )
+    assert events[-1]["check"]["ok"] and len(fake.calls) == 2
+    assert "【検証の指摘】" in fake.calls[1].parts[0].text  # type: ignore[union-attr]
+
+
+async def test_the_draft_is_kept_when_the_fix_does_not_help(tmp_path: Path) -> None:
+    ctx = _ctx()
+    bad = format_body(template_draft(ctx.sheet, ctx.required)).replace("を 40,000円", "を 45,000円")
+    events, _ = await _run(ctx, lambda _r: {"text": bad}, tmp_path)
+    assert not events[-1]["check"]["ok"]
+    assert any("残り 1 か所" in e["label"] for e in events if e["type"] == "step")
+
+
+def test_context_names_required_facts_for_each_reason() -> None:
+    text = _ctx().context_text()
+    assert "<<special:A13-3>>" in text and "必ず F9・F1 を引用" in text
+    assert "Q-0512-02：テクノリンク株式会社（選ばなかった）" in text
+
+
+def test_demo_context_uses_date_free_keys() -> None:
+    from app.application.agent import TASK_DRAFT, _request
+
+    s = Settings()
+    ctx = _ctx()
+    ctx.demo_shift, ctx.anchor_year = (lambda d: d), 2026
+    a = _request(ctx, TASK_DRAFT, "着荷 10/16（金）", s)
+    b = _request(ctx, TASK_DRAFT, "着荷 10/19（月）", s)
+    assert a.cache_key("gemini") == b.cache_key("gemini")
+    assert date(2026, 10, 16)  # 型の確認用

@@ -142,3 +142,37 @@ def test_write_replay_is_stable_json(tmp_path: Path) -> None:
 
     p = write_replay(tmp_path, _req(), LLMResponse({"n": 1}, "gemini", "m"), meta={})
     assert p.parent.name == "extract" and p.suffix == ".json"
+
+
+def _text_req(text: str = "書く") -> LLMRequest:
+    return LLMRequest(
+        task="draft", model="gemini-3.5-flash-lite", system="書く", parts=[TextPart(text)],
+        schema=None, prompt_version="1",
+    )  # fmt: skip
+
+
+async def _collect(it) -> tuple[str, object]:
+    text, final = [], None
+    async for x in it:
+        if isinstance(x, str):
+            text.append(x)
+        else:
+            final = x
+    return "".join(text), final
+
+
+async def test_stream_live_then_from_cache(tmp_path: Path) -> None:
+    fake = FakeProvider(lambda _r: {"text": "選定理由は納期である。" * 3})
+    svc, _store, _ = _svc(tmp_path, fake)
+    text, final = await _collect(svc.stream(_text_req()))
+    assert text == "選定理由は納期である。" * 3 and final.source == "live"  # type: ignore[attr-defined]
+    text2, final2 = await _collect(svc.stream(_text_req()))
+    assert text2 == text and final2.source == "cache" and len(fake.calls) == 1  # type: ignore[attr-defined]
+
+
+async def test_stream_retries_only_before_anything_is_shown(tmp_path: Path) -> None:
+    outcomes: list[object] = [LLMRetryable("503"), {"text": "ok"}]
+    fake = FakeProvider(lambda _r: outcomes.pop(0))  # type: ignore[arg-type,return-value]
+    svc, _, slept = _svc(tmp_path, fake)
+    text, _ = await _collect(svc.stream(_text_req()))
+    assert text == "ok" and slept == [2.0]

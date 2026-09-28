@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import replace
 from datetime import datetime, time
 from typing import Any, Literal, Protocol
@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.clock import TOKYO
 from app.core.config import Settings
 from app.llm.pricing import estimate_jpy
-from app.llm.providers.replay import ReplayProvider, provider_for, write_replay
+from app.llm.providers.replay import ReplayProvider, provider_for, replay_stream, write_replay
 from app.llm.types import (
     LLMProvider,
     LLMRequest,
@@ -202,3 +202,55 @@ class LLMService:
                 log.warning("LLM を再試行します（%.0f 秒後）: %s", wait, e)
                 await self._sleep(wait)
         return await provider.generate(req)  # 最後の 1 回は失敗をそのまま伝える
+
+    async def stream(
+        self, req: LLMRequest, *, mode: Mode = "auto", record: dict[str, Any] | None = None
+    ) -> AsyncIterator[str | LLMResponse]:
+        """文章を少しずつ返し、最後に LLMResponse を 1 つ返す（申請書の起草など）。
+
+        探す順番は generate と同じ（キャッシュ → 記録 → 実際の API）。記録やキャッシュの文章も
+        小分けにして流すので、画面の見え方は変わらない。再試行は、まだ何も流していないときだけ。
+        """
+        key = req.cache_key(provider_for(req.model))
+        if mode != "live":
+            hit = await self.store.get(key)
+            if hit is None:
+                try:
+                    hit = await self.replay.generate(req)
+                except ReplayMiss:
+                    if mode == "replay":
+                        raise
+            if hit is not None:
+                async for x in replay_stream(hit):
+                    yield x
+                return
+
+        provider = self._live(req.model)
+        if provider is None:
+            raise LLMUnavailable("API キーが設定されていないため、記録済みの結果しか使えません")
+        if await self.store.spent_today_jpy() >= self.settings.llm_daily_budget_jpy:
+            raise LLMUnavailable("今日の上限額に達しました。明日また試してください")
+
+        final: LLMResponse | None = None
+        for attempt, wait in enumerate((*BACKOFF_S, None)):
+            started = False
+            try:
+                async for x in provider.stream(req):
+                    if isinstance(x, LLMResponse):
+                        final = x
+                    else:
+                        started = True
+                        yield x
+                break
+            except LLMRetryable as e:
+                if started or wait is None:
+                    raise
+                log.warning("LLM を再試行します（%d 回目、%.0f 秒後）: %s", attempt + 1, wait, e)
+                await self._sleep(wait)
+        assert final is not None
+        cost = estimate_jpy(final.model, final.usage, self.settings.usd_jpy)
+        final = replace(final, cost_jpy=cost, source="live")
+        await self.store.put(key, req, final)
+        if record is not None:
+            write_replay(self.settings.replay_dir, req, final, meta=record)
+        yield final

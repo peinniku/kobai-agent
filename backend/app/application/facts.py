@@ -12,6 +12,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from datetime import date
 
+from app.domain.calendar import business_days_between
 from app.domain.rules import CaseEvaluation, CaseInput, Priority, QuoteEvaluation
 
 WEEKDAY = "月火水木金土日"
@@ -101,12 +102,14 @@ def _quote_facts(
             "cost",
         )
     if e.arrival:
-        days = (req.desired_date - e.arrival).days
-        when = (
-            f"希望納期 {md(req.desired_date)} の {days} 日前"
-            if days >= 0
-            else f"希望納期 {md(req.desired_date)} より {-days} 日遅い"
-        )
+        # 日数は営業日で数える（デモで日付を写しても変わらない。第 11 条も営業日で数える）
+        days = business_days_between(e.arrival, req.desired_date)
+        if days > 0:
+            when = f"希望納期 {md(req.desired_date)} の {days} 営業日前"
+        elif days == 0:
+            when = f"希望納期 {md(req.desired_date)} と同じ日"
+        else:
+            when = f"希望納期 {md(req.desired_date)} より {-days} 営業日遅い"
         sheet.add(f"{prefix}.arrival", f"{name}の着荷予定 {md(e.arrival)}（{when}）", q, "arrival")
     # 規程で引っかかったこと（不適合・要確認・情報不足）は、判定の文をそのまま事実にする
     for f in e.findings.values():
@@ -126,11 +129,11 @@ def _quote_facts(
                 f"{q}.vs_chosen.total", f"{name}は選定先より {yen(abs(diff))} {word}", q, "cost"
             )
         if e.arrival and chosen.arrival and e.arrival != chosen.arrival:
-            d = (e.arrival - chosen.arrival).days
+            d = business_days_between(chosen.arrival, e.arrival)
             word = "遅い" if d > 0 else "早い"
             sheet.add(
                 f"{q}.vs_chosen.arrival",
-                f"{name}の着荷は選定先より {abs(d)} 日{word}",
+                f"{name}の着荷は選定先より {abs(d)} 営業日{word}",
                 q,
                 "arrival",
             )
@@ -179,9 +182,7 @@ def build_facts(c: CaseInput, ev: CaseEvaluation) -> FactSheet:
                 "budget",
             )
         if ev.chosen == ev.recommendation.quote_id:
-            sheet.add(
-                "chosen.recommended", f"選定先はシステムの推薦と同じ（{ev.recommendation.reason}）"
-            )
+            sheet.add("chosen.recommended", "選定先はシステムの推薦と同じ")
         else:
             sheet.add("chosen.not_recommended", "選定先はシステムの推薦と異なる（担当者の判断）")
 

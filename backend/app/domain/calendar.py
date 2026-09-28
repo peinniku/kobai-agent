@@ -31,3 +31,17 @@ def add_business_days(d: date, n: int) -> date:
         if is_business_day(cur):
             n -= 1
     return cur
+
+
+def business_days_between(a: date, b: date) -> int:
+    """a から b まで何営業日か（b が後なら正）。a の翌日から b までに含まれる営業日を数える。"""
+    if a == b:
+        return 0
+    sign = 1 if b > a else -1
+    lo, hi = (a, b) if b > a else (b, a)
+    n, d = 0, lo
+    while d < hi:
+        d += timedelta(days=1)
+        if is_business_day(d):
+            n += 1
+    return sign * n

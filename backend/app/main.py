@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.core.config import get_settings
 from app.modules.admin.router import router as admin_router
+from app.modules.application.router import router as application_router
 from app.modules.auth.router import router as auth_router
 from app.modules.cases.evaluation import router as evaluation_router
 from app.modules.cases.router import router as cases_router
@@ -35,6 +36,7 @@ def create_app() -> FastAPI:
         cases_router,
         evaluation_router,
         ingest_router,
+        application_router,
         admin_router,
         system_router,
     ):

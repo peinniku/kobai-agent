@@ -430,6 +430,255 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{case_no}/application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Application */
+        get: operations["get_application_api_cases__case_no__application_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/selection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Selection */
+        post: operations["post_selection_api_cases__case_no__selection_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Draft
+         * @description 起草する。手順・本文・検証を流し、最後に新しい版として保存する。
+         */
+        post: operations["post_draft_api_cases__case_no__application_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Revise
+         * @description 指示で直した案を流す（まだ版にしない。人が採用したら versions に保存する）。
+         */
+        post: operations["post_revise_api_cases__case_no__application_revise_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Version
+         * @description 人の編集、または AI の案の採用を、新しい版として保存する。
+         */
+        post: operations["post_version_api_cases__case_no__application_versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/versions/{number}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Version */
+        post: operations["restore_version_api_cases__case_no__application_versions__number__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Ack */
+        post: operations["post_ack_api_cases__case_no__application_acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Submit */
+        post: operations["post_submit_api_cases__case_no__application_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Approve */
+        post: operations["post_approve_api_cases__case_no__application_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Return */
+        post: operations["post_return_api_cases__case_no__application_return_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/application/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Withdraw */
+        post: operations["post_withdraw_api_cases__case_no__application_withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_no}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Lock */
+        post: operations["post_lock_api_cases__case_no__lock_post"];
+        /** Delete Lock */
+        delete: operations["delete_lock_api_cases__case_no__lock_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Approvals */
+        get: operations["my_approvals_api_approvals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Presets */
+        get: operations["get_presets_api_me_presets_get"];
+        /** Put Presets */
+        put: operations["put_presets_api_me_presets_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -468,6 +717,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AckIn */
+        AckIn: {
+            /** Section */
+            section: string;
+            /** Span */
+            span?: string | null;
+            /** Kind */
+            kind: string;
+            /** Message */
+            message: string;
+        };
         /** AdminUserOut */
         AdminUserOut: {
             /** Id */
@@ -499,6 +759,80 @@ export interface components {
             case_nos: string[];
             /** Combined Total */
             combined_total: number;
+        };
+        /**
+         * ApplicationBody
+         * @description 申請書の文章の部分（AI・人が書く）。「一 選定の内容」はコードが事実から描く。
+         */
+        ApplicationBody: {
+            /**
+             * Selection Reason
+             * @default
+             */
+            selection_reason: string;
+            /**
+             * Non Selection
+             * @default {}
+             */
+            non_selection: {
+                [key: string]: string;
+            };
+            /**
+             * Special Reasons
+             * @default {}
+             */
+            special_reasons: {
+                [key: string]: string;
+            };
+        };
+        /** ApplicationOut */
+        ApplicationOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "drafting" | "pending" | "returned" | "approved";
+            /** Case Status */
+            case_status: string;
+            selection: components["schemas"]["SelectionOut"];
+            /** Facts */
+            facts: components["schemas"]["FactOut"][];
+            /** Required Reasons */
+            required_reasons: components["schemas"]["ReasonOut"][];
+            /** Route */
+            route: components["schemas"]["app__modules__application__router__RouteStepOut"][];
+            current: components["schemas"]["VersionOut"] | null;
+            submitted: components["schemas"]["VersionOut"] | null;
+            /** Versions */
+            versions: components["schemas"]["VersionBrief"][];
+            last_return: components["schemas"]["ReturnOut"] | null;
+            /** Can Edit */
+            can_edit: boolean;
+            /** Can Approve */
+            can_approve: boolean;
+            /** Lock Holder */
+            lock_holder: string | null;
+            /** Presets */
+            presets: string[];
+            /** Ai Available */
+            ai_available: boolean;
+        };
+        /** ApprovalItemOut */
+        ApprovalItemOut: {
+            /** Case No */
+            case_no: string;
+            /** Title */
+            title: string;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Amount */
+            amount: number | null;
+            /** Tier */
+            tier: string;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Buyer Name */
+            buyer_name: string | null;
         };
         /** ApprovalTierOut */
         ApprovalTierOut: {
@@ -630,7 +964,7 @@ export interface components {
             /** Required Reasons */
             required_reasons: components["schemas"]["RequiredReasonOut"][];
             /** Approval Route */
-            approval_route: components["schemas"]["RouteStepOut"][];
+            approval_route: components["schemas"]["app__modules__cases__evaluation__RouteStepOut"][];
         };
         /** CaseOverviewOut */
         CaseOverviewOut: {
@@ -696,6 +1030,38 @@ export interface components {
             /** Budget Account */
             budget_account: string;
         };
+        /** CheckIssue */
+        CheckIssue: {
+            /** Section */
+            section: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "number" | "date" | "name" | "citation" | "reason" | "section" | "uncited" | "mismatch";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "block" | "note";
+            /** Message */
+            message: string;
+            /** Span */
+            span?: string | null;
+            /** Hint */
+            hint?: string | null;
+        };
+        /** CheckResult */
+        CheckResult: {
+            /** Ok */
+            ok: boolean;
+            /** Issues */
+            issues: components["schemas"]["CheckIssue"][];
+            /** Numbers */
+            numbers: number;
+            /** Names */
+            names: number;
+        };
         /** CheckTally */
         CheckTally: {
             /** Passed */
@@ -713,6 +1079,18 @@ export interface components {
             label: string;
             /** Amount */
             amount: number | null;
+        };
+        /** DecisionIn */
+        DecisionIn: {
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Targets
+             * @default []
+             */
+            targets: {
+                [key: string]: unknown;
+            }[];
         };
         /** DemoAccount */
         DemoAccount: {
@@ -770,6 +1148,11 @@ export interface components {
             pages: number;
             /** Error */
             error?: string | null;
+        };
+        /** DraftIn */
+        DraftIn: {
+            /** Instruction */
+            instruction?: string | null;
         };
         /** EditIn */
         EditIn: {
@@ -878,6 +1261,19 @@ export interface components {
             preview: components["schemas"]["PreviewOut"];
             /** Can Edit */
             can_edit: boolean;
+        };
+        /** FactOut */
+        FactOut: {
+            /** Id */
+            id: string;
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+            /** Quote Id */
+            quote_id: string | null;
+            /** Field */
+            field: string | null;
         };
         /** FindingOut */
         FindingOut: {
@@ -997,6 +1393,11 @@ export interface components {
             name: string;
             /** Title */
             title: string;
+        };
+        /** PresetsIn */
+        PresetsIn: {
+            /** Instructions */
+            instructions: string[];
         };
         /** PreviewFindingOut */
         PreviewFindingOut: {
@@ -1148,6 +1549,15 @@ export interface components {
             /** Source */
             source: string | null;
         };
+        /** ReasonOut */
+        ReasonOut: {
+            /** Code */
+            code: string;
+            /** Article */
+            article: string;
+            /** Label */
+            label: string;
+        };
         /** RecommendationOut */
         RecommendationOut: {
             /** Quote Id */
@@ -1186,14 +1596,30 @@ export interface components {
             /** Text */
             text: string;
         };
-        /** RouteStepOut */
-        RouteStepOut: {
-            /** Tier */
-            tier: string;
-            /** Title */
-            title: string | null;
-            /** Approver Name */
-            approver_name: string | null;
+        /** ReturnOut */
+        ReturnOut: {
+            /** Comment */
+            comment: string;
+            /** Targets */
+            targets: {
+                [key: string]: unknown;
+            }[];
+            /** By */
+            by: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /** ReviseIn */
+        ReviseIn: {
+            /** Instruction */
+            instruction: string;
+            /** Scope */
+            scope?: {
+                [key: string]: string;
+            } | null;
         };
         /** RuleOut */
         RuleOut: {
@@ -1224,6 +1650,37 @@ export interface components {
                 number,
                 number
             ] | null;
+        };
+        /** SelectionIn */
+        SelectionIn: {
+            /** Quote */
+            quote: string | null;
+            /**
+             * Optional
+             * @default {}
+             */
+            optional: {
+                [key: string]: string[];
+            };
+        };
+        /** SelectionOut */
+        SelectionOut: {
+            /** Quote Id */
+            quote_id: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Total */
+            total: number | null;
+            /** Arrival */
+            arrival: string | null;
+            /** Breakdown */
+            breakdown: {
+                [key: string]: unknown;
+            }[];
+            /** Decision Amount */
+            decision_amount: number | null;
+            /** Recommended */
+            recommended: boolean;
         };
         /** SourceOut */
         SourceOut: {
@@ -1334,6 +1791,98 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VersionBrief */
+        VersionBrief: {
+            /** Number */
+            number: number;
+            /** Author Kind */
+            author_kind: string;
+            /** Author Name */
+            author_name: string | null;
+            /** Instruction */
+            instruction: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** VersionIn */
+        VersionIn: {
+            body: components["schemas"]["ApplicationBody"];
+            /**
+             * Author Kind
+             * @default human
+             * @enum {string}
+             */
+            author_kind: "ai" | "human";
+            /** Instruction */
+            instruction?: string | null;
+            /** Base Number */
+            base_number?: number | null;
+        };
+        /** VersionOut */
+        VersionOut: {
+            /** Number */
+            number: number;
+            body: components["schemas"]["ApplicationBody"];
+            /**
+             * Author Kind
+             * @enum {string}
+             */
+            author_kind: "ai" | "human" | "template";
+            /** Author Name */
+            author_name: string | null;
+            /** Instruction */
+            instruction: string | null;
+            check: components["schemas"]["CheckResult"];
+            /** Acknowledged */
+            acknowledged: {
+                [key: string]: unknown;
+            }[];
+            /** Open Blocks */
+            open_blocks: components["schemas"]["CheckIssue"][];
+            /** Stale */
+            stale: boolean;
+            /** Model */
+            model: string | null;
+            /** Cost Jpy */
+            cost_jpy: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** RouteStepOut */
+        app__modules__application__router__RouteStepOut: {
+            /** Tier */
+            tier: string;
+            /** Title */
+            title: string | null;
+            /** Approver Name */
+            approver_name: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "waiting" | "returned";
+            /** Comment */
+            comment: string | null;
+            /** At */
+            at: string | null;
+        };
+        /** RouteStepOut */
+        app__modules__cases__evaluation__RouteStepOut: {
+            /** Tier */
+            tier: string;
+            /** Title */
+            title: string | null;
+            /** Approver Name */
+            approver_name: string | null;
         };
     };
     responses: never;
@@ -1990,6 +2539,505 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_application_api_cases__case_no__application_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_selection_api_cases__case_no__selection_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_draft_api_cases__case_no__application_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_revise_api_cases__case_no__application_revise_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_version_api_cases__case_no__application_versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_version_api_cases__case_no__application_versions__number__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_ack_api_cases__case_no__application_acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_submit_api_cases__case_no__application_submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_approve_api_cases__case_no__application_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_return_api_cases__case_no__application_return_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_withdraw_api_cases__case_no__application_withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_lock_api_cases__case_no__lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_lock_api_cases__case_no__lock_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_approvals_api_approvals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalItemOut"][];
+                };
+            };
+        };
+    };
+    get_presets_api_me_presets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    put_presets_api_me_presets_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
@@ -36,7 +37,7 @@ class LLMRequest:
     model: str
     system: str
     parts: list[Part]
-    schema: dict[str, Any]  # 返してほしい JSON の型（JSON Schema）
+    schema: dict[str, Any] | None  # 返してほしい JSON の型（JSON Schema）。None なら文章で返す
     prompt_version: str
     temperature: float = 0.0
     max_output_tokens: int = 8192
@@ -101,3 +102,12 @@ class LLMProvider(Protocol):
     name: str
 
     async def generate(self, req: LLMRequest) -> LLMResponse: ...
+
+    def stream(self, req: LLMRequest) -> AsyncIterator[str | LLMResponse]:
+        """文章を少しずつ返し、最後に LLMResponse（data={"text": 全文}）を 1 つ返す。"""
+        ...
+
+
+def chunks(text: str, size: int = 12) -> list[str]:
+    """記録・キャッシュの文章を、流れて見えるように小分けにする。"""
+    return [text[i : i + size] for i in range(0, len(text), size)]

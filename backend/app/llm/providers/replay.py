@@ -7,11 +7,12 @@
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from app.llm.types import LLMRequest, LLMResponse, ReplayMiss, Usage
+from app.llm.types import LLMRequest, LLMResponse, ReplayMiss, Usage, chunks
 
 
 def provider_for(model: str) -> str:
@@ -25,6 +26,14 @@ def replay_path(root: Path, req: LLMRequest) -> Path:
 
 class ReplayProvider:
     name = "replay"
+
+    def stream(self, req: LLMRequest) -> AsyncIterator[str | LLMResponse]:
+        async def run() -> AsyncIterator[str | LLMResponse]:
+            resp = await self.generate(req)
+            async for x in replay_stream(resp):
+                yield x
+
+        return run()
 
     def __init__(self, root: Path) -> None:
         self.root = root
@@ -45,6 +54,16 @@ class ReplayProvider:
             cost_jpy=0.0,  # 記録を読むだけなので費用はかからない
             source="replay",
         )
+
+
+async def replay_stream(resp: LLMResponse) -> AsyncIterator[str | LLMResponse]:
+    """記録・キャッシュの文章を小分けにして流す（画面の見え方を実際の API と同じにする）。"""
+    import asyncio
+
+    for c in chunks(str(resp.data.get("text", ""))):
+        yield c
+        await asyncio.sleep(0.012)
+    yield resp
 
 
 def write_replay(root: Path, req: LLMRequest, resp: LLMResponse, meta: dict[str, Any]) -> Path:

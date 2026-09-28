@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     llm_model_extract: str = "gemini-3.5-flash-lite"
     llm_model_extract_escalate: str = "gemini-3.8-flash"
     llm_model_anthropic: str = "claude-haiku-4-5-20251001"
+    # 申請書の起草・修正（M4）
+    llm_model_draft: str = "gemini-3.5-flash-lite"
     # キーは標準の名前（GEMINI_API_KEY など）でも KOBAI_ 付きでも読む。ログや画面には出さない
     gemini_api_key: SecretStr | None = Field(
         default=None, validation_alias=AliasChoices("KOBAI_GEMINI_API_KEY", "GEMINI_API_KEY")

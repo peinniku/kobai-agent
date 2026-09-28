@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from typing import Any
 
-from app.llm.types import LLMRequest, LLMResponse, Usage
+from app.llm.types import LLMRequest, LLMResponse, Usage, chunks
 
 
 class FakeProvider:
@@ -32,3 +32,9 @@ class FakeProvider:
             latency_ms=1,
             source="fake",
         )
+
+    async def stream(self, req: LLMRequest) -> AsyncIterator[str | LLMResponse]:
+        resp = await self.generate(req)
+        for c in chunks(str(resp.data.get("text", ""))):
+            yield c
+        yield resp
