@@ -123,6 +123,17 @@ def parse_body(text: str, base: ApplicationBody | None = None) -> ApplicationBod
     return body
 
 
+def _known_sections(body: ApplicationBody, ctx: DraftContext) -> ApplicationBody:
+    """書く欄にない欄を捨てる：選定先自身の非選定理由、案件にない見積、求められていない規程の理由。"""
+    chosen = ctx.sheet.chosen
+    body.non_selection = {
+        q: t for q, t in body.non_selection.items() if q in ctx.sheet.suppliers and q != chosen
+    }
+    need = {r.code for r in ctx.required}
+    body.special_reasons = {c: t for c, t in body.special_reasons.items() if c in need}
+    return body
+
+
 _WRAPPED_HOLE = re.compile(r"\[+(【[^】]*】)\]+")
 
 
@@ -473,7 +484,9 @@ async def draft(
             "usage": _usage([]),
         }
         return
-    body = parse_body(_translate(ctx, str(responses[-1].data.get("text", ""))))
+    body = _known_sections(
+        parse_body(_translate(ctx, str(responses[-1].data.get("text", "")))), ctx
+    )
     yield {"type": "step", "id": "write", "status": "done", "label": "下書きを書きました"}
     # 補足がないのに、取引の実績・過去の使用など事実にない関係を書いたら、その文を削る（盲評価で見つかった作りごと）
     if not (instruction and instruction.strip()):
@@ -600,7 +613,9 @@ async def revise(
             "message": f"AI が使えないため、指示での修正はできません（{e}）。本文を直接直してください",
         }
         return
-    proposal = parse_body(_translate(ctx, str(responses[-1].data.get("text", ""))), base=base)
+    proposal = _known_sections(
+        parse_body(_translate(ctx, str(responses[-1].data.get("text", ""))), base=base), ctx
+    )
     # 文体だけの指示（「簡潔に」など）で、担当者が書くはずの記入欄を AI が埋めたら、その欄は元に戻す
     kept = _keep_blanks(base, proposal) if style_only(instruction) else []
     result = _check(ctx, proposal)

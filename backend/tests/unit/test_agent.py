@@ -309,3 +309,14 @@ def test_a_stray_section_mark_is_dropped() -> None:
     )
     assert body.non_selection["Q-1"] == "安いが基準を満たさないため選定しなかった[[F13]]。"
     assert body.special_reasons == {}
+
+
+async def test_sections_nobody_asked_for_are_dropped(tmp_path: Path) -> None:
+    """選定先自身の非選定理由や、求められていない規程の理由を書いても捨てる（DeepSeek の盲評価で指摘）。"""
+    ctx = _ctx()
+    body = template_draft(ctx.sheet, ctx.required)
+    body.non_selection["Q-0512-01"] = "選定先を選ばなかった理由。"
+    body.special_reasons["A10"] = "求められていない理由。"
+    events, _ = await _run(ctx, lambda _r: {"text": format_body(body)}, tmp_path)
+    out = events[-1]["body"]
+    assert "Q-0512-01" not in out["non_selection"] and "A10" not in out["special_reasons"]
