@@ -34,6 +34,18 @@ function describe(e: CaseDetail["events"][number]): string {
       return `見積 ${String(e.data.quote)} を取り消しました`;
     case "quote.restored":
       return `見積 ${String(e.data.quote)} を元に戻しました`;
+    case "selection.changed":
+      return e.data.quote ? `発注先を ${String(e.data.quote)} にしました` : "発注先を推薦に戻しました";
+    case "application.started":
+      return "申請書を作り始めました";
+    case "application.submitted":
+      return `申請書（v${String(e.data.version)}）を提出しました`;
+    case "application.withdrawn":
+      return "提出を取り下げました";
+    case "approval.step_approved":
+      return `${TIER_SHORT[String(e.data.tier)] ?? "決裁者"}が承認し、${TIER_SHORT[String(e.data.next)] ?? "次の決裁者"}へ回しました`;
+    case "approval.returned":
+      return `${TIER_SHORT[String(e.data.tier)] ?? "決裁者"}が差し戻しました（${String(e.data.comment ?? "")}）`;
     case "approval.approved":
       return `${TIER_SHORT[String(e.data.tier)] ?? "決裁者"}が承認しました（${formatNumber(Number(e.data.amount))}円）`;
     default:
@@ -79,6 +91,8 @@ export function CaseDetailPage() {
   if (detail.isError) return <ErrorState error={detail.error} onRetry={() => detail.refetch()} />;
   const c = detail.data;
   const canEditQuotes = user?.role === "admin" || (user?.role === "buyer" && c.buyer?.id === user.id);
+  // 発注先の選択と申請書を直せるのは、担当の購買担当が、承認待ち・承認済みでないときだけ
+  const canEditCase = canEditQuotes && ["comparing", "drafting", "returned"].includes(c.status);
   const inboxFirst = (quotes.data ?? []).some((r) => r.status === "reading" || r.status === "review");
 
   return (
@@ -110,9 +124,9 @@ export function CaseDetailPage() {
         <div className="appear space-y-5">
           {/* 読み取り中・確認待ちの原本があれば、次にやることとして一番上に */}
           {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
-          <Recommendation ev={ev.data} canAct={canAct} />
+          <Recommendation ev={ev.data} caseNo={c.case_no} caseStatus={c.status} canEdit={canEditCase} canAct={canAct} />
           {ev.data.quotes.length > 0 ? (
-            <QuoteTable ev={ev.data} caseNo={c.case_no} />
+            <QuoteTable ev={ev.data} caseNo={c.case_no} canEdit={canEditCase} />
           ) : (
             !ev.data.recommendation.out_of_scope &&
             !inboxFirst && (

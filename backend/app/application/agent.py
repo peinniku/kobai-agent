@@ -26,7 +26,7 @@ from app.domain.rules import RequiredReason
 from app.llm.service import LLMService, Mode
 from app.llm.types import LLMError, LLMRequest, LLMResponse, LLMUnavailable, TextPart
 
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"
 TASK_DRAFT = "draft"
 TASK_REVISE = "revise"
 
@@ -43,6 +43,11 @@ SYSTEM = """あなたは製造業の購買課で、購買申請書の「理由�
 5. だ・である調で、簡潔に書く（【担当者の指示】があればそれに従う）。1 つの欄は 1〜3 文を目安にする。
 6. 見出し・前置き・締めの言葉・「AI として」などの断りは書かない。
 7. 人の判断が必要で、事実から理由が分からないときは、推測せず「【理由を書いてください】」と書く。
+
+## 各欄に書くこと
+- 選定理由：依頼の優先条件（コスト／納期）に照らした主な根拠を、具体的な数字で書く（総調達コスト、着荷と希望納期、評価・納期遵守率、予算内か）。「システムの推薦と同じ」だけを理由にしない。
+- 非選定理由：その見積を選ばなかった決め手を 1 つか 2 つ（不適合の内容、または選定先と比べた差）。
+- 規程が求める理由：その条文が求めることに直接答える（第 13 条 3 項なら、最安との差額と、それでも選ぶ理由）。
 
 ## 出力の形（この形だけで出力する）
 <<selection_reason>>
@@ -130,14 +135,23 @@ class SectionStream:
 # ---- 実行の材料 --------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class DemoDates:
+    """デモの案件の日付の写し方。記録（リプレイ・キャッシュ）はすべて基準日の世界で持つ。"""
+
+    to_demo: Callable[[date], date]
+    to_anchor: Callable[[date], date]
+    anchor_year: int
+    demo_year: int
+
+
 @dataclass
 class DraftContext:
     sheet: FactSheet
     required: list[RequiredReason]
     all_supplier_names: list[str]
-    # デモの案件：記録を日付に依らない鍵で引き、記録の日付をデモの日付へ写す
-    demo_shift: Callable[[date], date] | None = None
-    anchor_year: int | None = None
+    # デモの案件：AI とは基準日の世界の日付で話し、返事をデモの日付へ写す
+    demo: DemoDates | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
     def sections(self) -> list[tuple[str, str]]:
@@ -217,7 +231,9 @@ def shift_dates(text: str, shift: Callable[[date], date], year: int) -> str:
 
 def _request(ctx: DraftContext, task: str, user_text: str, settings: Settings) -> LLMRequest:
     identity = None
-    if ctx.demo_shift is not None:
+    if ctx.demo is not None:
+        # 事実はデモの日付で書かれている。基準日の世界へ戻して渡すと、返事も記録も同じ世界になる
+        user_text = shift_dates(user_text, ctx.demo.to_anchor, ctx.demo.demo_year)
         identity = f"{task}:" + hashlib.sha256(strip_dates(user_text).encode()).hexdigest()
     return LLMRequest(
         task=task,
@@ -233,9 +249,9 @@ def _request(ctx: DraftContext, task: str, user_text: str, settings: Settings) -
 
 
 def _translate(ctx: DraftContext, text: str) -> str:
-    if ctx.demo_shift is None or ctx.anchor_year is None:
+    if ctx.demo is None:
         return text
-    return shift_dates(text, ctx.demo_shift, ctx.anchor_year)
+    return shift_dates(text, ctx.demo.to_demo, ctx.demo.anchor_year)
 
 
 def _check(ctx: DraftContext, body: ApplicationBody) -> CheckResult:
@@ -432,8 +448,9 @@ async def revise(
     }
 
 
-def demo_shift_of(anchor: date, shift_days: int) -> Callable[[date], date]:
-    """AppMeta の基準日と移動量から、デモの日付への写像を作る（シードと同じ写し方）。"""
+def demo_dates_of(anchor: date, shift_days: int) -> DemoDates:
+    """AppMeta の基準日と移動量から、日付の写し方を作る（シードと同じ写し方）。"""
     from app.seed.dates import DateMapper
 
-    return DateMapper(anchor, anchor + timedelta(days=shift_days))
+    m = DateMapper(anchor, anchor + timedelta(days=shift_days))
+    return DemoDates(m, m.back, anchor.year, m(anchor).year)

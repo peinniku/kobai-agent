@@ -797,6 +797,10 @@ export interface components {
             selection: components["schemas"]["SelectionOut"];
             /** Facts */
             facts: components["schemas"]["FactOut"][];
+            /** Suppliers */
+            suppliers: {
+                [key: string]: string;
+            };
             /** Required Reasons */
             required_reasons: components["schemas"]["ReasonOut"][];
             /** Route */

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -110,12 +111,40 @@ def test_context_names_required_facts_for_each_reason() -> None:
 
 
 def test_demo_context_uses_date_free_keys() -> None:
-    from app.application.agent import TASK_DRAFT, _request
+    from app.application.agent import TASK_DRAFT, DemoDates, _request
 
     s = Settings()
     ctx = _ctx()
-    ctx.demo_shift, ctx.anchor_year = (lambda d: d), 2026
+    ctx.demo = DemoDates(lambda d: d, lambda d: d, 2026, 2026)
     a = _request(ctx, TASK_DRAFT, "着荷 10/16（金）", s)
     b = _request(ctx, TASK_DRAFT, "着荷 10/19（月）", s)
     assert a.cache_key("gemini") == b.cache_key("gemini")
-    assert date(2026, 10, 16)  # 型の確認用
+
+
+async def test_demo_dates_round_trip_through_the_model(tmp_path: Path) -> None:
+    """AI には基準日の世界の日付で渡し、返事はデモの日付へ戻す（二重に写さない）。"""
+    from app.application.agent import demo_dates_of
+
+    ctx = _ctx()
+    ctx.demo = demo_dates_of(date(2026, 10, 1), 17)
+    demo_day = ctx.demo.to_demo(date(2026, 10, 16))
+    f0 = ctx.sheet.facts[0]
+    ctx.sheet.facts[0] = replace(f0, text=f0.text + f"（着荷 {demo_day.month}/{demo_day.day}）")
+    seen: list[str] = []
+
+    def respond(req: Any) -> dict[str, str]:
+        seen.append(req.parts[0].text)
+        return {"text": format_body(template_draft(ctx.sheet, ctx.required)).replace(
+            "。", "（着荷 10/16）。", 1)}  # fmt: skip
+
+    events, _ = await _run(ctx, respond, tmp_path)
+    assert "着荷 10/16）" in seen[0] and f"着荷 {demo_day.month}/{demo_day.day}）" not in seen[0]
+    assert f"着荷 {demo_day.month}/{demo_day.day}）" in events[-1]["body"]["selection_reason"]
+
+
+def test_date_mapper_goes_back() -> None:
+    from app.seed.dates import DateMapper
+
+    m = DateMapper(date(2026, 10, 1), date(2026, 10, 18))
+    for d in (date(2026, 10, 16), date(2026, 10, 30), date(2026, 12, 28)):
+        assert m.back(m(d)) == d

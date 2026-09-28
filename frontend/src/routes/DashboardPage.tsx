@@ -45,6 +45,8 @@ export function DashboardPage() {
         <span className="num text-sm text-ink-3">{formatDateLong(today)}</span>
       </header>
 
+      {user?.role === "approver" && <ApprovalInbox />}
+
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Panel
           title="対応が必要な案件"
@@ -172,5 +174,44 @@ export function DashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** 決裁者：自分の番の承認待ち。スマホで開いてすぐ押せるように、行全体を大きな押し場所にする。 */
+function ApprovalInbox() {
+  const items = useQuery(q.approvals());
+  if (items.isPending) return <Skeleton className="h-24 rounded-xl" />;
+  if (items.isError) return <ErrorState error={items.error} onRetry={() => items.refetch()} />;
+  return (
+    <Panel title="あなたの承認待ち" meta={items.data.length ? `${items.data.length} 件` : undefined} flush>
+      {items.data.length === 0 ? (
+        <p className="px-5 pb-4 text-sm text-ink-3">いま承認を待っている申請はありません。</p>
+      ) : (
+        <ul className="appear">
+          {items.data.map((a) => (
+            <li key={a.case_no} className="border-t border-line first:border-t-0">
+              <Link
+                to="/cases/$caseNo/application"
+                params={{ caseNo: a.case_no }}
+                className="group flex items-center gap-4 px-5 py-3.5 transition-colors duration-150 hover:bg-panel-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 text-xs text-ink-3">
+                    <CaseNo value={a.case_no} />
+                    {a.buyer_name && <span>担当 {a.buyer_name}</span>}
+                  </div>
+                  <div className="mt-0.5 truncate font-medium text-ink">{a.title}</div>
+                  <div className="num mt-0.5 text-xs text-ink-2">
+                    {a.supplier_name}
+                    {a.amount != null && `・${formatNumber(a.amount)}円`}
+                  </div>
+                </div>
+                <span className="inline-flex h-8 shrink-0 items-center rounded-lg bg-accent px-3 text-sm font-medium text-on-accent">開いて決裁</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

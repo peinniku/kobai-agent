@@ -54,6 +54,16 @@ class DateMapper:
         nxt = self._dst[self._dst_anchor + (i - self._src_anchor) + 1]
         return min(mapped + (d - prev), nxt - timedelta(days=1))
 
+    def back(self, d: date) -> date:
+        """デモの日付を基準日の世界へ戻す（__call__ の逆。休日は直前の営業日からの日数を保つ）。"""
+        i = bisect_right(self._dst, d) - 1
+        prev = self._dst[i]
+        src = self._src[self._src_anchor + (i - self._dst_anchor)]
+        if prev == d:
+            return src
+        nxt = self._src[self._src_anchor + (i - self._dst_anchor) + 1]
+        return min(src + (d - prev), nxt - timedelta(days=1))
+
     @property
     def offset_days(self) -> int:
         """基準日そのものが何日動いたか（表示用）。"""

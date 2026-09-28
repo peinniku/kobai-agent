@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.application.agent import DraftContext, demo_shift_of
+from app.application.agent import DraftContext, demo_dates_of
 from app.application.facts import build_facts
 from app.application.verify import ApplicationBody, CheckResult, check
 from app.core.clock import today
@@ -52,16 +52,13 @@ async def context_for(db: AsyncSession, case: Case) -> tuple[DraftContext, CaseE
     c, ev = await evaluation_for(db, case)
     sheet = build_facts(c, ev)
     names = [n for (n,) in (await db.execute(select(Supplier.name))).all()]
-    shift = anchor_year = None
+    demo = None
     if case.is_demo_fixture:
         meta = await db.get(AppMeta, "demo")
         if meta:
             anchor = date.fromisoformat(meta.value["anchor"])
-            shift, anchor_year = (
-                demo_shift_of(anchor, int(meta.value.get("shift_days", 0))),
-                anchor.year,
-            )
-    return DraftContext(sheet, ev.required_reasons, names, shift, anchor_year), ev
+            demo = demo_dates_of(anchor, int(meta.value.get("shift_days", 0)))
+    return DraftContext(sheet, ev.required_reasons, names, demo), ev
 
 
 def recheck(ctx: DraftContext, version: ApplicationVersion) -> CheckResult:

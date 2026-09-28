@@ -63,6 +63,17 @@ export const q = {
         unwrap(await api.GET("/api/documents/{document_id}/view", { params: { path: { document_id: id } } })),
       staleTime: Number.POSITIVE_INFINITY,
     }),
+  application: (caseNo: string) =>
+    queryOptions({
+      queryKey: ["case", caseNo, "application"],
+      queryFn: async () =>
+        unwrap(await api.GET("/api/cases/{case_no}/application", { params: { path: { case_no: caseNo } } })),
+    }),
+  approvals: () =>
+    queryOptions({
+      queryKey: ["approvals"],
+      queryFn: async () => unwrap(await api.GET("/api/approvals")),
+    }),
   suppliers: () =>
     queryOptions({
       queryKey: ["suppliers"],

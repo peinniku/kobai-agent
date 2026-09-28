@@ -2088,6 +2088,13 @@
             "type": "array",
             "title": "Facts"
           },
+          "suppliers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Suppliers"
+          },
           "required_reasons": {
             "items": {
               "$ref": "#/components/schemas/ReasonOut"
@@ -2176,6 +2183,7 @@
           "case_status",
           "selection",
           "facts",
+          "suppliers",
           "required_reasons",
           "route",
           "current",

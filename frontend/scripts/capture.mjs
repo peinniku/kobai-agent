@@ -20,6 +20,8 @@ const PAGES = [
   ["review-mail", "/cases/REQ-2026-0512/quotes/Q-0512-03", "mizuno"],
   ["review-scan", "/cases/REQ-2026-0536/quotes/Q-0536-02", "mizuno"],
   ["review-docx", "/cases/REQ-2026-0518/quotes/Q-0518-03", "kitamura"],
+  ["application-0512", "/cases/REQ-2026-0512/application", "mizuno"],
+  ["application-0518", "/cases/REQ-2026-0518/application", "kitamura"],
   ["suppliers", "/suppliers", "mizuno"],
   ["supplier-103", "/suppliers/SUP-103", "mizuno"],
 ];

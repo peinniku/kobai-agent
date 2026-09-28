@@ -107,6 +107,7 @@ class ApplicationOut(BaseModel):
     case_status: str
     selection: SelectionOut
     facts: list[FactOut]
+    suppliers: dict[str, str]  # 見積 id → 社名
     required_reasons: list[ReasonOut]
     route: list[RouteStepOut]
     current: VersionOut | None
@@ -255,6 +256,7 @@ async def build_out(db: Db, case: Case, user: User) -> ApplicationOut:
             recommended=ev.chosen == ev.recommendation.quote_id,
         ),
         facts=[FactOut(**f.__dict__) for f in ctx.sheet.facts],
+        suppliers=ctx.sheet.suppliers,
         required_reasons=[
             ReasonOut(code=r.code, article=r.article, label=r.label) for r in ctx.required
         ],

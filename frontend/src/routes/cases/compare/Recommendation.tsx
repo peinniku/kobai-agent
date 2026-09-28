@@ -1,11 +1,15 @@
-import { Lock, Truck, Wallet } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { FileText, Lock, Truck, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { VerdictGlyph } from "@/components/ui/Verdict";
 import { cx } from "@/lib/cx";
 import { formatDateShort, formatNumber } from "@/lib/format";
-import { arrivalCell, budgetCell, type Evaluation, headlineReason, otherNotes } from "./model";
+import { arrivalCell, budgetCell, type Evaluation, headlineReason } from "./model";
 import { canChart, TradeoffChart } from "./TradeoffChart";
+import { useSelection } from "../application/api";
+
+const shortName = (n: string) => n.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
 
 const PRIORITY_LABEL = { cost: "コスト優先", delivery: "納期優先" } as const;
 
@@ -19,23 +23,61 @@ function Metric({ label, value, sub, tone }: { label: string; value: ReactNode; 
   );
 }
 
-/** 申請書に理由を書く必要があること（推薦の要確認・案件全体の要確認） */
+/** 申請書に理由を書く必要があること（判定エンジンが選んだ発注先から出す）と、合算の確認 */
 function attention(ev: Evaluation): string[] {
-  const rec = ev.quotes.find((q) => q.id === ev.recommendation.quote_id);
-  const notes: string[] = [];
-  if (ev.recommendation.premium > 0) notes.push(`最安ではない理由（${PRIORITY_LABEL[ev.recommendation.priority]}）`);
-  for (const f of ev.case_findings) {
-    if (f.result !== "warn") continue;
-    if (f.rule_id === "R-A4" && ev.aggregation) notes.push(`${ev.aggregation.case_nos.join("、")} と合算して決裁（分割発注の確認）`);
-    else if (f.rule_id === "R-A2") notes.push("相見積の社数が足りない理由（特命理由）");
-    else notes.push(f.title);
-  }
-  if (rec) for (const n of otherNotes(rec)) if (n.verdict === "warn") notes.push(n.text);
+  const notes = ev.required_reasons.map((r) => r.label);
+  if (ev.aggregation) notes.push(`${ev.aggregation.case_nos.join("、")} と合算して決裁（分割発注の確認）`);
   return notes;
 }
 
+const OPEN_STATUSES = new Set(["drafting", "pending_approval", "returned", "approved"]);
+
+/** 申請書へ進むボタン：作成前は「作る」、作成後は「開く」。 */
+function ApplicationAction({ caseNo, caseStatus, canEdit, supplier }: { caseNo: string; caseStatus: string; canEdit: boolean; supplier: string }) {
+  const started = OPEN_STATUSES.has(caseStatus);
+  if (!canEdit && !started) return null;
+  const label = started ? (canEdit ? "申請書を開く" : "申請書を見る") : `${supplier}で申請書を作る`;
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-3">
+      <Button asChild variant={started && caseStatus !== "returned" ? "secondary" : "primary"}>
+        <Link to="/cases/$caseNo/application" params={{ caseNo }}>
+          <FileText className="size-4" aria-hidden />
+          {label}
+        </Link>
+      </Button>
+      {!started && <span className="text-xs text-ink-3">エージェントが理由の下書きを書き、数字を事実と照らし合わせます</span>}
+    </div>
+  );
+}
+
+/** 推薦以外を発注先に選んでいるとき、その旨と「推薦に戻す」。 */
+function ChosenNote({ ev, caseNo, canEdit }: { ev: Evaluation; caseNo: string; canEdit: boolean }) {
+  const select = useSelection(caseNo);
+  const chosen = ev.quotes.find((q) => q.chosen);
+  if (!chosen || chosen.id === ev.recommendation.quote_id) return null;
+  const optional = Object.fromEntries(ev.quotes.map((q) => [q.id, q.options.filter((o) => o.selected).map((o) => o.id)]));
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-accent-soft px-3.5 py-2.5 text-sm text-accent-ink">
+      <span>
+        発注先には <b className="font-semibold">{chosen.supplier.name}</b> を選んでいます（推薦と異なる選択）
+      </span>
+      {canEdit && (
+        <button type="button" className="text-xs font-medium underline-offset-2 hover:underline" onClick={() => select.mutate({ quote: null, optional })}>
+          推薦に戻す
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** 案件の結論。推薦・保留・対象外のどれかを、根拠の数字と一緒に最初に見せる。 */
-export function Recommendation({ ev, canAct }: { ev: Evaluation; canAct: boolean }) {
+export function Recommendation({ ev, caseNo, caseStatus, canEdit, canAct }: {
+  ev: Evaluation;
+  caseNo: string;
+  caseStatus: string;
+  canEdit: boolean;
+  canAct: boolean;
+}) {
   const r = ev.recommendation;
   const rec = ev.quotes.find((q) => q.id === r.quote_id);
 
@@ -116,7 +158,11 @@ export function Recommendation({ ev, canAct }: { ev: Evaluation; canAct: boolean
           <Metric label="総調達コスト" value={`${formatNumber(rec.total ?? 0)}円`} sub={r.premium > 0 ? `最安 +${formatNumber(r.premium)}円` : "最安"} />
           <Metric label="着荷予定" value={rec.arrival ? formatDateShort(rec.arrival) : "—"} sub={arrival.sub} />
           <Metric label="予算" value={budget.text} sub={budget.sub} tone={budget.verdict === "fail" ? "fail" : "pass"} />
-          <Metric label="決裁" value={ev.tier_title ?? "—"} sub={ev.approver_name} />
+          <Metric
+            label="決裁"
+            value={ev.approval_route.map((s) => s.title).join(" → ") || ev.tier_title || "—"}
+            sub={ev.approval_route.map((s) => s.approver_name).join(" → ") || ev.approver_name}
+          />
         </div>
 
         {notes.length > 0 && (
@@ -135,15 +181,13 @@ export function Recommendation({ ev, canAct }: { ev: Evaluation; canAct: boolean
           </div>
         )}
 
-        {canAct && (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Button variant="primary" disabled>
-              <Lock className="size-3.5" aria-hidden />
-              この仕入先で申請書を作る
-            </Button>
-            <span className="text-xs text-ink-3">申請書の作成は次のリリースで使えます</span>
-          </div>
-        )}
+        <ChosenNote ev={ev} caseNo={caseNo} canEdit={canEdit} />
+        <ApplicationAction
+          caseNo={caseNo}
+          caseStatus={caseStatus}
+          canEdit={canEdit}
+          supplier={shortName((ev.quotes.find((q) => q.chosen) ?? rec).supplier.name)}
+        />
       </div>
       {canChart(ev) && (
         <div className="flex flex-col border-t border-line bg-panel-2 p-4 lg:border-t-0 lg:border-l">

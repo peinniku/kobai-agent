@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Award, CalendarClock, ListChecks, type LucideIcon, TriangleAlert, Wallet, Wallet2, FileText } from "lucide-react";
+import { Award, CalendarClock, Check, FileText, ListChecks, PackagePlus, TriangleAlert, Wallet, Wallet2, type LucideIcon } from "lucide-react";
 import { Tip } from "@/components/ui/Tooltip";
 import { type Verdict, VerdictGlyph } from "@/components/ui/Verdict";
 import { cx } from "@/lib/cx";
+import { useSelection } from "../application/api";
 import {
   arrivalCell,
   budgetCell,
@@ -78,8 +79,17 @@ function Notes({ q }: { q: QuoteEval }) {
 }
 
 /** 見積の比較：仕入先を列に、購買担当が見る項目を行に並べる。問題のあるセルだけ色が付く。 */
-export function QuoteTable({ ev, caseNo }: { ev: Evaluation; caseNo: string }) {
+export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; caseNo: string; canEdit?: boolean }) {
   const quotes = orderQuotes(ev);
+  const select = useSelection(caseNo);
+  const optional = Object.fromEntries(ev.quotes.map((q) => [q.id, q.options.filter((o) => o.selected).map((o) => o.id)]));
+  const choose = (id: string) => select.mutate({ quote: id === ev.recommendation.quote_id ? null : id, optional });
+  const toggle = (qid: string, oid: string) =>
+    select.mutate({
+      quote: ev.selected ?? null,
+      optional: { ...optional, [qid]: optional[qid]?.includes(oid) ? optional[qid]!.filter((x) => x !== oid) : [...(optional[qid] ?? []), oid] },
+    });
+  const hasOptional = ev.quotes.some((q) => q.options.some((o) => !o.required_for));
   const cheapest = ev.recommendation.cheapest_quote_id;
   const earliest = quotes
     .filter((q) => q.status === "recommended" || q.status === "candidate")
@@ -106,6 +116,7 @@ export function QuoteTable({ ev, caseNo }: { ev: Evaluation; caseNo: string }) {
                 <th key={q.id} scope="col" className={cx("px-3 pt-3 pb-3 align-top font-normal", q.status === "recommended" && "rounded-t-lg bg-accent-soft")}>
                   <span className={cx("inline-flex h-5 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>
                   <SupplierLink caseNo={caseNo} quoteKey={q.id} name={q.supplier.name} className="mt-1.5" />
+                  {canEdit && <Chooser q={q} onChoose={() => choose(q.id)} busy={select.isPending} />}
                   <div className="mt-0.5 text-xs text-ink-3">
                     {headlineReason(q) ?? `${q.format_label}の見積`}
                   </div>
@@ -147,6 +158,21 @@ export function QuoteTable({ ev, caseNo }: { ev: Evaluation; caseNo: string }) {
                 })}
               </tr>
             ))}
+            {hasOptional && (
+              <tr>
+                <th scope="row" className="border-t border-line px-3 py-3 align-top font-normal">
+                  <span className="inline-flex items-center gap-2 text-sm text-ink-2">
+                    <PackagePlus className="size-4 shrink-0 text-ink-3" aria-hidden />
+                    任意オプション
+                  </span>
+                </th>
+                {quotes.map((q) => (
+                  <td key={q.id} className={cx("border-t border-line px-3 py-3 align-top", q.status === "recommended" && "bg-accent-soft")}>
+                    <OptionalOptions q={q} canEdit={canEdit} onToggle={(oid) => toggle(q.id, oid)} busy={select.isPending} />
+                  </td>
+                ))}
+              </tr>
+            )}
             <tr>
               <th scope="row" className="border-t border-line px-3 py-3 align-top font-normal">
                 <span className="inline-flex items-center gap-2 text-sm text-ink-2">
@@ -172,6 +198,7 @@ export function QuoteTable({ ev, caseNo }: { ev: Evaluation; caseNo: string }) {
               <div className="min-w-0">
                 <SupplierLink caseNo={caseNo} quoteKey={q.id} name={q.supplier.name} />
                 <div className="text-xs text-ink-3">{headlineReason(q) ?? `${q.format_label}の見積`}</div>
+                {canEdit && <Chooser q={q} onChoose={() => choose(q.id)} busy={select.isPending} />}
               </div>
               <span className={cx("inline-flex h-5 shrink-0 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>
             </div>
@@ -223,5 +250,56 @@ function SupplierLink({ caseNo, quoteKey, name, className }: { caseNo: string; q
       <span className="underline-offset-2 group-hover/sup:underline">{name}</span>
       <FileText className="mt-0.5 size-3.5 shrink-0 text-ink-3 transition-colors duration-150 group-hover/sup:text-accent-ink" aria-hidden />
     </Link>
+  );
+}
+
+/** 発注先にするボタン。選べない見積（予算超過など）には出さない。 */
+function Chooser({ q, onChoose, busy }: { q: QuoteEval; onChoose: () => void; busy: boolean }) {
+  if (q.chosen) {
+    return (
+      <span className="mt-2 inline-flex h-6 items-center gap-1 rounded-full bg-ink px-2 text-2xs font-semibold text-panel">
+        <Check className="size-3" aria-hidden />
+        発注先
+      </span>
+    );
+  }
+  if (!q.selectable) return null;
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={onChoose}
+      className="press mt-2 inline-flex h-6 items-center rounded-full px-2 text-2xs font-medium text-ink-2 ring-1 ring-line-2 transition-colors duration-150 hover:bg-panel hover:text-ink disabled:opacity-60"
+    >
+      発注先にする
+    </button>
+  );
+}
+
+/** 必須条件に要らないオプション。付けると総調達コストに入る（付けたかどうかは記録に残る）。 */
+function OptionalOptions({ q, canEdit, onToggle, busy }: { q: QuoteEval; canEdit: boolean; onToggle: (id: string) => void; busy: boolean }) {
+  const opts = q.options.filter((o) => !o.required_for);
+  if (!opts.length) return <span className="text-sm text-ink-3">なし</span>;
+  return (
+    <ul className="space-y-1.5">
+      {opts.map((o) => (
+        <li key={o.id}>
+          <label className={cx("flex items-start gap-2 text-sm", canEdit ? "cursor-pointer" : "cursor-default")}>
+            <input
+              type="checkbox"
+              aria-label={`${o.name}を付ける`}
+              checked={o.selected}
+              disabled={!canEdit || busy}
+              onChange={() => onToggle(o.id)}
+              className="mt-[3px] size-3.5 accent-[var(--accent)]"
+            />
+            <span className="min-w-0">
+              <span className="block text-ink">{o.name}</span>
+              <span className="num text-xs text-ink-3">+{(o.unit_price * o.quantity).toLocaleString()}円</span>
+            </span>
+          </label>
+        </li>
+      ))}
+    </ul>
   );
 }
