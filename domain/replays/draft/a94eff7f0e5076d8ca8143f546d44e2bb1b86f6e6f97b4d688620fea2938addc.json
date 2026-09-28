@@ -1,0 +1,24 @@
+{
+  "key": "a94eff7f0e5076d8ca8143f546d44e2bb1b86f6e6f97b4d688620fea2938addc",
+  "task": "draft",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "6",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T05:44:07+00:00",
+  "meta": {
+    "case": "REQ-2026-0518",
+    "scenario": "draft-alt",
+    "quote": "Q-0518-02"
+  },
+  "usage": {
+    "input_tokens": 1531,
+    "output_tokens": 225
+  },
+  "latency_ms": 3769,
+  "cost_jpy": 0.1533,
+  "response": {
+    "text": "<<selection_reason>>\nコスト優先の依頼に対し、総調達コストは710,000円で予算内におさまり、希望納期の10/30（金）に対して10/20（火）に着荷するため [[F1]][[F2]][[F5]][[F6]][[F8]]。\n<<non_selection:Q-0518-01>>\n選定先より 86,000円 高く、着荷は 3 営業日遅いため [[F14]][[F15]]。\n<<non_selection:Q-0518-03>>\n選定先より 91,000円 高く、着荷は 5 営業日遅いため [[F19]][[F20]]。\n<<special:A10>>\n納期遵守率 81%・評価 C であり基準の 85% 以上を満たさないが、【理由を書いてください】 [[F7]]。"
+  }
+}

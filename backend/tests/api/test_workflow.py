@@ -18,6 +18,7 @@ from app.application.template import template_draft
 from app.core.db import get_sessionmaker
 from app.llm.providers.fake import FakeProvider
 from app.llm.service import LLMService
+from app.llm.types import LLMUnavailable
 from app.models import Application, Case, CaseEvent, CaseLock
 from app.modules.application import router as app_router
 from tests.api.conftest import login
@@ -140,8 +141,15 @@ async def test_draft_revise_submit_and_approve(
     )
     assert [i["span"] for i in r.json()["current"]["open_blocks"]] == ["55,000"]
     assert (await client.post(f"/api/cases/{no}/application/submit", headers=h)).status_code == 409
+    # 数字は原本と照らして確認済みにできるが、理由の記入欄は確認済みにできない
+    placeholder = dict(body, selection_reason=body["selection_reason"] + "【理由を書いてください】")
+    r = await client.post(f"/api/cases/{no}/application/versions", headers=h,
+                          json={"body": placeholder, "base_number": 3})  # fmt: skip
+    reason = next(i for i in r.json()["current"]["open_blocks"] if i["kind"] == "reason")
+    r = await client.post(f"/api/cases/{no}/application/acknowledge", headers=h, json=reason)
+    assert r.status_code == 409
     r = await client.post(f"/api/cases/{no}/application/versions/2/restore", headers=h)
-    assert r.json()["current"]["number"] == 4 and r.json()["current"]["open_blocks"] == []
+    assert r.json()["current"]["number"] == 5 and r.json()["current"]["open_blocks"] == []
     r = await client.post(f"/api/cases/{no}/application/submit", headers=h)
     assert r.status_code == 200 and r.json()["status"] == "pending"
     assert [s["state"] for s in r.json()["route"]] == ["current"]
@@ -211,12 +219,41 @@ async def test_two_step_route_when_choosing_a_supplier_below_the_threshold(
     assert r.status_code == 409
 
 
-async def test_without_ai_a_template_draft_is_written(client: AsyncClient) -> None:
+async def test_without_ai_a_template_draft_is_written(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class NoAI(LLMService):
+        async def stream(self, req: Any, **kw: Any) -> AsyncIterator[Any]:  # type: ignore[override]
+            raise LLMUnavailable("キーも記録もない")
+            yield  # 非同期ジェネレーターにするため
+
+    monkeypatch.setattr(app_router, "LLMService", NoAI)
     h = await login(client, "kitamura")
     events = await _draft(client, h, "REQ-2026-0537")
     result = events[-1]
     assert result["author"] == "template" and result["check"]["ok"]
     assert any(e["type"] == "step" and "定型文" in e["label"] for e in events)
+
+
+@pytest.mark.parametrize(
+    ("case_no", "who"),
+    [("REQ-2026-0512", "mizuno"), ("REQ-2026-0518", "kitamura"), ("REQ-2026-0536", "mizuno"),
+     ("REQ-2026-0537", "kitamura")],
+)  # fmt: skip
+async def test_demo_cases_draft_from_the_recordings(
+    client: AsyncClient, case_no: str, who: str
+) -> None:
+    """デモの案件は、キーがなくても記録（domain/replays/draft）から AI の下書きが流れ、検証を通る。
+
+    事実の一覧・指示文・日付の写し方を変えると記録の鍵が変わり、ここが落ちる（定型文になる）。
+    そのときは記録を取り直す：uv run python -m app.eval.drafting --record
+    """
+    h = await login(client, who)
+    events = await _draft(client, h, case_no)
+    result = events[-1]
+    assert result["author"] == "ai" and result["usage"]["source"] == "replay", case_no
+    assert result["check"]["ok"], result["check"]["issues"]
+    assert any(e["type"] == "delta" for e in events)
 
 
 async def test_only_the_assigned_buyer_can_write(client: AsyncClient) -> None:

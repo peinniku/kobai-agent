@@ -71,9 +71,17 @@ def recheck(ctx: DraftContext, version: ApplicationVersion) -> CheckResult:
     )
 
 
+# 人が原本と照らして「確認済み」にできる指摘。理由の欠け・記入欄は、書くまで提出できない
+ACKNOWLEDGEABLE = {"number", "date", "name", "citation"}
+
+
 def open_blocks(result: CheckResult, acknowledged: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """人が確認済みにしていない、止める指摘。"""
-    acks = {(a.get("section"), a.get("span"), a.get("kind")) for a in acknowledged}
+    acks = {
+        (a.get("section"), a.get("span"), a.get("kind"))
+        for a in acknowledged
+        if a.get("kind") in ACKNOWLEDGEABLE
+    }
     return [i.model_dump() for i in result.blocking if (i.section, i.span, i.kind) not in acks]
 
 
@@ -174,6 +182,8 @@ async def acknowledge(
     db: AsyncSession, app: Application, user: User, issue: dict[str, Any]
 ) -> ApplicationVersion:
     """止める指摘を、人が根拠を確かめたうえで解除する（記録に残し、決裁者にも見せる）。"""
+    if issue.get("kind") not in ACKNOWLEDGEABLE:
+        raise AppError("この箇所は確認済みにできません。本文に理由を書いてから提出してください")
     v = await latest_version(db, app)
     if v is None:
         raise AppError("申請書がまだありません")

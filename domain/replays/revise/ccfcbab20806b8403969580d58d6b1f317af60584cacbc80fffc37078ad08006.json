@@ -1,0 +1,24 @@
+{
+  "key": "ccfcbab20806b8403969580d58d6b1f317af60584cacbc80fffc37078ad08006",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "6",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T05:44:26+00:00",
+  "meta": {
+    "case": "REQ-2026-0518",
+    "scenario": "revise",
+    "instruction": "です・ます調で"
+  },
+  "usage": {
+    "input_tokens": 1584,
+    "output_tokens": 150
+  },
+  "latency_ms": 3375,
+  "cost_jpy": 0.1275,
+  "response": {
+    "text": "<<selection_reason>>\n総調達コストは796,000円で予算内であり、着荷予定は10/23（金）で希望納期の10/30（金）を満たしています[[F2]][[F5]][[F6]][[F7]]。\n<<non_selection:Q-0518-02>>\n納期遵守率が基準の85%未満です[[F12]]。\n<<non_selection:Q-0518-03>>\n選定先より5,000円高く、着荷は2営業日遅いです[[F18]][[F19]]。"
+  }
+}

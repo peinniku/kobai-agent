@@ -1,0 +1,24 @@
+{
+  "key": "fe1fcee515b2bec023f7c5fc48946fc94b0f81f45cf939373e0e7f0acf4f7864",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "6",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T05:45:30+00:00",
+  "meta": {
+    "case": "REQ-2026-0521",
+    "scenario": "revise",
+    "instruction": "決裁者の差し戻しコメントを反映して直す：非選定理由に、各社の納期も書き添えてください"
+  },
+  "usage": {
+    "input_tokens": 1483,
+    "output_tokens": 163
+  },
+  "latency_ms": 2505,
+  "cost_jpy": 0.1279,
+  "response": {
+    "text": "<<selection_reason>>\nコスト優先の条件に合致し、総調達コストは予算内の113,600円である[[F1]][[F2]][[F5]][[F8]]。\n<<non_selection:Q-0521-01>>\n選定先より4,400円高く[[F14]]、着荷予定は10/9（金）である[[F13]]（選定先の着荷予定は10/13（火）である[[F6]]）。\n<<special:A14>>\n実効単価142円は標準単価110円の129%であるが[[F7]]、【理由を書いてください】。"
+  }
+}

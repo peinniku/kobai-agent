@@ -240,11 +240,20 @@ export function ReadyBar({ app, blocks, onJump, onAck, onSubmit, submitting, sta
                   <span>
                     {i.message}
                     {i.hint && <span className="block text-xs text-ink-3">近い事実：{i.hint}</span>}
+                    {i.kind === "reason" && i.span?.startsWith("【") && (
+                      <span className="block text-xs text-ink-3">本文を直接直すか、下の欄に理由を書くとエージェントが文章に整えます</span>
+                    )}
                   </span>
                 </button>
-                <button type="button" onClick={() => onAck(i)} className="ml-auto shrink-0 text-xs text-ink-3 hover:text-ink hover:underline">
-                  根拠を確かめたので提出する
-                </button>
+                {ACKNOWLEDGEABLE.has(i.kind) ? (
+                  <button type="button" onClick={() => onAck(i)} className="ml-auto shrink-0 text-xs text-ink-3 hover:text-ink hover:underline">
+                    根拠を確かめたので提出する
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => onJump(i)} className="ml-auto shrink-0 text-xs text-ink-3 hover:text-ink hover:underline">
+                    本文に書く
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -385,6 +394,9 @@ export function ApprovalBar({ sections, onApprove, onReturn, busy, error }: {
 }
 
 // ---- 版 ----------------------------------------------------------------------------
+
+/** 原本と照らして人が確認済みにできる指摘（サーバーの ACKNOWLEDGEABLE と同じ）。理由の欠けは書くまで提出できない */
+const ACKNOWLEDGEABLE = new Set(["number", "date", "name", "citation"]);
 
 const AUTHOR = { ai: "AI", human: "手で修正", template: "定型文" } as Record<string, string>;
 

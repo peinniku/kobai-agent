@@ -48,6 +48,10 @@ class FactSheet:
     chosen: str | None = None
     priority: Priority = "cost"
     suppliers: dict[str, str] = field(default_factory=dict)  # 見積 id → 社名
+    # 選ばなかった見積ごとの「決め手」の事実（規程の不適合、選定先より高い・遅い）。空なら事実に決め手がない
+    basis: dict[str, list[str]] = field(default_factory=dict)
+    # 規程が求める理由のうち、事実だけで書けるもの（それ以外は担当者の判断が要る）
+    factual_reasons: set[str] = field(default_factory=set)
 
     def add(self, key: str, text: str, quote_id: str | None = None, fld: str | None = None) -> Fact:
         f = Fact(f"F{len(self.facts) + 1}", key, text, quote_id, fld)
@@ -77,6 +81,7 @@ def _quote_facts(
     q = e.quote_id
     req = c.request
     prefix = "chosen" if chosen is not None and q == chosen.quote_id else q
+    basis: list[str] = []
 
     sheet.add(
         f"{prefix}.supplier",
@@ -114,29 +119,36 @@ def _quote_facts(
     # 規程で引っかかったこと（不適合・要確認・情報不足）は、判定の文をそのまま事実にする
     for f in e.findings.values():
         if f.result in ("fail", "warn", "missing"):
-            sheet.add(
+            fact = sheet.add(
                 f"{prefix}.{f.rule_id}",
                 f"{name}：{_plain(f.message)}（{f.article}）",
                 q,
                 _field_of(f.rule_id),
             )
+            if f.result == "fail" and chosen is not None and q != chosen.quote_id:
+                basis.append(fact.id)
     # 選んだ見積との比べ（非選定理由の材料）
     if chosen is not None and q != chosen.quote_id:
         if e.total is not None and chosen.total is not None and e.total != chosen.total:
             diff = e.total - chosen.total
             word = "高い" if diff > 0 else "安い"
-            sheet.add(
+            fact = sheet.add(
                 f"{q}.vs_chosen.total", f"{name}は選定先より {yen(abs(diff))} {word}", q, "cost"
             )
+            if diff > 0:
+                basis.append(fact.id)
         if e.arrival and chosen.arrival and e.arrival != chosen.arrival:
             d = business_days_between(chosen.arrival, e.arrival)
             word = "遅い" if d > 0 else "早い"
-            sheet.add(
+            fact = sheet.add(
                 f"{q}.vs_chosen.arrival",
                 f"{name}の着荷は選定先より {abs(d)} 営業日{word}",
                 q,
                 "arrival",
             )
+            if d > 0:
+                basis.append(fact.id)
+        sheet.basis[q] = basis
 
 
 def _plain(message: str) -> str:
@@ -190,6 +202,12 @@ def build_facts(c: CaseInput, ev: CaseEvaluation) -> FactSheet:
     cheapest_id = ev.recommendation.cheapest_quote_id
     if cheapest_id and chosen is not None and cheapest_id != chosen.quote_id:
         ch = ev.quotes[cheapest_id]
+        # 第 13 条 3 項：納期優先で、選定先が最安より早く着くなら、事実だけで理由になる
+        if (
+            ev.recommendation.priority == "delivery"
+            and ch.arrival and chosen.arrival and chosen.arrival < ch.arrival
+        ):  # fmt: skip
+            sheet.factual_reasons.add("A13-3")
         if ch.total is not None and chosen.total is not None:
             name = sheet.suppliers[cheapest_id]
             sheet.add(

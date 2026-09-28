@@ -108,6 +108,8 @@ def test_context_names_required_facts_for_each_reason() -> None:
     text = _ctx().context_text()
     assert "<<special:A13-3>>" in text and "必ず F9・F1 を引用" in text
     assert "Q-0512-02：テクノリンク株式会社（選ばなかった）" in text
+    # 選ばなかった見積ごとに、決め手になる事実（予算超過・選定先より遅いなど）を示す
+    assert "テクノリンクを選ばなかった理由（決め手の事実：" in text
 
 
 def test_demo_context_uses_date_free_keys() -> None:
@@ -148,3 +150,29 @@ def test_date_mapper_goes_back() -> None:
     m = DateMapper(date(2026, 10, 1), date(2026, 10, 18))
     for d in (date(2026, 10, 16), date(2026, 10, 30), date(2026, 12, 28)):
         assert m.back(m(d)) == d
+
+
+async def test_a_reason_left_for_the_buyer_is_not_sent_back_to_the_model(tmp_path: Path) -> None:
+    """人の判断が要る理由の記入欄は、自動の直しに回さない（AI には書けないので呼ぶだけ無駄）。"""
+    ctx = _ctx()
+    body = template_draft(ctx.sheet, ctx.required)
+    body.special_reasons["A13-3"] += "【理由を書いてください】"
+    events, fake = await _run(ctx, lambda _r: {"text": format_body(body)}, tmp_path)
+    labels = [e["label"] for e in events if e["type"] == "step"]
+    assert len(fake.calls) == 1 and not any("直しています" in x for x in labels)
+    assert any("記入欄を残しました（1 か所）" in x for x in labels)
+    assert not events[-1]["check"]["ok"]
+
+
+async def test_a_judgement_the_model_made_up_still_gets_a_blank_for_the_buyer(
+    tmp_path: Path,
+) -> None:
+    """判断の要る理由（第 14 条）を AI が作っても、担当者の指示がなければ記入欄を残す。"""
+    ctx = _ctx("REQ-2026-0521")
+    body = template_draft(ctx.sheet, ctx.required)
+    body.special_reasons["A14"] = body.special_reasons["A14"].replace(
+        "【理由を書いてください】", "品質が良いため。"
+    )
+    events, _ = await _run(ctx, lambda _r: {"text": format_body(body)}, tmp_path)
+    assert events[-1]["body"]["special_reasons"]["A14"].endswith("【理由を書いてください】")
+    assert any("記入欄を加えました" in e["label"] for e in events if e["type"] == "step")

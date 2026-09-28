@@ -1,0 +1,24 @@
+{
+  "key": "0bd507f64fdc9055e832f024f123e2ae92b40260e8e82038f53890836ce31b73",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "6",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T05:49:02+00:00",
+  "meta": {
+    "case": "REQ-2026-0536",
+    "scenario": "revise",
+    "instruction": "です・ます調で"
+  },
+  "usage": {
+    "input_tokens": 1492,
+    "output_tokens": 176
+  },
+  "latency_ms": 3128,
+  "cost_jpy": 0.1331,
+  "response": {
+    "text": "<<selection_reason>>\nアオバ情報システム株式会社の総調達コストは357,600円（本体357,600円）であり、予算の380,000円の範囲内（残り22,400円）です [[F2]][[F5]][[F7]]。着荷予定は10/14（水）であり、希望納期10/20（火）の4営業日前に着荷します [[F2]][[F6]]。\n<<non_selection:Q-0536-02>>\n納期遵守率が82%であり基準の85%未満であること、および着荷が選定先より1営業日遅いためです [[F12]][[F14]]。"
+  }
+}

@@ -1042,7 +1042,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "number" | "date" | "name" | "citation" | "reason" | "section" | "uncited" | "mismatch";
+            kind: "number" | "date" | "name" | "citation" | "reason" | "section" | "uncited" | "mismatch" | "claim";
             /**
              * Severity
              * @enum {string}

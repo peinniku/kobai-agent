@@ -1,0 +1,24 @@
+{
+  "key": "864a31433b2233f019ac459e575ad136c57f53c0c7b6db5e250b23b18ef60cdf",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "6",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T05:43:56+00:00",
+  "meta": {
+    "case": "REQ-2026-0512",
+    "scenario": "revise",
+    "instruction": "決裁者の差し戻しコメントを反映して直す：非選定理由に、各社の納期も書き添えてください"
+  },
+  "usage": {
+    "input_tokens": 1865,
+    "output_tokens": 251
+  },
+  "latency_ms": 3273,
+  "cost_jpy": 0.178,
+  "response": {
+    "text": "<<selection_reason>>\n総調達コストは2,220,000円で予算内であり、希望納期10/23に対し10/16に着荷予定である [[F2]][[F5]][[F6]][[F7]]。\n<<non_selection:Q-0512-02>>\n総調達コストが予算2,300,000円を40,000円超過しており、選定先より120,000円高く、着荷予定は10/16である [[F12]][[F13]][[F15]]。\n<<non_selection:Q-0512-03>>\n着荷予定は10/20であり、選定先より2営業日遅いため、納期優先の依頼条件に合致しない [[F1]][[F18]][[F20]]。\n<<special:A13-3>>\n最安のグローバルテックサプライ合同会社より90,000円高いが、納期を優先するためである [[F1]][[F9]]。"
+  }
+}

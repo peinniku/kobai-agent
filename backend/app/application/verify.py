@@ -32,7 +32,9 @@ class ApplicationBody(BaseModel):
 
 class CheckIssue(BaseModel):
     section: str  # selection_reason / non_selection.Q-0512-02 / special_reasons.A13-3
-    kind: Literal["number", "date", "name", "citation", "reason", "section", "uncited", "mismatch"]
+    kind: Literal[
+        "number", "date", "name", "citation", "reason", "section", "uncited", "mismatch", "claim"
+    ]
     severity: Literal["block", "note"]
     message: str
     span: str | None = None  # 本文の該当箇所
@@ -49,6 +51,10 @@ class CheckResult(BaseModel):
     def blocking(self) -> list[CheckIssue]:
         return [i for i in self.issues if i.severity == "block"]
 
+
+CLAIM = re.compile(
+    r"(?:承認|了承|合意|決裁|許可)(?:を得て|を得た|を得ている|済み|済|されて|された|をいただ)"
+)
 
 # 必要な理由ごとに、引用していなければならない事実（FactSheet の key）
 REASON_FACTS: dict[str, tuple[str, ...]] = {
@@ -182,6 +188,10 @@ def check(
                     issues.append(CheckIssue(section=section, kind="name", severity="block",
                                              message=f"「{name}」はこの案件の見積にない取引先です", span=name))  # fmt: skip
             counted_names += sum(1 for n in case_names if n and n in plain)
+            # 決裁はこの申請書の後。承認・合意を得たとは書けない（AI が判断の理由を作る典型）
+            for m in CLAIM.finditer(sentence):
+                issues.append(CheckIssue(section=section, kind="claim", severity="block",
+                                         message=f"「{m.group(0)}」：決裁の前に、承認や合意を得たとは書けません", span=m.group(0)))  # fmt: skip
 
     # 記入欄が残っていないか（定型文の「【理由を書いてください】」など）
     for section, text in _sections(body):

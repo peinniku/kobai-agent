@@ -1,0 +1,24 @@
+{
+  "key": "d85ce4db19184a3cf04a4e89a7175693fd06036bcf64745ab6a2987619bc4733",
+  "task": "draft",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "6",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T05:44:12+00:00",
+  "meta": {
+    "case": "REQ-2026-0518",
+    "scenario": "draft-alt",
+    "quote": "Q-0518-03"
+  },
+  "usage": {
+    "input_tokens": 1529,
+    "output_tokens": 282
+  },
+  "latency_ms": 3169,
+  "cost_jpy": 0.1746,
+  "response": {
+    "text": "<<selection_reason>>\n総調達コストは 801,000円 で予算内であり [[F5]][[F7]]、希望納期 10/30（金） に対し 10/27（火） に着荷する [[F6]]。\n<<non_selection:Q-0518-01>>\n協和オフィス家具株式会社の総調達コストは 796,000円、着荷予定は 10/23（金） であり [[F11]][[F12]]、選定先との差額は 5,000円、着荷は 2 営業日早い [[F14]]。【理由を書いてください】\n<<non_selection:Q-0518-02>>\n納期遵守率 81%・評価 C（基準 85% 以上）のため、規程（第10条）を満たさない [[F18]]。\n<<special:A13-3>>\nコスト優先の依頼であるが、規程を満たす見積の最安である協和オフィス家具株式会社の 796,000円より 5,000円 高い [[F1]][[F9]]。【理由を書いてください】"
+  }
+}

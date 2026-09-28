@@ -1,0 +1,24 @@
+{
+  "key": "f5e1dec34bf623f0a7cee91d061ff1acddf2d31c98826779586e8a40721a0d52",
+  "task": "revise",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "6",
+  "schema_version": "74234e98afe7",
+  "recorded_at": "2026-09-28T05:44:36+00:00",
+  "meta": {
+    "case": "REQ-2026-0518",
+    "scenario": "revise",
+    "instruction": "決裁者の差し戻しコメントを反映して直す：非選定理由に、各社の納期も書き添えてください"
+  },
+  "usage": {
+    "input_tokens": 1606,
+    "output_tokens": 188
+  },
+  "latency_ms": 2792,
+  "cost_jpy": 0.1428,
+  "response": {
+    "text": "<<selection_reason>>\n総調達コストは796,000円で予算内であり、着荷予定は10/23（金）で希望納期の10/30（金）を満たしている[[F2]][[F5]][[F6]][[F7]]。\n<<non_selection:Q-0518-02>>\n納期遵守率が基準の85%未満であり[[F12]]、着荷予定は10/20（火）である[[F11]]。\n<<non_selection:Q-0518-03>>\n選定先より5,000円高く、着荷は2営業日遅い[[F18]][[F19]]。着荷予定は10/27（火）である[[F17]]。"
+  }
+}

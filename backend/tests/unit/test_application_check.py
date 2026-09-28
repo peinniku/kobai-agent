@@ -92,3 +92,19 @@ def test_choosing_another_quote_changes_the_facts_and_reasons() -> None:
     assert [r.code for r in req] == ["A10"]
     assert sheet.by_key("chosen.R-B2") is not None  # 評価基準未満の事実が「選定先」のものになる
     assert "Q-0536-01" in {f.quote_id for f in sheet.facts}
+
+
+def test_claiming_an_approval_that_has_not_happened_blocks_submission() -> None:
+    body = _good()
+    body.special_reasons["A13-3"] += "調達部長の承認を得ているため選定する。"
+    assert ("block", "claim") in _kinds(body)
+    body = _good()
+    body.special_reasons["A13-3"] += "調達部長の承認が必要である。"  # 必要と書くのはよい
+    assert ("block", "claim") not in _kinds(body)
+
+
+def test_only_a_delivery_first_reason_for_not_taking_the_cheapest_is_factual() -> None:
+    sheet, _ = _setup("REQ-2026-0512")  # 納期優先で、選定先が最安より早く着く
+    assert sheet.factual_reasons == {"A13-3"}
+    sheet, _ = _setup("REQ-2026-0521")  # 第 14 条は担当者の判断
+    assert sheet.factual_reasons == set()

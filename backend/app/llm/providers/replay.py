@@ -41,7 +41,7 @@ class ReplayProvider:
     async def generate(self, req: LLMRequest) -> LLMResponse:
         path = replay_path(self.root, req)
         if not path.exists():
-            raise ReplayMiss("この原本の読み取り結果は記録されていません")
+            raise ReplayMiss("この入力に対する AI の記録がありません")
         rec: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         u = rec.get("usage", {})
         return LLMResponse(

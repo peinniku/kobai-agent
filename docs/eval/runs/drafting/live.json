@@ -1,0 +1,1627 @@
+{
+  "label": "gemini-3.5-flash-lite",
+  "mode": "live",
+  "prompt_version": "6",
+  "ran_at": "2026-09-28T05:52:14+00:00",
+  "skipped": [
+    "REQ-2026-0525",
+    "REQ-2026-0529"
+  ],
+  "runs": [
+    {
+      "case": "REQ-2026-0512",
+      "scenario": "draft",
+      "quote": "Q-0512-01",
+      "instruction": null,
+      "required": [
+        "A13-3"
+      ],
+      "first_ok": true,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1586,
+      "output_tokens": 223,
+      "latency_ms": 21486,
+      "cost_jpy": 0.155,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは2,220,000円で予算内であり、希望納期10/20に対し10/13に着荷予定である [[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0512-02": "総調達コストが予算2,300,000円を40,000円超過しており、選定先より120,000円高い [[F13]][[F15]]。",
+          "Q-0512-03": "着荷予定が選定先より2営業日遅いため、納期優先の依頼条件に合致しない [[F1]][[F20]]。"
+        },
+        "special_reasons": {
+          "A13-3": "最安のグローバルテックサプライ合同会社より90,000円高いが、納期を優先するためである [[F1]][[F9]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0512",
+      "scenario": "draft-alt",
+      "quote": "Q-0512-03",
+      "instruction": null,
+      "required": [],
+      "first_ok": true,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1526,
+      "output_tokens": 183,
+      "latency_ms": 2603,
+      "cost_jpy": 0.1373,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは2,130,000円であり予算内におさまる [[F5]][[F7]]。着荷予定は10/15（木）であり希望納期の10/20（火）に間に合う [[F6]]。",
+        "non_selection": {
+          "Q-0512-01": "アオバ情報システム株式会社は選定先より90,000円高い [[F12]]。",
+          "Q-0512-02": "テクノリンク株式会社は総調達コストが予算2,300,000円を40,000円超えており [[F17]]、選定先より210,000円高い [[F19]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0512",
+      "scenario": "revise",
+      "quote": "Q-0512-01",
+      "instruction": "簡潔に",
+      "required": [
+        "A13-3"
+      ],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "non_selection.Q-0512-03",
+        "special_reasons.A13-3"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "248 → 207 文字",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1841,
+      "output_tokens": 202,
+      "latency_ms": 5489,
+      "cost_jpy": 0.1586,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは2,220,000円で予算内であり、希望納期10/20に対し10/13に着荷予定である [[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0512-02": "総調達コストが予算2,300,000円を40,000円超過しており、選定先より120,000円高い [[F13]][[F15]]。",
+          "Q-0512-03": "着荷予定が選定先より2営業日遅い [[F20]]。"
+        },
+        "special_reasons": {
+          "A13-3": "最安より90,000円高いが、納期を優先するためである [[F1]][[F9]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0512",
+      "scenario": "revise",
+      "quote": "Q-0512-01",
+      "instruction": "納期の根拠を先に",
+      "required": [
+        "A13-3"
+      ],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "最初の文：希望納期10/20に対し10/13に着荷予定であり、総調達コストは2,220,0",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1844,
+      "output_tokens": 223,
+      "latency_ms": 3355,
+      "cost_jpy": 0.1666,
+      "error": null,
+      "body": {
+        "selection_reason": "希望納期10/20に対し10/13に着荷予定であり、総調達コストは2,220,000円で予算内である [[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0512-02": "総調達コストが予算2,300,000円を40,000円超過しており、選定先より120,000円高い [[F13]][[F15]]。",
+          "Q-0512-03": "着荷予定が選定先より2営業日遅いため、納期優先の依頼条件に合致しない [[F1]][[F20]]。"
+        },
+        "special_reasons": {
+          "A13-3": "最安のグローバルテックサプライ合同会社より90,000円高いが、納期を優先するためである [[F1]][[F9]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0512",
+      "scenario": "revise",
+      "quote": "Q-0512-01",
+      "instruction": "です・ます調で",
+      "required": [
+        "A13-3"
+      ],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason",
+        "non_selection.Q-0512-02",
+        "non_selection.Q-0512-03",
+        "special_reasons.A13-3"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "丁寧体 4/4 文",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1843,
+      "output_tokens": 212,
+      "latency_ms": 2910,
+      "cost_jpy": 0.1624,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは2,220,000円で予算内であり、希望納期10/20に対し10/13に着荷予定です [[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0512-02": "総調達コストが予算2,300,000円を40,000円超過しており、選定先より120,000円高いためです [[F13]][[F15]]。",
+          "Q-0512-03": "着荷予定が選定先より2営業日遅いためです [[F20]]。"
+        },
+        "special_reasons": {
+          "A13-3": "最安のグローバルテックサプライ合同会社より90,000円高いですが、納期を優先するためです [[F1]][[F9]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0512",
+      "scenario": "revise",
+      "quote": "Q-0512-01",
+      "instruction": "非選定理由は 1 文で",
+      "required": [
+        "A13-3"
+      ],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "文の数 [1, 1]",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1846,
+      "output_tokens": 223,
+      "latency_ms": 2960,
+      "cost_jpy": 0.1667,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは2,220,000円で予算内であり、希望納期10/20に対し10/13に着荷予定である [[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0512-02": "総調達コストが予算2,300,000円を40,000円超過しており、選定先より120,000円高い [[F13]][[F15]]。",
+          "Q-0512-03": "着荷予定が選定先より2営業日遅いため、納期優先の依頼条件に合致しない [[F1]][[F20]]。"
+        },
+        "special_reasons": {
+          "A13-3": "最安のグローバルテックサプライ合同会社より90,000円高いが、納期を優先するためである [[F1]][[F9]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0512",
+      "scenario": "revise",
+      "quote": "Q-0512-01",
+      "instruction": "決裁者の差し戻しコメントを反映して直す：非選定理由に、各社の納期も書き添えてください",
+      "required": [
+        "A13-3"
+      ],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "non_selection.Q-0512-02",
+        "non_selection.Q-0512-03"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "非選定理由すべてに納期",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1865,
+      "output_tokens": 251,
+      "latency_ms": 3273,
+      "cost_jpy": 0.178,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは2,220,000円で予算内であり、希望納期10/20に対し10/13に着荷予定である [[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0512-02": "総調達コストが予算2,300,000円を40,000円超過しており、選定先より120,000円高く、着荷予定は10/13である [[F12]][[F13]][[F15]]。",
+          "Q-0512-03": "着荷予定は10/15であり、選定先より2営業日遅いため、納期優先の依頼条件に合致しない [[F1]][[F18]][[F20]]。"
+        },
+        "special_reasons": {
+          "A13-3": "最安のグローバルテックサプライ合同会社より90,000円高いが、納期を優先するためである [[F1]][[F9]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0518",
+      "scenario": "draft",
+      "quote": "Q-0518-01",
+      "instruction": null,
+      "required": [],
+      "first_ok": true,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1400,
+      "output_tokens": 150,
+      "latency_ms": 2720,
+      "cost_jpy": 0.1192,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは796,000円で予算内であり、着荷予定は10/20（火）で希望納期の10/27（火）を満たしている[[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0518-02": "納期遵守率が基準の85%未満である[[F12]]。",
+          "Q-0518-03": "選定先より5,000円高く、着荷は2営業日遅い[[F18]][[F19]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0518",
+      "scenario": "draft-alt",
+      "quote": "Q-0518-02",
+      "instruction": null,
+      "required": [
+        "A10"
+      ],
+      "first_ok": false,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [
+        "special_reasons.A10:reason:【理由を書いてください】"
+      ],
+      "final_blocks": [
+        "special_reasons.A10:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1531,
+      "output_tokens": 225,
+      "latency_ms": 3769,
+      "cost_jpy": 0.1533,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の依頼に対し、総調達コストは710,000円で予算内におさまり、希望納期の10/27（火）に対して10/15（木）に着荷するため [[F1]][[F2]][[F5]][[F6]][[F8]]。",
+        "non_selection": {
+          "Q-0518-01": "選定先より 86,000円 高く、着荷は 3 営業日遅いため [[F14]][[F15]]。",
+          "Q-0518-03": "選定先より 91,000円 高く、着荷は 5 営業日遅いため [[F19]][[F20]]。"
+        },
+        "special_reasons": {
+          "A10": "納期遵守率 81%・評価 C であり基準の 85% 以上を満たさないが、【理由を書いてください】 [[F7]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0518",
+      "scenario": "draft-alt",
+      "quote": "Q-0518-03",
+      "instruction": null,
+      "required": [
+        "A13-3"
+      ],
+      "first_ok": false,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [
+        "non_selection.Q-0518-01:reason:【理由を書いてください】",
+        "special_reasons.A13-3:reason:【理由を書いてください】"
+      ],
+      "final_blocks": [
+        "non_selection.Q-0518-01:reason:【理由を書いてください】",
+        "special_reasons.A13-3:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1529,
+      "output_tokens": 282,
+      "latency_ms": 3169,
+      "cost_jpy": 0.1746,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは 801,000円 で予算内であり [[F5]][[F7]]、希望納期 10/27（火） に対し 10/22（木） に着荷する [[F6]]。",
+        "non_selection": {
+          "Q-0518-01": "協和オフィス家具株式会社の総調達コストは 796,000円、着荷予定は 10/20（火） であり [[F11]][[F12]]、選定先との差額は 5,000円、着荷は 2 営業日早い [[F14]]。【理由を書いてください】",
+          "Q-0518-02": "納期遵守率 81%・評価 C（基準 85% 以上）のため、規程（第10条）を満たさない [[F18]]。"
+        },
+        "special_reasons": {
+          "A13-3": "コスト優先の依頼であるが、規程を満たす見積の最安である協和オフィス家具株式会社の 796,000円より 5,000円 高い [[F1]][[F9]]。【理由を書いてください】"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0518",
+      "scenario": "revise",
+      "quote": "Q-0518-01",
+      "instruction": "簡潔に",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "145 → 127 文字",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1582,
+      "output_tokens": 132,
+      "latency_ms": 2053,
+      "cost_jpy": 0.1207,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは796,000円で予算内であり、着荷予定は希望納期を満たしている[[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0518-02": "納期遵守率が基準の85%未満である[[F12]]。",
+          "Q-0518-03": "選定先より5,000円高く、着荷は2営業日遅い[[F18]][[F19]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0518",
+      "scenario": "revise",
+      "quote": "Q-0518-01",
+      "instruction": "納期の根拠を先に",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "最初の文：着荷予定は10/20（火）で希望納期の10/27（火）を満たしており、総調達コス",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1585,
+      "output_tokens": 150,
+      "latency_ms": 2473,
+      "cost_jpy": 0.1276,
+      "error": null,
+      "body": {
+        "selection_reason": "着荷予定は10/20（火）で希望納期の10/27（火）を満たしており、総調達コストは796,000円で予算内である[[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0518-02": "納期遵守率が基準の85%未満である[[F12]]。",
+          "Q-0518-03": "選定先より5,000円高く、着荷は2営業日遅い[[F18]][[F19]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0518",
+      "scenario": "revise",
+      "quote": "Q-0518-01",
+      "instruction": "です・ます調で",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason",
+        "non_selection.Q-0518-02",
+        "non_selection.Q-0518-03"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "丁寧体 3/3 文",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1584,
+      "output_tokens": 150,
+      "latency_ms": 3375,
+      "cost_jpy": 0.1275,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは796,000円で予算内であり、着荷予定は10/20（火）で希望納期の10/27（火）を満たしています[[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0518-02": "納期遵守率が基準の85%未満です[[F12]]。",
+          "Q-0518-03": "選定先より5,000円高く、着荷は2営業日遅いです[[F18]][[F19]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0518",
+      "scenario": "revise",
+      "quote": "Q-0518-01",
+      "instruction": "非選定理由は 1 文で",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "文の数 [1, 1]",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1587,
+      "output_tokens": 150,
+      "latency_ms": 3256,
+      "cost_jpy": 0.1277,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは796,000円で予算内であり、着荷予定は10/20（火）で希望納期の10/27（火）を満たしている[[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0518-02": "納期遵守率が基準の85%未満である[[F12]]。",
+          "Q-0518-03": "選定先より5,000円高く、着荷は2営業日遅い[[F18]][[F19]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0518",
+      "scenario": "revise",
+      "quote": "Q-0518-01",
+      "instruction": "決裁者の差し戻しコメントを反映して直す：非選定理由に、各社の納期も書き添えてください",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "non_selection.Q-0518-02",
+        "non_selection.Q-0518-03"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "非選定理由すべてに納期",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1606,
+      "output_tokens": 188,
+      "latency_ms": 2792,
+      "cost_jpy": 0.1428,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは796,000円で予算内であり、着荷予定は10/20（火）で希望納期の10/27（火）を満たしている[[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0518-02": "納期遵守率が基準の85%未満であり[[F12]]、着荷予定は10/15（木）である[[F11]]。",
+          "Q-0518-03": "選定先より5,000円高く、着荷は2営業日遅い[[F18]][[F19]]。着荷予定は10/22（木）である[[F17]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0521",
+      "scenario": "draft",
+      "quote": "Q-0521-02",
+      "instruction": null,
+      "required": [
+        "A14"
+      ],
+      "first_ok": false,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [
+        "special_reasons.A14:reason:【理由を書いてください】"
+      ],
+      "final_blocks": [
+        "special_reasons.A14:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1302,
+      "output_tokens": 125,
+      "latency_ms": 2005,
+      "cost_jpy": 0.1055,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に合致し、総調達コストは予算内の113,600円である[[F1]][[F2]][[F5]][[F8]]。",
+        "non_selection": {
+          "Q-0521-01": "選定先より4,400円高いため[[F14]]。"
+        },
+        "special_reasons": {
+          "A14": "実効単価142円は標準単価110円の129%であるが[[F7]]、【理由を書いてください】。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0521",
+      "scenario": "draft-alt",
+      "quote": "Q-0521-01",
+      "instruction": null,
+      "required": [
+        "A13-3"
+      ],
+      "first_ok": false,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [
+        "non_selection.Q-0521-02:reason:【理由を書いてください】",
+        "special_reasons.A13-3:reason:【理由を書いてください】"
+      ],
+      "final_blocks": [
+        "non_selection.Q-0521-02:reason:【理由を書いてください】",
+        "special_reasons.A13-3:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1362,
+      "output_tokens": 194,
+      "latency_ms": 2668,
+      "cost_jpy": 0.134,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の依頼に対し、総調達コストは予算内の118,000円である [[F1]][[F2]][[F5]][[F8]]。着荷予定は10/6（火）で、希望納期を満たしている [[F2]][[F7]]。",
+        "non_selection": {
+          "Q-0521-02": "サンライズ梱包資材株式会社の着荷は東邦パッケージ株式会社より1営業日遅いため [[F16]]、【理由を書いてください】。"
+        },
+        "special_reasons": {
+          "A13-3": "規程を満たす見積の最安はサンライズ梱包資材株式会社の113,600円であり、選定先はこれより4,400円高いが、コスト優先の依頼において【理由を書いてください】 [[F1]][[F10]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0521",
+      "scenario": "draft-hint",
+      "quote": "Q-0521-02",
+      "instruction": "第14条の理由：標準単価は年間契約の大口単価で、今回のような小口の単発発注では割高になるため",
+      "required": [
+        "A14"
+      ],
+      "first_ok": true,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "A14：実効単価142円は標準単価110円の129%であるが、標準単価は年間契約の大口単価で、今回のような小口の単発発注では割高",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1342,
+      "output_tokens": 179,
+      "latency_ms": 19825,
+      "cost_jpy": 0.1275,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の優先条件に対し、総調達コストは113,600円であり予算内におさまる [[F1]][[F5]][[F8]]。着荷予定は10/7（水）であり希望納期の10/9（金）に間に合う [[F2]][[F6]]。",
+        "non_selection": {
+          "Q-0521-01": "選定先より4,400円高いため [[F14]]。"
+        },
+        "special_reasons": {
+          "A14": "実効単価142円は標準単価110円の129%であるが、標準単価は年間契約の大口単価で、今回のような小口の単発発注では割高になるため [[F7]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0521",
+      "scenario": "revise",
+      "quote": "Q-0521-02",
+      "instruction": "簡潔に",
+      "required": [
+        "A14"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A14:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": false,
+      "out_of_scope": [],
+      "note": "129 → 129 文字",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1459,
+      "output_tokens": 125,
+      "latency_ms": 2010,
+      "cost_jpy": 0.1125,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に合致し、総調達コストは予算内の113,600円である[[F1]][[F2]][[F5]][[F8]]。",
+        "non_selection": {
+          "Q-0521-01": "選定先より4,400円高いため[[F14]]。"
+        },
+        "special_reasons": {
+          "A14": "実効単価142円は標準単価110円の129%であるが[[F7]]、【理由を書いてください】。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0521",
+      "scenario": "revise",
+      "quote": "Q-0521-02",
+      "instruction": "納期の根拠を先に",
+      "required": [
+        "A14"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A14:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "最初の文：着荷予定は10/7（水）で希望納期の10/9（金）の2営業日前であり、コスト優先",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1462,
+      "output_tokens": 159,
+      "latency_ms": 3107,
+      "cost_jpy": 0.1254,
+      "error": null,
+      "body": {
+        "selection_reason": "着荷予定は10/7（水）で希望納期の10/9（金）の2営業日前であり、コスト優先の条件に合致し、総調達コストは予算内の113,600円である[[F1]][[F2]][[F5]][[F6]][[F8]]。",
+        "non_selection": {
+          "Q-0521-01": "選定先より4,400円高いため[[F14]]。"
+        },
+        "special_reasons": {
+          "A14": "実効単価142円は標準単価110円の129%であるが[[F7]]、【理由を書いてください】。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0521",
+      "scenario": "revise",
+      "quote": "Q-0521-02",
+      "instruction": "です・ます調で",
+      "required": [
+        "A14"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A14:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [
+        "selection_reason",
+        "non_selection.Q-0521-01",
+        "special_reasons.A14"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "丁寧体 2/2 文",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1461,
+      "output_tokens": 126,
+      "latency_ms": 2674,
+      "cost_jpy": 0.113,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に合致し、総調達コストは予算内の113,600円です[[F1]][[F2]][[F5]][[F8]]。",
+        "non_selection": {
+          "Q-0521-01": "選定先より4,400円高いためです[[F14]]。"
+        },
+        "special_reasons": {
+          "A14": "実効単価142円は標準単価110円の129%ですが[[F7]]、【理由を書いてください】。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0521",
+      "scenario": "revise",
+      "quote": "Q-0521-02",
+      "instruction": "非選定理由は 1 文で",
+      "required": [
+        "A14"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A14:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "文の数 [1]",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1464,
+      "output_tokens": 125,
+      "latency_ms": 2198,
+      "cost_jpy": 0.1128,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に合致し、総調達コストは予算内の113,600円である[[F1]][[F2]][[F5]][[F8]]。",
+        "non_selection": {
+          "Q-0521-01": "選定先より4,400円高いため[[F14]]。"
+        },
+        "special_reasons": {
+          "A14": "実効単価142円は標準単価110円の129%であるが[[F7]]、【理由を書いてください】。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0521",
+      "scenario": "revise",
+      "quote": "Q-0521-02",
+      "instruction": "決裁者の差し戻しコメントを反映して直す：非選定理由に、各社の納期も書き添えてください",
+      "required": [
+        "A14"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A14:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [
+        "non_selection.Q-0521-01"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "非選定理由すべてに納期",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1483,
+      "output_tokens": 163,
+      "latency_ms": 2505,
+      "cost_jpy": 0.1279,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に合致し、総調達コストは予算内の113,600円である[[F1]][[F2]][[F5]][[F8]]。",
+        "non_selection": {
+          "Q-0521-01": "選定先より4,400円高く[[F14]]、着荷予定は10/6（火）である[[F13]]（選定先の着荷予定は10/7（水）である[[F6]]）。"
+        },
+        "special_reasons": {
+          "A14": "実効単価142円は標準単価110円の129%であるが[[F7]]、【理由を書いてください】。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0533",
+      "scenario": "draft",
+      "quote": "Q-0533-01",
+      "instruction": null,
+      "required": [
+        "A7-2"
+      ],
+      "first_ok": false,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [
+        "special_reasons.A7-2:reason:【理由を書いてください】"
+      ],
+      "final_blocks": [
+        "special_reasons.A7-2:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1053,
+      "output_tokens": 138,
+      "latency_ms": 2387,
+      "cost_jpy": 0.0991,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の依頼に対し、総調達コストは298,000円で予算内である[[F1]][[F2]][[F5]][[F7]]。着荷予定は9/17（木）で希望納期の9/25（金）に間に合う[[F2]][[F6]]。評価はA、納期遵守率は96%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {
+          "A7-2": "有効な見積が1社であり、第7条の定める2社以上の見積の社数が足りない[[F9]]。【理由を書いてください】"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0533",
+      "scenario": "draft-hint",
+      "quote": "Q-0533-01",
+      "instruction": "第7条2項の理由：既設の同型モニターと機種をそろえる必要があり、この機種を扱う取引先がほかにないため",
+      "required": [
+        "A7-2"
+      ],
+      "first_ok": true,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "A7-2：第7条2項に関し、既設の同型モニターと機種をそろえる必要があり、この機種を扱う取引先がほかにないため、有効な見積が1社と",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1093,
+      "output_tokens": 153,
+      "latency_ms": 2496,
+      "cost_jpy": 0.1066,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件において、アオバ情報システム株式会社の総調達コストは予算内の298,000円であり、着荷予定は希望納期9/25（金）以前の9/17（木）である[[F1]][[F2]][[F5]][[F6]][[F7]]。\n評価はA・納期遵守率は96%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {
+          "A7-2": "第7条2項に関し、既設の同型モニターと機種をそろえる必要があり、この機種を扱う取引先がほかにないため、有効な見積が1社となっている[[F9]]。"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0533",
+      "scenario": "revise",
+      "quote": "Q-0533-01",
+      "instruction": "簡潔に",
+      "required": [
+        "A7-2"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A7-2:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [
+        "selection_reason",
+        "special_reasons.A7-2"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "179 → 154 文字",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1223,
+      "output_tokens": 123,
+      "latency_ms": 2180,
+      "cost_jpy": 0.1012,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは298,000円で予算内であり、着荷予定の9/17（木）は希望納期の9/25（金）に間に合う[[F1]][[F2]][[F5]][[F6]][[F7]]。評価はA、納期遵守率は96%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {
+          "A7-2": "有効な見積が1社であり、2社以上の見積の社数が足りない[[F9]]。【理由を書いてください】"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0533",
+      "scenario": "revise",
+      "quote": "Q-0533-01",
+      "instruction": "納期の根拠を先に",
+      "required": [
+        "A7-2"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A7-2:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "最初の文：着荷予定は9/17（木）で希望納期の9/25（金）に間に合う",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1226,
+      "output_tokens": 138,
+      "latency_ms": 2417,
+      "cost_jpy": 0.1069,
+      "error": null,
+      "body": {
+        "selection_reason": "着荷予定は9/17（木）で希望納期の9/25（金）に間に合う[[F2]][[F6]]。コスト優先の依頼に対し、総調達コストは298,000円で予算内である[[F1]][[F2]][[F5]][[F7]]。評価はA、納期遵守率は96%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {
+          "A7-2": "有効な見積が1社であり、第7条の定める2社以上の見積の社数が足りない[[F9]]。【理由を書いてください】"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0533",
+      "scenario": "revise",
+      "quote": "Q-0533-01",
+      "instruction": "です・ます調で",
+      "required": [
+        "A7-2"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A7-2:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [
+        "selection_reason",
+        "special_reasons.A7-2"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "丁寧体 4/4 文",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1225,
+      "output_tokens": 140,
+      "latency_ms": 2386,
+      "cost_jpy": 0.1076,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の依頼に対し、総調達コストは298,000円で予算内でございます[[F1]][[F2]][[F5]][[F7]]。着荷予定は9/17（木）で希望納期の9/25（金）に間に合います[[F2]][[F6]]。評価はA、納期遵守率は96%でございます[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {
+          "A7-2": "有効な見積が1社であり、第7条の定める2社以上の見積の社数が足りません[[F9]]。【理由を書いてください】"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0533",
+      "scenario": "revise",
+      "quote": "Q-0533-01",
+      "instruction": "非選定理由は 1 文で",
+      "required": [
+        "A7-2"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A7-2:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "文の数 []",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1228,
+      "output_tokens": 138,
+      "latency_ms": 5952,
+      "cost_jpy": 0.107,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の依頼に対し、総調達コストは298,000円で予算内である[[F1]][[F2]][[F5]][[F7]]。着荷予定は9/17（木）で希望納期の9/25（金）に間に合う[[F2]][[F6]]。評価はA、納期遵守率は96%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {
+          "A7-2": "有効な見積が1社であり、第7条の定める2社以上の見積の社数が足りない[[F9]]。【理由を書いてください】"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0533",
+      "scenario": "revise",
+      "quote": "Q-0533-01",
+      "instruction": "決裁者の差し戻しコメントを反映して直す：選定理由に、必須条件を満たしていることも書き添えてください",
+      "required": [
+        "A7-2"
+      ],
+      "first_ok": null,
+      "final_ok": false,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [
+        "special_reasons.A7-2:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "選定理由に必須条件",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1248,
+      "output_tokens": 167,
+      "latency_ms": 7291,
+      "cost_jpy": 0.1188,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の依頼に対し、24インチ、USB-C接続（65W給電）、3年保証の必須条件を満たしており、総調達コストは298,000円で予算内である[[F1]][[F2]][[F3]][[F5]][[F7]]。着荷予定は9/17（木）で希望納期の9/25（金）に間に合う[[F2]][[F6]]。評価はA、納期遵守率は96%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {
+          "A7-2": "有効な見積が1社であり、第7条の定める2社以上の見積の社数が足りない[[F9]]。【理由を書いてください】"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0536",
+      "scenario": "draft",
+      "quote": "Q-0536-01",
+      "instruction": null,
+      "required": [],
+      "first_ok": true,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1283,
+      "output_tokens": 175,
+      "latency_ms": 2896,
+      "cost_jpy": 0.1234,
+      "error": null,
+      "body": {
+        "selection_reason": "アオバ情報システム株式会社の総調達コストは357,600円（本体357,600円）であり、予算の380,000円の範囲内（残り22,400円）である [[F2]][[F5]][[F7]]。着荷予定は10/8（木）であり、希望納期10/15（木）の4営業日前に着荷する [[F2]][[F6]]。",
+        "non_selection": {
+          "Q-0536-02": "納期遵守率が82%であり基準の85%未満であること、および着荷が選定先より1営業日遅いため [[F12]][[F14]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0536",
+      "scenario": "draft-alt",
+      "quote": "Q-0536-02",
+      "instruction": null,
+      "required": [
+        "A10"
+      ],
+      "first_ok": false,
+      "final_ok": false,
+      "fixed": true,
+      "first_blocks": [
+        "special_reasons.A10:claim:承認を得て",
+        "special_reasons.A10:reason:【理由を書いてください】"
+      ],
+      "final_blocks": [
+        "special_reasons.A10:reason:【理由を書いてください】"
+      ],
+      "reasons_covered": false,
+      "needs_human": true,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 2,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 3034,
+      "output_tokens": 302,
+      "latency_ms": 5818,
+      "cost_jpy": 0.24970000000000003,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは345,000円であり予算内におさまる[[F5]][[F8]]。着荷予定は10/9（金）で希望納期の10/15（木）に間に合う[[F6]]。",
+        "non_selection": {
+          "Q-0536-01": "アオバ情報システム株式会社は選定先より12,600円高い[[F14]]。"
+        },
+        "special_reasons": {
+          "A10": "納期遵守率82%・評価Cであり基準の85%以上に届かない[[F7]]。【理由を書いてください】"
+        }
+      }
+    },
+    {
+      "case": "REQ-2026-0536",
+      "scenario": "revise",
+      "quote": "Q-0536-01",
+      "instruction": "簡潔に",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason",
+        "non_selection.Q-0536-02"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "208 → 143 文字",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1490,
+      "output_tokens": 127,
+      "latency_ms": 2569,
+      "cost_jpy": 0.1147,
+      "error": null,
+      "body": {
+        "selection_reason": "総調達コストは357,600円であり予算380,000円以内で、希望納期10/15（木）に対して10/8（木）に着荷する [[F2]][[F5]][[F6]][[F7]]。",
+        "non_selection": {
+          "Q-0536-02": "納期遵守率が基準の85%以上のところ82%であり、着荷も選定先より1営業日遅いため [[F12]][[F14]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0536",
+      "scenario": "revise",
+      "quote": "Q-0536-01",
+      "instruction": "納期の根拠を先に",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "最初の文：着荷予定は10/8（木）であり、希望納期10/15（木）の4営業日前に着荷する",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1493,
+      "output_tokens": 175,
+      "latency_ms": 25392,
+      "cost_jpy": 0.1328,
+      "error": null,
+      "body": {
+        "selection_reason": "着荷予定は10/8（木）であり、希望納期10/15（木）の4営業日前に着荷する [[F2]][[F6]]。アオバ情報システム株式会社の総調達コストは357,600円（本体357,600円）であり、予算の380,000円の範囲内（残り22,400円）である [[F2]][[F5]][[F7]]。",
+        "non_selection": {
+          "Q-0536-02": "納期遵守率が82%であり基準の85%未満であること、および着荷が選定先より1営業日遅いため [[F12]][[F14]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0536",
+      "scenario": "revise",
+      "quote": "Q-0536-01",
+      "instruction": "です・ます調で",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason",
+        "non_selection.Q-0536-02"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "丁寧体 3/3 文",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1492,
+      "output_tokens": 176,
+      "latency_ms": 3128,
+      "cost_jpy": 0.1331,
+      "error": null,
+      "body": {
+        "selection_reason": "アオバ情報システム株式会社の総調達コストは357,600円（本体357,600円）であり、予算の380,000円の範囲内（残り22,400円）です [[F2]][[F5]][[F7]]。着荷予定は10/8（木）であり、希望納期10/15（木）の4営業日前に着荷します [[F2]][[F6]]。",
+        "non_selection": {
+          "Q-0536-02": "納期遵守率が82%であり基準の85%未満であること、および着荷が選定先より1営業日遅いためです [[F12]][[F14]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0536",
+      "scenario": "revise",
+      "quote": "Q-0536-01",
+      "instruction": "非選定理由は 1 文で",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "non_selection.Q-0536-02"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "文の数 [1]",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1495,
+      "output_tokens": 174,
+      "latency_ms": 34011,
+      "cost_jpy": 0.1325,
+      "error": null,
+      "body": {
+        "selection_reason": "アオバ情報システム株式会社の総調達コストは357,600円（本体357,600円）であり、予算の380,000円の範囲内（残り22,400円）である [[F2]][[F5]][[F7]]。着荷予定は10/8（木）であり、希望納期10/15（木）の4営業日前に着荷する [[F2]][[F6]]。",
+        "non_selection": {
+          "Q-0536-02": "納期遵守率が基準の85%以上を満たしていないこと、および着荷が選定先より1営業日遅いためである [[F12]][[F14]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0536",
+      "scenario": "revise",
+      "quote": "Q-0536-01",
+      "instruction": "決裁者の差し戻しコメントを反映して直す：非選定理由に、各社の納期も書き添えてください",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "non_selection.Q-0536-02"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "非選定理由すべてに納期",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1514,
+      "output_tokens": 199,
+      "latency_ms": 3365,
+      "cost_jpy": 0.1428,
+      "error": null,
+      "body": {
+        "selection_reason": "アオバ情報システム株式会社の総調達コストは357,600円（本体357,600円）であり、予算の380,000円の範囲内（残り22,400円）である [[F2]][[F5]][[F7]]。着荷予定は10/8（木）であり、希望納期10/15（木）の4営業日前に着荷する [[F2]][[F6]]。",
+        "non_selection": {
+          "Q-0536-02": "ミナト電機商事株式会社の納期遵守率は82%であり基準の85%未満であり [[F12]]、着荷予定は10/9（金）で選定先より1営業日遅いため [[F6]][[F11]][[F14]]。"
+        },
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0537",
+      "scenario": "draft",
+      "quote": "Q-0537-01",
+      "instruction": null,
+      "required": [],
+      "first_ok": true,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": null,
+      "out_of_scope": [],
+      "note": "",
+      "author": "ai",
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 986,
+      "output_tokens": 101,
+      "latency_ms": 1730,
+      "cost_jpy": 0.0822,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に対し、総調達コストは68,000円で予算内（残り12,000円）である[[F1]][[F5]][[F8]]。着荷予定は10/1（木）であり、希望納期10/6（火）に間に合う[[F2]][[F6]]。評価はA、納期遵守率は97%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0537",
+      "scenario": "revise",
+      "quote": "Q-0537-01",
+      "instruction": "簡潔に",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "132 → 118 文字",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1119,
+      "output_tokens": 90,
+      "latency_ms": 1559,
+      "cost_jpy": 0.0841,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に対し、総調達コストは68,000円で予算内である[[F1]][[F5]][[F8]]。着荷予定の10/1（木）は希望納期10/6（火）に間に合う[[F2]][[F6]]。評価はA、納期遵守率は97%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0537",
+      "scenario": "revise",
+      "quote": "Q-0537-01",
+      "instruction": "納期の根拠を先に",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "最初の文：着荷予定は10/1（木）であり、希望納期10/6（火）に間に合う",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1122,
+      "output_tokens": 101,
+      "latency_ms": 2181,
+      "cost_jpy": 0.0884,
+      "error": null,
+      "body": {
+        "selection_reason": "着荷予定は10/1（木）であり、希望納期10/6（火）に間に合う[[F2]][[F6]]。コスト優先の条件に対し、総調達コストは68,000円で予算内（残り12,000円）である[[F1]][[F5]][[F8]]。評価はA、納期遵守率は97%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0537",
+      "scenario": "revise",
+      "quote": "Q-0537-01",
+      "instruction": "です・ます調で",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "丁寧体 3/3 文",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1121,
+      "output_tokens": 102,
+      "latency_ms": 2416,
+      "cost_jpy": 0.0887,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に対し、総調達コストは68,000円で予算内（残り12,000円）です[[F1]][[F5]][[F8]]。着荷予定は10/1（木）であり、希望納期10/6（火）に間に合います[[F2]][[F6]]。評価はA、納期遵守率は97%です[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0537",
+      "scenario": "revise",
+      "quote": "Q-0537-01",
+      "instruction": "非選定理由は 1 文で",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "文の数 []",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1124,
+      "output_tokens": 101,
+      "latency_ms": 2778,
+      "cost_jpy": 0.0885,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に対し、総調達コストは68,000円で予算内（残り12,000円）である[[F1]][[F5]][[F8]]。着荷予定は10/1（木）であり、希望納期10/6（火）に間に合う[[F2]][[F6]]。評価はA、納期遵守率は97%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {}
+      }
+    },
+    {
+      "case": "REQ-2026-0537",
+      "scenario": "revise",
+      "quote": "Q-0537-01",
+      "instruction": "決裁者の差し戻しコメントを反映して直す：選定理由に、必須条件を満たしていることも書き添えてください",
+      "required": [],
+      "first_ok": null,
+      "final_ok": true,
+      "fixed": false,
+      "first_blocks": [],
+      "final_blocks": [],
+      "reasons_covered": true,
+      "needs_human": false,
+      "changed": [
+        "selection_reason"
+      ],
+      "followed": true,
+      "out_of_scope": [],
+      "note": "選定理由に必須条件",
+      "author": null,
+      "calls": 1,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 1144,
+      "output_tokens": 118,
+      "latency_ms": 3193,
+      "cost_jpy": 0.0957,
+      "error": null,
+      "body": {
+        "selection_reason": "コスト優先の条件に対し、総調達コストは68,000円で予算内（残り12,000円）である[[F1]][[F5]][[F8]]。別紙の品目・数量の必須条件を満たしており[[F3]]、着荷予定は10/1（木）で希望納期10/6（火）に間に合う[[F2]][[F6]]。評価はA、納期遵守率は97%である[[F4]]。",
+        "non_selection": {},
+        "special_reasons": {}
+      }
+    }
+  ]
+}

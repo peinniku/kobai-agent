@@ -19,14 +19,14 @@ from datetime import date, timedelta
 from typing import Any
 
 from app.application.facts import WEEKDAY, FactSheet, short_name
-from app.application.template import template_draft
+from app.application.template import PLACEHOLDER, template_draft
 from app.application.verify import ApplicationBody, CheckResult, check
 from app.core.config import Settings
 from app.domain.rules import RequiredReason
 from app.llm.service import LLMService, Mode
 from app.llm.types import LLMError, LLMRequest, LLMResponse, LLMUnavailable, TextPart
 
-PROMPT_VERSION = "2"
+PROMPT_VERSION = "6"
 TASK_DRAFT = "draft"
 TASK_REVISE = "revise"
 
@@ -40,14 +40,15 @@ SYSTEM = """あなたは製造業の購買課で、購買申請書の「理由�
 2. 新しい数字を作らない。合計・差額・日数・割合は、事実にあるものだけを使う（自分で計算しない）。
 3. 文ごとに、根拠にした事実の番号を文末（句点の前）に [[F3]] の形で付ける。複数なら [[F3]][[F5]]。
 4. 【この案件の見積】にない会社の名前を書かない。
-5. だ・である調で、簡潔に書く（【担当者の指示】があればそれに従う）。1 つの欄は 1〜3 文を目安にする。
+5. 既定はだ・である調で、簡潔に書く。1 つの欄は 1〜3 文を目安にする。【担当者の指示】【直す指示】で文体・長さ・順序の指定があれば、既定よりそちらに従う。
 6. 見出し・前置き・締めの言葉・「AI として」などの断りは書かない。
 7. 人の判断が必要で、事実から理由が分からないときは、推測せず「【理由を書いてください】」と書く。
+8. 承認・了承・合意などを、まだ得ていないのに得たように書かない（決裁はこの申請書の後に行う）。
 
 ## 各欄に書くこと
 - 選定理由：依頼の優先条件（コスト／納期）に照らした主な根拠を、具体的な数字で書く（総調達コスト、着荷と希望納期、評価・納期遵守率、予算内か）。「システムの推薦と同じ」だけを理由にしない。
-- 非選定理由：その見積を選ばなかった決め手を 1 つか 2 つ（不適合の内容、または選定先と比べた差）。
-- 規程が求める理由：その条文が求めることに直接答える（第 13 条 3 項なら、最安との差額と、それでも選ぶ理由）。
+- 非選定理由：【書く欄】に示した決め手の事実（規程の不適合、選定先より高い・遅い）から 1 つか 2 つを書く。規程の不適合はそれだけで十分な決め手。「システムの推薦と異なる」は理由にならない。決め手がないと示した欄だけ、事実の差を書いて「【理由を書いてください】」を残す。
+- 規程が求める理由：その条文が求めることに直接答える。【書く欄】に「事実から書ける」とある理由は事実で書く（第 13 条 3 項なら、最安との差額と、依頼の優先条件から選ぶ理由）。「判断の根拠は事実にない」とある理由は、【担当者の指示】の理由を使うか、事実の部分だけ書いて記入欄を残す。「システムの推薦と同じ」「規程の条件を満たす」「見積が 1 社である」は理由にならない。
 
 ## 出力の形（この形だけで出力する）
 <<selection_reason>>
@@ -163,18 +164,30 @@ class DraftContext:
         ]
         for qid, name in self.sheet.suppliers.items():
             if qid != self.sheet.chosen:
-                out.append((f"non_selection:{qid}", f"{short_name(name)}を選ばなかった理由"))
+                basis = self.sheet.basis.get(qid, [])
+                note = (
+                    f"（決め手の事実：{'・'.join(basis)}）"
+                    if basis
+                    else "（事実には決め手がない：事実の差を書いて【理由を書いてください】を残す）"
+                )
+                out.append((f"non_selection:{qid}", f"{short_name(name)}を選ばなかった理由{note}"))
         for r in self.required:
             need = "・".join(
                 f.id for key in _REASON_KEYS.get(r.code, ()) if (f := self.sheet.by_key(key))
             )
-            out.append(
-                (
-                    f"special:{r.code}",
-                    f"{r.article}：{r.label}" + (f"（必ず {need} を引用）" if need else ""),
-                )
+            cite = f"必ず {need} を引用。" if need else ""
+            how = (
+                "事実から書ける"
+                if r.code in self.sheet.factual_reasons
+                else "判断の根拠は事実にない。【担当者の指示】に理由があればそれで書き、"
+                "なければ事実の部分だけ書いて【理由を書いてください】を残す"
             )
+            out.append((f"special:{r.code}", f"{r.article}：{r.label}（{cite}{how}）"))
         return out
+
+    def needs_judgment(self) -> list[RequiredReason]:
+        """担当者の判断が要る理由（事実だけでは「それでもこの発注でよい」と言えないもの）。"""
+        return [r for r in self.required if r.code not in self.sheet.factual_reasons]
 
     def context_text(self) -> str:
         quotes = "\n".join(
@@ -288,6 +301,7 @@ def _fix_prompt(ctx: DraftContext, body: ApplicationBody, result: CheckResult) -
         + (f"（該当：{i.span}）" if i.span else "")
         + (f" 近い事実 → {i.hint}" if i.hint else "")
         for i in result.blocking
+        if not (i.kind == "reason" and PLACEHOLDER in (i.span or ""))
     )
     return (
         ctx.context_text()
@@ -344,11 +358,25 @@ async def draft(
         return
     body = parse_body(_translate(ctx, str(responses[-1].data.get("text", ""))))
     yield {"type": "step", "id": "write", "status": "done", "label": "下書きを書きました"}
+    # 判断の要る理由は、担当者が指示で渡していなければ、AI の文がどうであれ記入欄を残す
+    if not (instruction and instruction.strip()):
+        added = [r for r in ctx.needs_judgment()
+                 if PLACEHOLDER not in body.special_reasons.get(r.code, PLACEHOLDER)]  # fmt: skip
+        for r in added:
+            body.special_reasons[r.code] = body.special_reasons[r.code].rstrip() + PLACEHOLDER
+        if added:
+            yield {"type": "step", "id": "judgment", "status": "done",
+                   "label": "判断の要る理由（" + "・".join(r.article for r in added) + "）に記入欄を加えました"}  # fmt: skip
     result = _check(ctx, body)
     yield {"type": "check", "result": result.model_dump()}
 
-    if autofix and result.blocking:
-        n = len(result.blocking)
+    # 人の判断が要る理由の記入欄は、AI が直すものではない（担当者が書く）。それ以外の指摘だけ直させる
+    waiting = [i for i in result.blocking if i.kind == "reason" and PLACEHOLDER in (i.span or "")]
+    if waiting:
+        yield {"type": "step", "id": "human", "status": "done",
+               "label": f"人の判断が要る理由は、記入欄を残しました（{len(waiting)} か所）"}  # fmt: skip
+    if autofix and len(result.blocking) > len(waiting):
+        n = len(result.blocking) - len(waiting)
         yield {
             "type": "step",
             "id": "fix",
@@ -371,9 +399,9 @@ async def draft(
             responses.append(fixed)
             body2 = parse_body(_translate(ctx, str(fixed.data.get("text", ""))), base=body)
             result2 = _check(ctx, body2)
-            if len(result2.blocking) < n:
+            if len(result2.blocking) < len(result.blocking):
                 body, result = body2, result2
-            left = len(result.blocking)
+            left = len(result.blocking) - len(waiting)
             yield {"type": "step", "id": "fix", "status": "done",
                    "label": f"{n - left} か所を直しました" + (f"（残り {left} か所は確認してください）" if left else "")}  # fmt: skip
             yield {"type": "check", "result": result.model_dump()}
