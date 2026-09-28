@@ -1574,6 +1574,42 @@
               }
             ],
             "title": "Headline Cheapest"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected"
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen"
+          },
+          "required_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/RequiredReasonOut"
+            },
+            "type": "array",
+            "title": "Required Reasons"
+          },
+          "approval_route": {
+            "items": {
+              "$ref": "#/components/schemas/RouteStepOut"
+            },
+            "type": "array",
+            "title": "Approval Route"
           }
         },
         "type": "object",
@@ -1592,7 +1628,11 @@
           "tier_title",
           "approver_name",
           "aggregation",
-          "headline_cheapest"
+          "headline_cheapest",
+          "selected",
+          "chosen",
+          "required_reasons",
+          "approval_route"
         ],
         "title": "CaseEvaluationOut"
       },
@@ -2575,6 +2615,11 @@
               }
             ],
             "title": "Required For"
+          },
+          "selected": {
+            "type": "boolean",
+            "title": "Selected",
+            "default": false
           }
         },
         "type": "object",
@@ -2904,6 +2949,14 @@
             "type": "boolean",
             "title": "Eligible"
           },
+          "selectable": {
+            "type": "boolean",
+            "title": "Selectable"
+          },
+          "chosen": {
+            "type": "boolean",
+            "title": "Chosen"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -2943,6 +2996,8 @@
           "arrival",
           "missing_fields",
           "eligible",
+          "selectable",
+          "chosen",
           "status",
           "findings"
         ],
@@ -3140,6 +3195,29 @@
         ],
         "title": "RecommendationOut"
       },
+      "RequiredReasonOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "article": {
+            "type": "string",
+            "title": "Article"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "article",
+          "label"
+        ],
+        "title": "RequiredReasonOut"
+      },
       "RequirementOut": {
         "properties": {
           "key": {
@@ -3157,6 +3235,43 @@
           "text"
         ],
         "title": "RequirementOut"
+      },
+      "RouteStepOut": {
+        "properties": {
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "approver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier",
+          "title",
+          "approver_name"
+        ],
+        "title": "RouteStepOut"
       },
       "RuleOut": {
         "properties": {

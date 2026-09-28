@@ -23,6 +23,9 @@ PRICE_TOLERANCE = 1.2  # 第 14 条
 MOQ_SURPLUS_LIMIT = 0.5  # 第 15 条 2 項
 SPLIT_WINDOW_DAYS = 30  # 第 16 条 2 項
 SHIPMENT_TO_ARRIVAL_BUSINESS_DAYS = 2  # 第 11 条 2 項
+# 理由を付けて上書きできる不適合（第 10 条：調達部長の承認、第 11 条：依頼部門の了承）
+OVERRIDABLE = frozenset({"R-B2", "R-B3"})
+SUPPLY_HEAD_TIER = "T2"  # 調達部長（第 10 条の上書きの承認者）
 
 
 @dataclass(frozen=True)
@@ -87,6 +90,9 @@ class CaseInput:
     standard_unit_price: int | None
     approval_tiers: list[ApprovalTier]
     related_cases: list[RelatedCase] = field(default_factory=list)
+    # 人の選択（04_rules §7）：発注先の見積（未選択なら推薦で判定）と、見積ごとに付けた任意オプション
+    selected: str | None = None
+    optional: dict[str, frozenset[str]] = field(default_factory=dict)
 
 
 # ---- 出力 ----------------------------------------------------------------
@@ -131,6 +137,13 @@ class QuoteEvaluation:
         return all(f.result not in ("fail", "missing") for f in self.findings.values())
 
     @property
+    def selectable(self) -> bool:
+        """人が発注先に選べるか。規程を満たすか、理由を付けて上書きできる不適合だけのもの
+        （第 10 条の評価基準未満、第 11 条の納期遅れ）。情報不足は照会で確かめてから。"""
+        bad = {r for r, f in self.findings.items() if f.result in ("fail", "missing")}
+        return bad <= OVERRIDABLE and all(self.findings[r].result == "fail" for r in bad)
+
+    @property
     def blocked_only_by_missing(self) -> bool:
         results = {f.result for f in self.findings.values()}
         return "missing" in results and "fail" not in results
@@ -149,6 +162,15 @@ class Recommendation:
 
 
 @dataclass(frozen=True)
+class RequiredReason:
+    """申請書に書かなければならない理由（第 17 条四）。"""
+
+    code: str  # 第 7 条 2 項なら "A7-2" など
+    article: str
+    label: str
+
+
+@dataclass(frozen=True)
 class CaseEvaluation:
     judge_date: date
     quotes: dict[str, QuoteEvaluation]
@@ -158,6 +180,10 @@ class CaseEvaluation:
     tier: str | None
     aggregation: tuple[list[str], int] | None  # (合算した案件, 合算額)
     headline_cheapest: str | None
+    # 発注先（人が選んだ見積。未選択なら推薦）と、その選択で申請書に必要な理由・決裁ルート
+    chosen: str | None = None
+    required_reasons: list[RequiredReason] = field(default_factory=list)
+    approval_route: list[str] = field(default_factory=list)  # 決裁区分の並び（例：["T1", "T2"]）
 
 
 # ---- 見積ごとの計算 -------------------------------------------------------
@@ -220,6 +246,14 @@ def _evaluate_quote(q: Quote, c: CaseInput, judge_date: date) -> QuoteEvaluation
             if added
             else "必須条件はすべて本体で満たしています",
         )
+
+    # 任意オプション（必須条件に要らないもの）：人が付けたときだけ加算する
+    required_options = {
+        v.removeprefix("option:") for v in q.requirements.values() if v.startswith("option:")
+    }
+    for oid in sorted(c.optional.get(q.id, frozenset()) - required_options):
+        if o := options.get(oid):
+            breakdown.append(CostItem(f"{o.name}（任意）", o.unit_price * o.quantity))
 
     # 送料
     s = q.shipping
@@ -476,9 +510,18 @@ def evaluate(c: CaseInput, judge_date: date) -> CaseEvaluation:
             premium=(best.total or 0) - (cheapest.total or 0) if cheapest else 0,
         )  # fmt: skip
 
-    # 決裁の基準額：推薦があればその総額、保留なら分かっている最小額
-    if rec.total is not None:
-        amount: int | None = rec.total
+    # 発注先：人が選んだ見積（選べるものに限る）、なければ推薦
+    chosen = evals.get(c.selected) if c.selected else None
+    if chosen is not None and not chosen.selectable:
+        raise ValueError(f"{c.selected} は規程上、発注先に選べません")
+    if chosen is None and rec.quote_id:
+        chosen = evals[rec.quote_id]
+
+    # 決裁の基準額：発注先があればその総額、保留なら分かっている最小額
+    if chosen is not None and chosen.total is not None:
+        amount: int | None = chosen.total
+    elif rec.total is not None:
+        amount = rec.total
     elif evals:
         amount = min(
             e.total if e.total is not None else e.total_lower_bound for e in evals.values()
@@ -529,6 +572,13 @@ def evaluate(c: CaseInput, judge_date: date) -> CaseEvaluation:
 
     headline = min(evals.values(), key=lambda e: e.headline).quote_id if evals else None
 
+    decision_tier = _tier_for(aggregation[1], tiers) if aggregation else tier
+    reasons = _required_reasons(chosen, cheapest, case_findings, priority) if chosen else []
+    route = [decision_tier] if decision_tier else []
+    # 第 10 条：評価基準未満の取引先を選ぶなら、区分に関わらず調達部長の承認を加える
+    b2 = chosen.findings.get("R-B2") if chosen else None
+    if b2 and b2.result == "fail" and decision_tier and decision_tier < SUPPLY_HEAD_TIER:
+        route.append(SUPPLY_HEAD_TIER)
     return CaseEvaluation(
         judge_date=judge_date,
         quotes=evals,
@@ -538,4 +588,47 @@ def evaluate(c: CaseInput, judge_date: date) -> CaseEvaluation:
         tier=tier,
         aggregation=aggregation,
         headline_cheapest=headline,
+        chosen=chosen.quote_id if chosen else None,
+        required_reasons=reasons,
+        approval_route=route,
     )
+
+
+_PRIORITY_LABEL = {"cost": "コスト優先", "delivery": "納期優先"}
+
+
+def _required_reasons(
+    chosen: QuoteEvaluation,
+    cheapest: QuoteEvaluation | None,
+    case_findings: dict[str, Finding],
+    priority: Priority,
+) -> list[RequiredReason]:
+    """選んだ見積で、申請書に書かなければならない理由（第 17 条四）。"""
+    out: list[RequiredReason] = []
+    a2 = case_findings.get("R-A2")
+    if a2 and a2.result == "warn":
+        out.append(RequiredReason("A7-2", "第7条2項", "相見積の社数が足りない理由（特命理由）"))
+    f = chosen.findings
+    if f.get("R-B2") and f["R-B2"].result == "fail":
+        out.append(
+            RequiredReason("A10", "第10条", "評価基準に届かない取引先を選ぶ理由（調達部長の承認）")
+        )
+    if f.get("R-B3") and f["R-B3"].result == "fail":
+        out.append(
+            RequiredReason(
+                "A11", "第11条", "希望納期に間に合わない見積を選ぶ理由（依頼部門の了承）"
+            )
+        )
+    if (
+        cheapest is not None
+        and cheapest.quote_id != chosen.quote_id
+        and chosen.total is not None
+        and cheapest.total is not None
+        and chosen.total > cheapest.total
+    ):
+        out.append(
+            RequiredReason("A13-3", "第13条3項", f"最安ではない理由（{_PRIORITY_LABEL[priority]}）")
+        )
+    if f.get("R-B4") and f["R-B4"].result == "warn":
+        out.append(RequiredReason("A14", "第14条", "標準単価の 120% を超える理由"))
+    return out

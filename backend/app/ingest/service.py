@@ -21,7 +21,6 @@ from sqlalchemy.orm import selectinload
 from app.core.clock import today
 from app.core.config import Settings
 from app.core.db import get_sessionmaker
-from app.domain.rules import evaluate
 from app.domain.schema import Quote, QuoteFormat
 from app.ingest import storage
 from app.ingest.extract import DateTranslation, extract_quote, prompt_version
@@ -261,7 +260,7 @@ async def preview(
     db: AsyncSession, case: Case, q: CaseQuote, doc: QuoteDocument, draft: QuoteDraft
 ) -> dict[str, Any]:
     """いまの下書きで比較に入れたら、総調達コストと判定がどうなるか（確定の前に見せる）。"""
-    from app.modules.cases.evaluation import build_input
+    from app.modules.cases.evaluation import build_input, safe_evaluate
 
     quote = quote_of(q, doc, draft)
     if quote is None:
@@ -272,7 +271,7 @@ async def preview(
         )
         return {"ready": False, "reason": reason}
     ci, _ = await build_input(db, case, override={q.key: quote})
-    whole = evaluate(ci, today())
+    whole = safe_evaluate(ci, today())
     ev = whole.quotes.get(q.key)
     if ev is None:  # 案件そのものが規程の対象外：見積ごとの判定はしない
         stop = [f for f in whole.case_findings.values() if f.result == "out_of_scope"]

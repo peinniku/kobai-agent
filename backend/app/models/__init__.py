@@ -1,5 +1,12 @@
 """全 ORM モデル。Alembic が metadata を集めるため、ここで import しておく。"""
 
+from app.models.application import (
+    Application,
+    ApplicationVersion,
+    ApprovalStep,
+    CaseLock,
+    UserPreset,
+)
 from app.models.base import Base
 from app.models.ingest import QuoteDocument, QuoteExtraction
 from app.models.llm import LlmCall
@@ -17,12 +24,16 @@ from app.models.purchasing import Case, CaseEvent, CaseQuote, CaseRequirement, P
 
 __all__ = [
     "AppMeta",
+    "Application",
+    "ApplicationVersion",
+    "ApprovalStep",
     "ApprovalTier",
     "AuthSession",
     "Base",
     "BudgetAccount",
     "Case",
     "CaseEvent",
+    "CaseLock",
     "CaseQuote",
     "CaseRequirement",
     "Category",
@@ -36,5 +47,6 @@ __all__ = [
     "Supplier",
     "SupplierEvaluation",
     "User",
+    "UserPreset",
     "supplier_category",
 ]

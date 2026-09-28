@@ -1,0 +1,94 @@
+"""申請書の事実の一覧・定型文・検証（R-D1）。"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from app.application.facts import build_facts
+from app.application.template import template_draft
+from app.application.verify import ApplicationBody, check
+from app.domain.loader import load_world
+from app.domain.rules import evaluate
+from app.domain.world_input import case_input
+
+WORLD = load_world()
+NAMES = [s.name for s in WORLD.suppliers]
+
+
+def _setup(case_no: str, **kw: object):
+    c = WORLD.case(case_no)
+    ci = replace(case_input(WORLD, c), **kw)  # type: ignore[arg-type]
+    ev = evaluate(ci, judge_date=c.expected.judge_date)
+    return build_facts(ci, ev), ev.required_reasons
+
+
+def _kinds(body: ApplicationBody, case_no: str = "REQ-2026-0512") -> list[tuple[str, str]]:
+    sheet, req = _setup(case_no)
+    return [(i.severity, i.kind) for i in check(body, sheet, req, NAMES).issues]
+
+
+def test_template_draft_passes_when_no_human_judgement_is_needed() -> None:
+    for no in ["REQ-2026-0512", "REQ-2026-0518", "REQ-2026-0536", "REQ-2026-0537"]:
+        sheet, req = _setup(no)
+        r = check(template_draft(sheet, req), sheet, req, NAMES)
+        assert r.ok, (no, r.issues)
+
+
+def test_template_leaves_a_blank_for_reasons_only_a_person_can_give() -> None:
+    sheet, req = _setup("REQ-2026-0521")  # 第 14 条（標準単価の 120% 超）
+    body = template_draft(sheet, req)
+    r = check(body, sheet, req, NAMES)
+    assert not r.ok and "【理由を書いてください】" in body.special_reasons["A14"]
+
+
+def _good() -> ApplicationBody:
+    sheet, req = _setup("REQ-2026-0512")
+    return template_draft(sheet, req)
+
+
+def test_a_number_not_in_the_facts_blocks_submission_and_hints_the_right_one() -> None:
+    body = _good()
+    body.non_selection["Q-0512-02"] = body.non_selection["Q-0512-02"].replace(
+        "を 40,000円", "を 45,000円"
+    )
+    sheet, req = _setup("REQ-2026-0512")
+    r = check(body, sheet, req, NAMES)
+    bad = [i for i in r.issues if i.kind == "number"]
+    assert not r.ok and [i.span for i in bad] == ["45,000"] and "40,000円" in (bad[0].hint or "")
+
+
+def test_man_yen_notation_and_article_numbers_are_understood() -> None:
+    body = _good()
+    body.selection_reason += "総調達コストは 222万円 である[[F5]]。第13条3項に基づく。"
+    assert all(s != "block" for s, _ in _kinds(body))
+
+
+def test_wrong_date_unknown_citation_and_foreign_supplier_are_blocked() -> None:
+    body = _good()
+    body.selection_reason += "着荷は 10/18 である[[F6]]。"
+    assert ("block", "date") in _kinds(body)
+    body = _good()
+    body.selection_reason += "評価は A である[[F99]]。"
+    assert ("block", "citation") in _kinds(body)
+    body = _good()
+    body.selection_reason += "ミナト電機商事より有利である。"
+    assert ("block", "name") in _kinds(body)
+
+
+def test_missing_sections_and_reasons_are_blocked() -> None:
+    body = _good()
+    del body.non_selection["Q-0512-03"]
+    assert ("block", "section") in _kinds(body)
+    body = _good()
+    body.special_reasons["A13-3"] = "納期を優先した[[F1]]。"  # 最安との差額（F9）を引用していない
+    assert ("block", "reason") in _kinds(body)
+    body = _good()
+    body.special_reasons = {}
+    assert ("block", "reason") in _kinds(body)
+
+
+def test_choosing_another_quote_changes_the_facts_and_reasons() -> None:
+    sheet, req = _setup("REQ-2026-0536", selected="Q-0536-02")
+    assert [r.code for r in req] == ["A10"]
+    assert sheet.by_key("chosen.R-B2") is not None  # 評価基準未満の事実が「選定先」のものになる
+    assert "Q-0536-01" in {f.quote_id for f in sheet.facts}

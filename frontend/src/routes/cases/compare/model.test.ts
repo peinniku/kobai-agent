@@ -52,7 +52,7 @@ describe("cells", () => {
 
   it("names the option added to meet a requirement", () => {
     const c = requirementCell(
-      q({ id: "tl", options: [{ id: "w", name: "保証延長", unit_price: 19_000, quantity: 15, required_for: "3 年保証" }] }),
+      q({ id: "tl", options: [{ id: "w", name: "保証延長", unit_price: 19_000, quantity: 15, required_for: "3 年保証", selected: false }] }),
     );
     expect(c).toMatchObject({ text: "保証延長を追加", sub: "+285,000円（総額に含む）" });
   });

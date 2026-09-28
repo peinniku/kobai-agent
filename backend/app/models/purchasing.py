@@ -67,6 +67,11 @@ class Case(Timestamped, Base):
     # 楽観ロック：更新のたびに +1。古い版からの更新は 409 にする。
     version: Mapped[int] = mapped_column(default=1)
     is_demo_fixture: Mapped[bool] = mapped_column(default=False)
+    # 人の選択（M4）：発注先の見積（未選択なら推薦）と、見積ごとに付けた任意オプション
+    selected_quote_key: Mapped[str | None] = mapped_column(String(24))
+    optional_options: Mapped[dict[str, list[str]]] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )
 
     department: Mapped[Department] = relationship(lazy="joined")
     requester: Mapped[User] = relationship(foreign_keys=[requester_id], lazy="joined")

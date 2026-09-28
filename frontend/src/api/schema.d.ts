@@ -623,6 +623,14 @@ export interface components {
             aggregation: components["schemas"]["AggregationOut"] | null;
             /** Headline Cheapest */
             headline_cheapest: string | null;
+            /** Selected */
+            selected: string | null;
+            /** Chosen */
+            chosen: string | null;
+            /** Required Reasons */
+            required_reasons: components["schemas"]["RequiredReasonOut"][];
+            /** Approval Route */
+            approval_route: components["schemas"]["RouteStepOut"][];
         };
         /** CaseOverviewOut */
         CaseOverviewOut: {
@@ -975,6 +983,11 @@ export interface components {
             quantity: number;
             /** Required For */
             required_for: string | null;
+            /**
+             * Selected
+             * @default false
+             */
+            selected: boolean;
         };
         /** PersonRef */
         PersonRef: {
@@ -1092,6 +1105,10 @@ export interface components {
             missing_fields: string[];
             /** Eligible */
             eligible: boolean;
+            /** Selectable */
+            selectable: boolean;
+            /** Chosen */
+            chosen: boolean;
             /**
              * Status
              * @enum {string}
@@ -1153,12 +1170,30 @@ export interface components {
             /** Premium */
             premium: number;
         };
+        /** RequiredReasonOut */
+        RequiredReasonOut: {
+            /** Code */
+            code: string;
+            /** Article */
+            article: string;
+            /** Label */
+            label: string;
+        };
         /** RequirementOut */
         RequirementOut: {
             /** Key */
             key: string;
             /** Text */
             text: string;
+        };
+        /** RouteStepOut */
+        RouteStepOut: {
+            /** Tier */
+            tier: string;
+            /** Title */
+            title: string | null;
+            /** Approver Name */
+            approver_name: string | null;
         };
         /** RuleOut */
         RuleOut: {

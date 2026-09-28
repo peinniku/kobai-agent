@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from typing import Literal
 
@@ -81,6 +82,7 @@ class OptionOut(BaseModel):
     unit_price: int
     quantity: int
     required_for: str | None  # 必須条件を満たすために加算したなら、その条件
+    selected: bool = False  # 任意オプションを人が付けたか
 
 
 class CostItemOut(BaseModel):
@@ -108,6 +110,8 @@ class QuoteEvalOut(BaseModel):
     arrival: date | None
     missing_fields: list[str]
     eligible: bool
+    selectable: bool  # 発注先に選べるか（規程を満たす、または理由を付けて上書きできる不適合だけ）
+    chosen: bool  # いまの発注先（人が選んだ見積、未選択なら推薦）
     # 推薦 / 候補 / 除外（規程で不適合）/ 情報待ち（照会で候補に戻りうる）
     status: Literal["recommended", "candidate", "excluded", "waiting"]
     findings: list[FindingOut]
@@ -129,6 +133,18 @@ class AggregationOut(BaseModel):
     combined_total: int
 
 
+class RequiredReasonOut(BaseModel):
+    code: str
+    article: str
+    label: str
+
+
+class RouteStepOut(BaseModel):
+    tier: str
+    title: str | None
+    approver_name: str | None
+
+
 class CaseEvaluationOut(BaseModel):
     judge_date: date
     rules: list[RuleOut]
@@ -145,6 +161,10 @@ class CaseEvaluationOut(BaseModel):
     approver_name: str | None
     aggregation: AggregationOut | None
     headline_cheapest: str | None
+    selected: str | None  # 人が選んだ見積（未選択なら None）
+    chosen: str | None  # 申請の対象（選んだ見積、なければ推薦）
+    required_reasons: list[RequiredReasonOut]
+    approval_route: list[RouteStepOut]
 
 
 def _finding(f: Finding) -> FindingOut:
@@ -213,12 +233,16 @@ async def build_input(
     quotes = [Quote.model_validate({**r.data, "id": r.key}) for r in rows if r.data is not None]
     if override:
         quotes = [q for q in quotes if q.id not in override] + list(override.values())
+    keys = {q.id for q in quotes}
     return (
         CaseInput(
             case_no=case.case_no, department=case.department_code, created_on=case.created_on,
             request=request, quotes=quotes, suppliers=facts,
             standard_unit_price=case.product.standard_unit_price, approval_tiers=tiers,
             related_cases=related,
+            # 人の選択（取り消した見積を選んでいたら、選択はなかったことにする）
+            selected=case.selected_quote_key if case.selected_quote_key in keys else None,
+            optional={k: frozenset(v) for k, v in (case.optional_options or {}).items() if k in keys},
         ),
         {r.key: r for r in rows},
     )  # fmt: skip
@@ -274,6 +298,7 @@ def to_out(
                         unit_price=o.unit_price,
                         quantity=o.quantity,
                         required_for=req_text.get(required[o.id]) if o.id in required else None,
+                        selected=o.id in c.optional.get(q.id, frozenset()),
                     )
                     for o in q.options
                 ],
@@ -285,6 +310,8 @@ def to_out(
                 arrival=e.arrival,
                 missing_fields=e.missing_fields,
                 eligible=e.eligible,
+                selectable=e.selectable,
+                chosen=q.id == ev.chosen,
                 status=_status(q.id, e, ev),
                 findings=[_finding(f) for f in e.findings.values()],
             )
@@ -305,7 +332,21 @@ def to_out(
         aggregation=AggregationOut(case_nos=ev.aggregation[0], combined_total=ev.aggregation[1])
         if ev.aggregation else None,
         headline_cheapest=ev.headline_cheapest,
+        selected=c.selected, chosen=ev.chosen,
+        required_reasons=[RequiredReasonOut(code=x.code, article=x.article, label=x.label)
+                          for x in ev.required_reasons],
+        approval_route=[RouteStepOut(tier=t, title=tier_rows.get(t, (None, None))[0],
+                                     approver_name=tier_rows.get(t, (None, None))[1])
+                        for t in ev.approval_route],
     )  # fmt: skip
+
+
+def safe_evaluate(c: CaseInput, judge_date: date) -> CaseEvaluation:
+    """選んだ見積が（事実が変わって）選べなくなっていたら、選択なしで判定する。"""
+    try:
+        return evaluate(c, judge_date)
+    except ValueError:
+        return evaluate(replace(c, selected=None), judge_date)
 
 
 async def judge_date_for(db: AsyncSession, case: Case) -> date:
@@ -324,7 +365,7 @@ async def case_evaluation(case_no: str, db: Db, user: CurrentUser) -> CaseEvalua
     if case is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "案件が見つかりません")
     c, _ = await build_input(db, case)
-    ev = evaluate(c, await judge_date_for(db, case))
+    ev = safe_evaluate(c, await judge_date_for(db, case))
     tier_rows = {
         t.tier: (t.title, name)
         for t, name in (
@@ -378,7 +419,9 @@ async def cases_overview(db: Db, user: CurrentUser) -> list[CaseOverviewOut]:
     out = []
     for case in (await db.scalars(visible_cases(user).order_by(Case.case_no))).unique():
         c, _ = await build_input(db, case)
-        ev = evaluate(c, await judge_date_for(db, case) if case.status == "approved" else today)
+        ev = safe_evaluate(
+            c, await judge_date_for(db, case) if case.status == "approved" else today
+        )
         r = ev.recommendation
         out.append(
             CaseOverviewOut(
