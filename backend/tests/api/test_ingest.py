@@ -79,6 +79,8 @@ async def _upload(client: AsyncClient, h: dict[str, str], name: str, data: bytes
 async def test_without_a_key_the_buyer_fills_it_in_by_hand(client: AsyncClient) -> None:
     h = await login(client, "kitamura")
     name, data, _ = _original("Q-0525-02")
+    # 同じ原本は二重に入らないので、シードの見積をいったん取り消してから入れる（最後に戻す）
+    await client.post(f"/api/cases/{CASE}/quotes/Q-0525-02/cancel", headers=h)
     key = await _upload(client, h, name, data)
     ex = (await client.get(f"/api/cases/{CASE}/quotes/{key}/extraction", headers=h)).json()
     # 記録がなく API キーもないので、空の下書きで人に回る
@@ -114,6 +116,7 @@ async def test_without_a_key_the_buyer_fills_it_in_by_hand(client: AsyncClient) 
     await client.post(f"/api/cases/{CASE}/quotes/{key}/cancel", headers=h)
     ev = (await client.get(f"/api/cases/{CASE}/evaluation", headers=h)).json()
     assert key not in [q["id"] for q in ev["quotes"]]
+    await client.post(f"/api/cases/{CASE}/quotes/Q-0525-02/restore", headers=h)
 
 
 async def test_upload_is_read_by_the_model(
@@ -128,6 +131,7 @@ async def test_upload_is_read_by_the_model(
 
     monkeypatch.setattr(service, "LLMService", WithFake)
     h = await login(client, "kitamura")
+    await client.post(f"/api/cases/{CASE}/quotes/Q-0525-01/cancel", headers=h)  # 最後に戻す
     key = await _upload(client, h, name, data)
     ex = (await client.get(f"/api/cases/{CASE}/quotes/{key}/extraction", headers=h)).json()
     assert ex["status"] == "review" and ex["meta"]["source"] == "live" and ex["error"] is None
@@ -137,17 +141,24 @@ async def test_upload_is_read_by_the_model(
     rows = (await client.get(f"/api/cases/{CASE}/quotes", headers=h)).json()
     assert next(r for r in rows if r["key"] == key)["supplier_name"] == "セーフティワークス株式会社"
 
-    # 同じ原本をもう一度入れても、API は呼ばない（キャッシュ）
+    # 同じ原本は二重に入らない。取り消した後に入れ直しても、API は呼ばない（キャッシュ）
+    r = await client.post(
+        f"/api/cases/{CASE}/documents", headers=h, files=[("files", (name, data))]
+    )
+    assert r.status_code == 409
+    r = await client.post(f"/api/cases/{CASE}/quotes/{key}/cancel", headers=h)
+    assert r.json()["status"] == "cancelled"
     key2 = await _upload(client, h, name, data)
     ex2 = (await client.get(f"/api/cases/{CASE}/quotes/{key2}/extraction", headers=h)).json()
     assert ex2["meta"]["source"] == "cache" and len(fake.calls) == 1
-
-    for k in (key, key2):
-        r = await client.post(f"/api/cases/{CASE}/quotes/{k}/cancel", headers=h)
-        assert r.json()["status"] == "cancelled"
+    # 同じ原本が入っているあいだは、取り消した方を戻せない
+    r = await client.post(f"/api/cases/{CASE}/quotes/{key}/restore", headers=h)
+    assert r.status_code == 409
+    await client.post(f"/api/cases/{CASE}/quotes/{key2}/cancel", headers=h)
     r = await client.post(f"/api/cases/{CASE}/quotes/{key}/restore", headers=h)
     assert r.json()["status"] == "review"
     await client.post(f"/api/cases/{CASE}/quotes/{key}/cancel", headers=h)
+    await client.post(f"/api/cases/{CASE}/quotes/Q-0525-01/restore", headers=h)
 
 
 async def test_only_the_assigned_buyer_can_change_quotes(client: AsyncClient) -> None:

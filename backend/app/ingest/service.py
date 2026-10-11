@@ -358,9 +358,18 @@ async def cancel(db: AsyncSession, case: Case, key: str, *, user: User) -> CaseQ
 
 
 async def restore(db: AsyncSession, case: Case, key: str, *, user: User) -> CaseQuote:
-    q, _, _ = await rows_for(db, case, key)
+    q, doc, _ = await rows_for(db, case, key)
     if q.status != "cancelled":
         raise IngestError("取り消していない見積です")
+    if doc is not None and (
+        dup := await db.scalar(
+            select(CaseQuote.key)
+            .join(QuoteDocument, QuoteDocument.id == CaseQuote.document_id)
+            .where(CaseQuote.case_id == case.id, CaseQuote.status != "cancelled",
+                   QuoteDocument.sha256 == doc.sha256, CaseQuote.key != key)
+        )
+    ):  # fmt: skip
+        raise IngestError(f"同じ原本の見積 {dup} が入っているため戻せません（2 社に数えないため）")
     last = await db.scalar(
         select(CaseEvent.data).where(CaseEvent.case_id == case.id, CaseEvent.type == "quote.cancelled",
                                      CaseEvent.data["quote"].astext == key)

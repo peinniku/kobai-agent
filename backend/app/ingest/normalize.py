@@ -398,6 +398,7 @@ def build_draft(
         request_quantity
         and qtys
         and request_quantity not in qtys
+        and request_unit != "式"  # 一式の依頼は、明細ごとの数量が依頼の数量と一致しない
         and not (
             d.min_order_qty and d.min_order_qty >= request_quantity and d.min_order_qty in qtys
         )
