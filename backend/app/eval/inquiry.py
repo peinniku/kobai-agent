@@ -122,6 +122,14 @@ def main() -> None:
     ap.add_argument("--model")
     a = ap.parse_args()
     out = asyncio.run(run(a.mode, a.record, a.model))
+    if a.mode != "replay":
+        from app.eval.extraction import RUNS
+
+        d = RUNS / "inquiry"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{out['model']}.json").write_text(
+            json.dumps(out, ensure_ascii=False, indent=1, default=str) + "\n", "utf-8"
+        )
     for r in out["rows"]:
         mark = "✓" if r["ok"] else "✗"
         print(f"{mark} {r['id']:<18} {json.dumps(r['got'], ensure_ascii=False)}"
