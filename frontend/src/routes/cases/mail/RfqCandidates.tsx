@@ -1,25 +1,32 @@
-import { Check, Clock3, Languages } from "lucide-react";
+import { Check, Clock3, Languages, X } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { cx } from "@/lib/cx";
 import { formatDateShort, formatNumber } from "@/lib/format";
 import type { Rfq } from "./useRfq";
 
 /** 見積の依頼先：第 6 条で絞った候補から選ぶ。第 7 条の必要社数と、第 10 条の注記を添える。 */
-export function RfqCandidates({ r }: { r: Rfq }) {
+export function RfqCandidates({ r, onClose }: { r: Rfq; onClose?: () => void }) {
   const st = r.state;
   if (!st) return null;
   const canPick = st.can_send;
   const requestedRows = new Map(st.requests.map((x) => [x.supplier_code, x]));
-  const total = r.selection.length + st.requests.length;
+  const quotedOnly = st.candidates.filter((c) => c.quoted && !requestedRows.has(c.code)).length;
+  const total = r.selection.length + st.requests.length + quotedOnly;
+  const nobodyLeft = st.candidates.every((c) => c.quoted || requestedRows.has(c.code));
   const short = total < st.needed;
 
   return (
     <Panel
-      title="見積の依頼先"
+      title={onClose ? "仕入先を追加して依頼" : "見積の依頼先"}
       meta={`取引中で「${st.category_name}」を扱う ${st.candidates.length} 社（第6条）`}
       flush
       action={
-        canPick &&
+        onClose ? (
+          <button type="button" onClick={onClose} className="press inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-ink-2 hover:bg-sunken hover:text-ink">
+            <X className="size-3.5" aria-hidden />
+            閉じる
+          </button>
+        ) : canPick &&
         (!st.requests.length || r.selection.length > 0) && (
           <label className="flex items-center gap-2 text-xs text-ink-2">
             回答期限
@@ -39,26 +46,38 @@ export function RfqCandidates({ r }: { r: Rfq }) {
           ：第7条で <b className="font-semibold text-ink">{st.needed} 社以上</b>の見積が要ります
         </span>
         <span className={cx("num ml-auto text-xs font-medium", short ? "text-warn-ink" : "text-pass-ink")}>
+          {quotedOnly ? `見積あり ${quotedOnly} 社` : ""}
+          {quotedOnly && (st.requests.length || r.selection.length) ? "・" : ""}
           {st.requests.length ? `依頼済み ${st.requests.length} 社` : ""}
           {st.requests.length && r.selection.length ? "・" : ""}
           {r.selection.length ? `選択 ${r.selection.length} 社` : ""}
           {short && `（あと ${st.needed - total} 社）`}
         </span>
       </p>
+      {onClose && nobodyLeft && (
+        <p className="mx-5 mb-3 rounded-lg bg-sunken px-3.5 py-2.5 text-sm text-ink-2">
+          「{st.category_name}」を扱う取引先には、すべて依頼済みか見積が届いています。ほかに依頼できる仕入先はありません。
+        </p>
+      )}
       <ul className="divide-y divide-line border-t border-line">
         {st.candidates.map((c) => {
           const req = requestedRows.get(c.code);
           const on = r.selection.includes(c.code);
+          const isQuoted = c.quoted && !req; // 依頼メール以外の経路で、すでに見積が届いている
           return (
             <li key={c.code}>
               <label
                 className={cx(
                   "flex items-start gap-3 px-5 py-3 transition-colors duration-150",
-                  req ? "cursor-default" : canPick ? "cursor-pointer hover:bg-panel-2" : "cursor-default",
+                  req || isQuoted ? "cursor-default" : canPick ? "cursor-pointer hover:bg-panel-2" : "cursor-default",
                   on && "bg-accent-soft/50",
                 )}
               >
-                {req ? (
+                {isQuoted ? (
+                  <span aria-hidden className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-pass text-on-accent">
+                    <Check className="size-2.5" strokeWidth={3} />
+                  </span>
+                ) : req ? (
                   <span aria-hidden className={cx("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full", req.answered_at ? "bg-pass text-on-accent" : "bg-sunken text-ink-3")}>
                     {req.answered_at ? <Check className="size-2.5" strokeWidth={3} /> : <Clock3 className="size-2.5" strokeWidth={2.5} />}
                   </span>
@@ -87,6 +106,7 @@ export function RfqCandidates({ r }: { r: Rfq }) {
                   </span>
                   {c.note && !req && <span className="mt-1 block text-xs leading-[18px] text-warn-ink">{c.note}</span>}
                 </span>
+                {isQuoted && <span className="shrink-0 text-xs font-medium text-pass-ink">見積あり</span>}
                 {req && (
                   <span className="num shrink-0 text-right text-xs">
                     <span className={cx("block font-medium", req.answered_at ? "text-pass-ink" : req.declined ? "text-ink-3" : "text-ink-2")}>

@@ -122,6 +122,8 @@ export function useLiveStream(me: number | null, onNotice: (n: Notice) => void) 
                 qc.setQueryData<Schemas["NotificationsOut"]>(["notifications"], (old) =>
                   old ? { items: [n, ...old.items.filter((x) => x.id !== n.id)].slice(0, 50), unread: old.unread + (n.read ? 0 : 1) } : old,
                 );
+                // 案件に結びつかない通知（振り分け待ちのメールなど）でもホームを新しくする
+                void qc.invalidateQueries({ queryKey: ["cases", "home"] });
                 onNotice(n);
               },
             },

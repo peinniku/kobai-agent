@@ -261,6 +261,7 @@ def _names(case: Case, buyer: User) -> rfq.Names:
 class CandidateOut(BaseModel):
     code: str
     name: str
+    quoted: bool  # この案件にすでに見積がある（取り込み済み・読み取り中・確認待ち）
     rank: str
     on_time_rate: int
     note: str | None
@@ -331,12 +332,22 @@ async def _rfq_state(db: Db, user: User, case: Case) -> RfqStateOut:
     sups = {s.code: s for s in (await db.scalars(select(Supplier))).all()}
     rows = (await db.scalars(select(Rfq).where(Rfq.case_id == case.id).order_by(Rfq.id))).all()
     category = await db.get(Category, case.category_code)
+    quoted = set(
+        (
+            await db.scalars(
+                select(CaseQuote.supplier_code).where(
+                    CaseQuote.case_id == case.id, CaseQuote.status != "cancelled"
+                )
+            )
+        ).all()
+    )
     return RfqStateOut(
         category_name=category.name if category else case.category_code,
         estimate=rfq.estimate(case), needed=rfq.needed(case), due_on=rfq.default_due(case),
         candidates=[
             CandidateOut(
-                code=c.supplier.code, name=c.supplier.name, rank=c.supplier.rank,
+                code=c.supplier.code, name=c.supplier.name, quoted=c.supplier.code in quoted,
+                rank=c.supplier.rank,
                 on_time_rate=c.supplier.on_time_rate, note=c.note,
                 language="en" if sups[c.supplier.code].quote_format == "mail_body_en" else "ja",
                 contact_name=sups[c.supplier.code].contact_name,

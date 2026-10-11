@@ -2558,6 +2558,124 @@
         ]
       }
     },
+    "/api/home/todos": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Todos",
+        "description": "自分が担当の案件で、自分が動かないと進まないもの（管理者は全件）。急ぐ順。",
+        "operationId": "todos_api_home_todos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TodoOut"
+                  },
+                  "type": "array",
+                  "title": "Response Todos Api Home Todos Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/home/requests": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Requests",
+        "description": "見られる案件のうち、進行中と直近 30 日に承認されたもの（依頼者は自部門だけ）。",
+        "operationId": "requests_api_home_requests_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RequestOut"
+                  },
+                  "type": "array",
+                  "title": "Response Requests Api Home Requests Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/home/decisions": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Decisions",
+        "operationId": "decisions_api_home_decisions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DecisionOut"
+                  },
+                  "type": "array",
+                  "title": "Response Decisions Api Home Decisions Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/home/kpi": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Kpi",
+        "operationId": "kpi_api_home_kpi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/admin/users": {
       "get": {
         "tags": [
@@ -3124,6 +3242,10 @@
             "type": "string",
             "title": "Name"
           },
+          "quoted": {
+            "type": "boolean",
+            "title": "Quoted"
+          },
           "rank": {
             "type": "string",
             "title": "Rank"
@@ -3160,6 +3282,7 @@
         "required": [
           "code",
           "name",
+          "quoted",
           "rank",
           "on_time_rate",
           "note",
@@ -3849,6 +3972,64 @@
         },
         "type": "object",
         "title": "DecisionIn"
+      },
+      "DecisionOut": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no",
+          "title",
+          "result",
+          "tier",
+          "at",
+          "amount",
+          "comment"
+        ],
+        "title": "DecisionOut"
       },
       "DemoAccount": {
         "properties": {
@@ -4879,6 +5060,84 @@
         ],
         "title": "IssueOut"
       },
+      "KpiOut": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "approved": {
+            "type": "integer",
+            "title": "Approved"
+          },
+          "approved_amount": {
+            "type": "integer",
+            "title": "Approved Amount"
+          },
+          "lead_days_median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Days Median"
+          },
+          "returned_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returned Rate"
+          },
+          "stopped_quotes": {
+            "type": "integer",
+            "title": "Stopped Quotes"
+          },
+          "stopped_by": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Stopped By"
+          },
+          "prev": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Prev"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "approved",
+          "approved_amount",
+          "lead_days_median",
+          "returned_rate",
+          "stopped_quotes",
+          "stopped_by",
+          "prev"
+        ],
+        "title": "KpiOut"
+      },
       "LineOut": {
         "properties": {
           "description": {
@@ -5908,6 +6167,58 @@
         ],
         "title": "RecommendationOut"
       },
+      "RequestOut": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "waiting_for": {
+            "type": "string",
+            "title": "Waiting For"
+          },
+          "desired_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Desired Date"
+          },
+          "approved_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no",
+          "title",
+          "status",
+          "stage",
+          "waiting_for",
+          "desired_date",
+          "approved_on"
+        ],
+        "title": "RequestOut"
+      },
       "RequiredReasonOut": {
         "properties": {
           "code": {
@@ -6612,6 +6923,53 @@
           "evaluation"
         ],
         "title": "SupplierOut"
+      },
+      "TodoOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review",
+              "unclear",
+              "returned",
+              "overdue"
+            ],
+            "title": "Kind"
+          },
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "case_no",
+          "title",
+          "text",
+          "since"
+        ],
+        "title": "TodoOut"
       },
       "UnclearOut": {
         "properties": {

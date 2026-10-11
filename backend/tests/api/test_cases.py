@@ -22,13 +22,16 @@ async def test_list_and_detail(client: AsyncClient) -> None:
 async def test_filter_by_status(client: AsyncClient) -> None:
     h = await login(client, "mizuno")
     rows = (await client.get("/api/cases", params={"status": "approved"}, headers=h)).json()
-    assert [r["case_no"] for r in rows] == ["REQ-2026-0533"]
+    assert all(r["status"] == "approved" for r in rows)
+    base = [r["case_no"] for r in rows if r["case_no"] >= "REQ-2026-0500"]  # 背景案件は 04xx
+    assert base == ["REQ-2026-0533"]
 
 
 async def test_requester_sees_only_own_department(client: AsyncClient) -> None:
     h = await login(client, "koike")  # 総務課
     rows = (await client.get("/api/cases", headers=h)).json()
-    assert {r["case_no"] for r in rows} == {"REQ-2026-0518", "REQ-2026-0537"}
+    assert all(r["department_name"] == "総務課" for r in rows)
+    assert {"REQ-2026-0518", "REQ-2026-0537"} <= {r["case_no"] for r in rows}
     assert (await client.get("/api/cases/REQ-2026-0512", headers=h)).status_code == 404
 
 

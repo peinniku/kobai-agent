@@ -13,6 +13,7 @@ from app.modules.application.router import router as application_router
 from app.modules.auth.router import router as auth_router
 from app.modules.cases.evaluation import router as evaluation_router
 from app.modules.cases.router import router as cases_router
+from app.modules.home.router import router as home_router
 from app.modules.ingest.router import router as ingest_router
 from app.modules.mail.router import router as mail_router
 from app.modules.masters.router import router as masters_router
@@ -56,6 +57,7 @@ def create_app() -> FastAPI:
         application_router,
         mail_router,
         notify_router,
+        home_router,
         admin_router,
         system_router,
     ):

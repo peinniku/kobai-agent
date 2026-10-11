@@ -1,0 +1,55 @@
+"""背景案件（docs/m6_operations.md §4）：数・状態・決裁の記録が揃っていて、基準案件に影響しない。"""
+
+from __future__ import annotations
+
+from collections import Counter
+
+from httpx import AsyncClient
+from sqlalchemy import func, select
+
+from app.core.db import get_sessionmaker
+from app.domain.loader import load_world
+from app.models import Application, ApprovalStep, Case, CaseEvent, Rfq
+from app.seed.background import SPECS, check_specs
+from tests.api.conftest import login
+
+
+def test_specs_avoid_base_cases() -> None:
+    check_specs(load_world(), SPECS)
+
+
+async def test_background_cases_are_complete(client: AsyncClient) -> None:
+    async with get_sessionmaker()() as db:
+        bg = (await db.scalars(select(Case).where(Case.is_demo_fixture.is_(False)))).all()
+        assert len(bg) == len(SPECS) == 24
+        assert Counter(c.status for c in bg) == {"approved": 21, "received": 2, "collecting": 1}
+        for c in bg:
+            if c.status != "approved":
+                continue
+            app = await db.scalar(select(Application).where(Application.case_id == c.id))
+            assert (
+                app is not None
+                and app.status == "approved"
+                and app.quote_key == c.selected_quote_key
+            )
+            steps = (
+                await db.scalars(select(ApprovalStep).where(ApprovalStep.application_id == app.id))
+            ).all()
+            assert [s.result for s in steps if s.result == "approved"] == ["approved"] * len(
+                app.route
+            )
+        returned = await db.scalar(
+            select(func.count(func.distinct(CaseEvent.case_id))).where(
+                CaseEvent.type == "approval.returned"
+            )
+        )
+        assert returned == 3
+        collecting = next(c for c in bg if c.status == "collecting")
+        rfqs = (await db.scalars(select(Rfq).where(Rfq.case_id == collecting.id))).all()
+        assert rfqs and all(r.due_on < collecting.desired_date for r in rfqs)
+
+    # 承認済みの背景案件も、承認した日の判定で推薦＝選んだ見積になる
+    h = await login(client, "mizuno")
+    one = next(c for c in bg if c.status == "approved")
+    ev = (await client.get(f"/api/cases/{one.case_no}/evaluation", headers=h)).json()
+    assert ev["recommendation"]["quote_id"] == one.selected_quote_key

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, ChevronLeft, type LucideIcon, Package, Wallet } from "lucide-react";
+import { CalendarClock, ChevronLeft, Clock3, type LucideIcon, MailPlus, Package, Wallet } from "lucide-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Schemas } from "@/api/client";
 import { useCrumbs } from "@/components/shell/crumbs";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -122,7 +122,17 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const [tabPicked, setTab] = useState<"compare" | "application">(openApplication ? "application" : "compare");
   const [paneTab, setPaneTab] = useState<"application" | "mail">("application");
   const inRfq = ["received", "collecting"].includes(detail.data?.status ?? "") && !ev.data?.recommendation.out_of_scope;
-  const rfq = useRfq(caseNo, inRfq);
+  // 比較・選定に進んだ後でも、仕入先を足して依頼できる（左に候補を開く）
+  const [adding, setAdding] = useState(false);
+  const addRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!adding) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    addRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [adding]);
+  const comparing = ["comparing", "inquiring"].includes(detail.data?.status ?? "");
+  const rfqMode = inRfq || (adding && comparing);
+  const rfq = useRfq(caseNo, inRfq || comparing);
   const inq = useInquiry(caseNo, Boolean(detail.data) && !inRfq && ["comparing", "inquiring"].includes(detail.data?.status ?? ""));
   // スマホ：エージェントが書いている間・案を確かめる間は申請書を見せる
   const tab = session.running || session.proposal ? "application" : tabPicked;
@@ -167,7 +177,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const hasQuotes = Boolean(ev.data?.quotes.length);
   const hasPane = Boolean(ev.data && !ev.data.recommendation.out_of_scope && (inRfq || hasQuotes || rfq.mails.length > 0));
   // 比較できる見積がまだないあいだは、右はメール（届いた返信を見られるように）
-  const composer: Composer | null = inRfq && rfq.drafts
+  const composer: Composer | null = rfqMode && rfq.drafts
     ? {
         title: "依頼メールの確認", reviewing: rfq.reviewing, error: rfq.error,
         drafts: rfq.drafts.map((d) => ({ ...d, key: d.supplier_code })),
@@ -178,6 +188,27 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
       ? { title: "照会メールの確認", reviewing: inq.reviewing, error: inq.error, drafts: inq.drafts.map((d) => ({ ...d, key: d.quote_key })), edit: inq.editDraft }
       : null;
   const showMail = inRfq || !hasQuotes || Boolean(composer) || (paneTab === "mail" && rfq.mails.length > 0);
+  // 押した場所のすぐ下に開き、見える所まで送る（押したのに何も起きないように見せない）
+  const addPanel =
+    adding && comparing ? (
+      <div ref={addRef} className="appear scroll-mt-20">
+        <RfqCandidates
+          r={rfq}
+          onClose={() => {
+            setAdding(false);
+            rfq.setDrafts(null);
+          }}
+        />
+      </div>
+    ) : null;
+  const openRequests = comparing ? (rfq.state?.requests ?? []).filter((x) => !x.answered_at && !x.declined) : [];
+  const addButton =
+    comparing && canEditQuotes && !adding ? (
+      <button type="button" onClick={() => setAdding(true)} className="press inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-accent-ink hover:bg-accent-soft">
+        <MailPlus className="size-3.5" aria-hidden />
+        仕入先に依頼
+      </button>
+    ) : undefined;
   const toReview = (quotes.data ?? []).filter((r) => r.status === "review");
   const review = canEditQuotes && toReview.length
     ? { count: toReview.length, open: () => void navigate({ to: "/cases/$caseNo/quotes/$key", params: { caseNo: c.case_no, key: toReview[0]!.key } }) }
@@ -192,7 +223,15 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
     <div className="appear space-y-5">
       {/* 読み取り中・確認待ちの原本があれば、次にやることとして一番上に */}
       {inRfq && <RfqCandidates r={rfq} />}
-      {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
+
+      {inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} action={addButton} />}
+      {inboxFirst && addPanel}
+      {openRequests.length > 0 && !adding && (
+        <p className="flex items-center gap-2 rounded-xl bg-panel px-4 py-2.5 text-sm text-ink-2 shadow-card">
+          <Clock3 className="size-4 shrink-0 text-ink-3" aria-hidden />
+          見積を依頼中：{openRequests.map((x) => `${x.supplier_name.replace(/(株式会社|合同会社)/g, "")}（期限 ${formatDateShort(x.due_on)}）`).join("、")}。回答が届くと見積の原本に入ります
+        </p>
+      )}
       <InquiryResults inq={inq} canEdit={canEditQuotes} />
       {(ev.data.quotes.length > 0 || ev.data.recommendation.out_of_scope) && <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />}
       {ev.data.quotes.length > 0 ? (
@@ -209,7 +248,8 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
           </Panel>
         )
       )}
-      {!inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} />}
+      {!inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} action={addButton} />}
+      {!inboxFirst && addPanel}
       <RequestSection c={c} today={today} />
     </div>
   );
@@ -299,7 +339,16 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
         </div>
 
         <div className="sticky bottom-3 z-20 mt-auto">
-          <ActionBar ev={ev.data} s={session} isBuyer={canAct} rfq={inRfq ? rfq : null} inq={inRfq ? null : inq} fetchNow={rfq.fetchNow} review={review} />
+          <ActionBar
+            ev={ev.data}
+            s={session}
+            isBuyer={canAct}
+            rfq={rfqMode ? rfq : null}
+            adding={adding && comparing ? () => setAdding(false) : undefined}
+            inq={rfqMode ? null : inq}
+            fetchNow={rfq.fetchNow}
+            review={review}
+          />
         </div>
       </div>
     </HighlightProvider>

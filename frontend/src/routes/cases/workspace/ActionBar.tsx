@@ -60,9 +60,19 @@ type Guide = { tone: "neutral" | "accent" | "warn" | "pass"; text: ReactNode; pr
 const shortName = (n: string) => n.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
 
 /** 見積依頼の段階（受付・見積回収中）：依頼先を選ぶ → 依頼メールを確かめる → 送る → 回答を待つ。 */
-function rfqGuide(r: Rfq): Guide | null {
+function rfqGuide(r: Rfq, close?: () => void): Guide | null {
   const st = r.state;
   if (!st) return null;
+  // 比較・選定に進んだ後の追加の依頼：選ぶ → 確かめる → 送る。送ったら閉じて比較に戻る
+  if (close && !r.drafts) {
+    const k = r.selection.length;
+    return {
+      tone: "accent",
+      text: k ? `${k} 社に追加で依頼します。依頼メールの下書きを作ります` : "追加で見積を依頼する仕入先を選んでください",
+      primary: { label: "依頼メールを確かめる", icon: <MailPlus className="size-3.5" />, onClick: () => void r.review(), busy: r.reviewing, disabled: !k },
+      secondary: [{ label: "やめる", onClick: close }],
+    };
+  }
   const sent = st.requests.length;
   const open = st.requests.filter((x) => !x.answered_at && !x.declined);
   if (!st.can_send) {
@@ -72,7 +82,7 @@ function rfqGuide(r: Rfq): Guide | null {
   }
   const n = r.drafts?.length ?? 0;
   if (r.drafts) {
-    const short = sent + n < st.needed;
+    const short = !close && sent + n < st.needed;
     return {
       tone: short ? "warn" : "accent",
       text: short ? (
@@ -82,8 +92,14 @@ function rfqGuide(r: Rfq): Guide | null {
       ) : (
         `${n} 社に依頼メールを送ります。右で本文を確かめて、必要なら直してください`
       ),
-      primary: { label: `${n} 社に送る`, icon: <Send className="size-3.5" />, onClick: () => r.send.mutate(), busy: r.send.isPending || r.reviewing, disabled: !n },
-      secondary: [{ label: "やめる", onClick: () => r.setDrafts(null) }],
+      primary: {
+        label: `${n} 社に送る`,
+        icon: <Send className="size-3.5" />,
+        onClick: () => r.send.mutate(undefined, { onSuccess: () => close?.() }),
+        busy: r.send.isPending || r.reviewing,
+        disabled: !n,
+      },
+      secondary: [{ label: close ? "選び直す" : "やめる", onClick: () => r.setDrafts(null) }],
     };
   }
   if (r.selection.length || !sent) {
@@ -226,7 +242,7 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
 const TONE = { neutral: "bg-line-2", accent: "bg-accent", warn: "bg-warn", pass: "bg-pass" } as const;
 
 /** 画面の下に常駐する操作バー：いまやることを 1 文で、主な操作を右に。 */
-export function ActionBar({ ev, s, isBuyer, rfq, inq, fetchNow, review = null, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; rfq?: Rfq | null; inq?: InquirySession | null; fetchNow?: Rfq["fetchNow"]; review?: Review; extra?: ReactNode }) {
+export function ActionBar({ ev, s, isBuyer, rfq, adding, inq, fetchNow, review = null, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; rfq?: Rfq | null; adding?: () => void; inq?: InquirySession | null; fetchNow?: Rfq["fetchNow"]; review?: Review; extra?: ReactNode }) {
   const app = s.app;
   if (app?.can_approve && app.status === "pending") {
     return (
@@ -241,7 +257,7 @@ export function ActionBar({ ev, s, isBuyer, rfq, inq, fetchNow, review = null, e
       </div>
     );
   }
-  const g = rfq ? rfqGuide(rfq) : guide(ev, s, isBuyer, review, inq, fetchNow);
+  const g = rfq ? rfqGuide(rfq, adding) : guide(ev, s, isBuyer, review, inq, fetchNow);
   if (!g) return null;
   return (
     <div role="region" aria-label="いまやること" className="action-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-panel px-4 py-3 shadow-lift ring-1 ring-line">

@@ -73,9 +73,12 @@ async def _replay(viewer: Viewer, after: int) -> list[str]:
 
 @router.get("/stream")
 async def stream(
-    request: Request, user: CurrentUser, last_event_id: str | None = Header(default=None)
+    request: Request, user: CurrentUser, db: Db, last_event_id: str | None = Header(default=None)
 ) -> StreamingResponse:
     viewer = Viewer(user.id, user.role, user.department_code)
+    # 認証に使ったセッションをここで返す。開いたままだと、つながっている間ずっと
+    # トランザクションと接続を握り続ける（TRUNCATE やマイグレーションが止まる）
+    await db.close()
 
     async def gen() -> AsyncIterator[str]:
         sub = broker.subscribe(viewer)

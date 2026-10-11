@@ -39,7 +39,7 @@ const ACCEPT = ".xlsx,.pdf,.jpg,.jpeg,.png,.csv,.docx,.html,.htm,.eml";
  * 案件に届いた見積の原本。原本を入れると裏で読み取り、確認待ちになったら確認画面へ進める。
  * compact：比較が済んだ案件では、原本の一覧を控えめに見せる。
  */
-export function QuoteInbox({ caseNo, canEdit }: { caseNo: string; canEdit: boolean }) {
+export function QuoteInbox({ caseNo, canEdit, action }: { caseNo: string; canEdit: boolean; action?: React.ReactNode }) {
   const quotes = useQuery(q.quotes(caseNo));
   const { upload } = useQuoteActions(caseNo);
   const input = useRef<HTMLInputElement>(null);
@@ -69,6 +69,7 @@ export function QuoteInbox({ caseNo, canEdit }: { caseNo: string; canEdit: boole
           .join("・")
       }
       flush
+      action={action}
       className={cx("transition-shadow duration-200", over && "ring-2 ring-accent-line")}
     >
       <div

@@ -22,3 +22,4 @@ dist/
 
 # 見積の原本の保存先（開発時）
 backend/var/
+frontend/scripts-shot.mjs

@@ -98,6 +98,17 @@ export const q = {
       queryFn: async () => unwrap(await api.GET("/api/approval-tiers")),
       staleTime: Number.POSITIVE_INFINITY,
     }),
+  // ホーム（どれも案件の出来事で取り直すよう、キーを "cases" の下に置く）
+  homeTodos: () =>
+    queryOptions({ queryKey: ["cases", "home", "todos"], queryFn: async () => unwrap(await api.GET("/api/home/todos")) }),
+  homeRequests: () =>
+    queryOptions({ queryKey: ["cases", "home", "requests"], queryFn: async () => unwrap(await api.GET("/api/home/requests")) }),
+  homeDecisions: () =>
+    queryOptions({ queryKey: ["cases", "home", "decisions"], queryFn: async () => unwrap(await api.GET("/api/home/decisions")) }),
+  homeKpi: () =>
+    queryOptions({ queryKey: ["cases", "home", "kpi"], queryFn: async () => unwrap(await api.GET("/api/home/kpi")), staleTime: 60_000 }),
+  unroutedMail: () =>
+    queryOptions({ queryKey: ["cases", "home", "unrouted"], queryFn: async () => unwrap(await api.GET("/api/mail/unrouted")) }),
   adminUsers: () =>
     queryOptions({
       queryKey: ["admin", "users"],

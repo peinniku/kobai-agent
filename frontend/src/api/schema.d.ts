@@ -940,6 +940,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/home/todos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Todos
+         * @description 自分が担当の案件で、自分が動かないと進まないもの（管理者は全件）。急ぐ順。
+         */
+        get: operations["todos_api_home_todos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/home/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Requests
+         * @description 見られる案件のうち、進行中と直近 30 日に承認されたもの（依頼者は自部門だけ）。
+         */
+        get: operations["requests_api_home_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/home/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Decisions */
+        get: operations["decisions_api_home_decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/home/kpi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kpi */
+        get: operations["kpi_api_home_kpi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -1158,6 +1232,8 @@ export interface components {
             code: string;
             /** Name */
             name: string;
+            /** Quoted */
+            quoted: boolean;
             /** Rank */
             rank: string;
             /** On Time Rate */
@@ -1394,6 +1470,26 @@ export interface components {
             targets: {
                 [key: string]: unknown;
             }[];
+        };
+        /** DecisionOut */
+        DecisionOut: {
+            /** Case No */
+            case_no: string;
+            /** Title */
+            title: string;
+            /** Result */
+            result: string;
+            /** Tier */
+            tier: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Amount */
+            amount: number | null;
+            /** Comment */
+            comment: string | null;
         };
         /** DemoAccount */
         DemoAccount: {
@@ -1754,6 +1850,29 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** KpiOut */
+        KpiOut: {
+            /** Days */
+            days: number;
+            /** Approved */
+            approved: number;
+            /** Approved Amount */
+            approved_amount: number;
+            /** Lead Days Median */
+            lead_days_median: number | null;
+            /** Returned Rate */
+            returned_rate: number | null;
+            /** Stopped Quotes */
+            stopped_quotes: number;
+            /** Stopped By */
+            stopped_by: {
+                [key: string]: number;
+            };
+            /** Prev */
+            prev: {
+                [key: string]: number | null;
+            };
+        };
         /** LineOut */
         LineOut: {
             /** Description */
@@ -2098,6 +2217,26 @@ export interface components {
             /** Premium */
             premium: number;
         };
+        /** RequestOut */
+        RequestOut: {
+            /** Case No */
+            case_no: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: string;
+            /** Stage */
+            stage: number;
+            /** Waiting For */
+            waiting_for: string;
+            /**
+             * Desired Date
+             * Format: date
+             */
+            desired_date: string;
+            /** Approved On */
+            approved_on: string | null;
+        };
         /** RequiredReasonOut */
         RequiredReasonOut: {
             /** Code */
@@ -2335,6 +2474,22 @@ export interface components {
             /** Categories */
             categories: components["schemas"]["CategoryOut"][];
             evaluation: components["schemas"]["EvaluationOut"] | null;
+        };
+        /** TodoOut */
+        TodoOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "review" | "unclear" | "returned" | "overdue";
+            /** Case No */
+            case_no: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+            /** Since */
+            since: string | null;
         };
         /** UnclearOut */
         UnclearOut: {
@@ -4088,6 +4243,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    todos_api_home_todos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoOut"][];
+                };
+            };
+        };
+    };
+    requests_api_home_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"][];
+                };
+            };
+        };
+    };
+    decisions_api_home_decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionOut"][];
+                };
+            };
+        };
+    };
+    kpi_api_home_kpi_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiOut"];
                 };
             };
         };

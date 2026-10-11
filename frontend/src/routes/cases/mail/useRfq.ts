@@ -25,7 +25,7 @@ export const mailQ = {
 
 /** 候補の既定の選び方：注記（第 10 条の基準未満）のない会社から、必要社数だけ。 */
 export function defaultPick(st: RfqState): string[] {
-  return st.candidates.filter((c) => !c.note).slice(0, st.needed).map((c) => c.code);
+  return st.candidates.filter((c) => !c.note && !c.quoted).slice(0, st.needed).map((c) => c.code);
 }
 
 /** 見積依頼の段階の状態：候補の選択・下書き・送信・受信。ワークスペースの左（候補）、右（メール）、下のバーで共有する。 */
@@ -42,7 +42,8 @@ export function useRfq(caseNo: string, active: boolean) {
 
   const st = state.data;
   const requested = useMemo(() => new Set(st?.requests.map((r) => r.supplier_code) ?? []), [st]);
-  const selection = picked ?? (st && !st.requests.length ? defaultPick(st) : []);
+  // 既定の選び方は、まだどこにも依頼しておらず、見積も届いていないときだけ
+  const selection = picked ?? (st && !st.requests.length && !st.candidates.some((c) => c.quoted) ? defaultPick(st) : []);
   const due = dueOn ?? st?.due_on ?? "";
 
   // 回答が届いたら、比較・見積の原本・経過も新しくする

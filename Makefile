@@ -4,7 +4,7 @@ db:            ## 開発用 DB と手元のメールサーバ（Mailpit :8025）
 	MAIL_WEBHOOK_URL=http://host.docker.internal:8000/api/mail/webhook docker compose up -d db mailpit
 
 api: db        ## API をホットリロードで起動（:8000）
-	cd backend && uv run alembic upgrade head && uv run python -m app.seed.run && uv run uvicorn app.main:app --reload --port 8000
+	cd backend && uv run alembic upgrade head && uv run python -m app.seed.run && uv run uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 3
 
 sim:           ## 仕入先シミュレータ（:8100、画面は /simulator）
 	cd backend && uv run uvicorn app.simulator.main:app --port 8100 --reload

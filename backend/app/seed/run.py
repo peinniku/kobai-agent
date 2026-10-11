@@ -38,6 +38,7 @@ from app.models import (
     SupplierEvaluation,
     User,
 )
+from app.seed.background import seed_background
 from app.seed.dates import DateMapper
 from app.seed.history import evaluate, generate
 
@@ -189,6 +190,9 @@ async def seed(session: AsyncSession, world: World, on: date | None = None) -> D
             session, world, c, case, d, truths,
             at={q.id: _at(d(q.issued_on), 14) for q in c.quotes}, settings=settings,
         )  # fmt: skip
+
+    # 一覧・ホーム・監査を埋める背景案件（正解評価には使わない）
+    await seed_background(session, world, d, users, _at)
 
     session.add(
         AppMeta(key="demo", value={
