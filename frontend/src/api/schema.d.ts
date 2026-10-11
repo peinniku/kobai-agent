@@ -1031,6 +1031,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/audit/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit Events */
+        get: operations["audit_events_api_admin_audit_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audit/judgments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Audit Judgments
+         * @description 人の判断の記録：規程が理由を求めたところに書いた理由、検証の指摘を人が確認したもの、
+         *     照会の回答の取り消し、管理者の是正。監査で最初に見たいもの。
+         */
+        get: operations["audit_judgments_api_admin_audit_judgments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audit/llm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Audit Llm
+         * @description 実際に呼んだ LLM（記録の再生・キャッシュは数えない。それは呼んでいないので）。
+         */
+        get: operations["audit_llm_api_admin_audit_llm_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cases/{case_no}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Correction Options */
+        get: operations["correction_options_api_admin_cases__case_no__corrections_get"];
+        put?: never;
+        /** Correct */
+        post: operations["correct_api_admin_cases__case_no__corrections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1204,6 +1280,37 @@ export interface components {
              * @default true
              */
             as_quote: boolean;
+        };
+        /** AuditEventOut */
+        AuditEventOut: {
+            /** Id */
+            id: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Case No */
+            case_no: string;
+            /** Case Title */
+            case_title: string;
+            /** Actor Name */
+            actor_name: string | null;
+            /** Actor Role */
+            actor_role: string | null;
+            /** Type */
+            type: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+        };
+        /** AuditEventsOut */
+        AuditEventsOut: {
+            /** Items */
+            items: components["schemas"]["AuditEventOut"][];
+            /** Next Before */
+            next_before: string | null;
         };
         /** Body_upload_documents_api_cases__case_no__documents_post */
         Body_upload_documents_api_cases__case_no__documents_post: {
@@ -1451,6 +1558,26 @@ export interface components {
             fail: number;
             /** Missing */
             missing: number;
+        };
+        /** CorrectionIn */
+        CorrectionIn: {
+            /** Action */
+            action: string;
+            /** Target */
+            target?: string | null;
+            /** Reason */
+            reason: string;
+        };
+        /** CorrectionOptionOut */
+        CorrectionOptionOut: {
+            /** Action */
+            action: string;
+            /** Target */
+            target: string | null;
+            /** Label */
+            label: string;
+            /** Effect */
+            effect: string;
         };
         /** CostItemOut */
         CostItemOut: {
@@ -1850,6 +1977,26 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** JudgmentOut */
+        JudgmentOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Case No */
+            case_no: string;
+            /** Case Title */
+            case_title: string;
+            /** By */
+            by: string | null;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
+        };
         /** KpiOut */
         KpiOut: {
             /** Days */
@@ -1883,6 +2030,37 @@ export interface components {
             quantity: number;
             /** Amount */
             amount: number;
+        };
+        /** LlmCallOut */
+        LlmCallOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Task */
+            task: string;
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Cost Jpy */
+            cost_jpy: number | null;
+        };
+        /** LlmCallsOut */
+        LlmCallsOut: {
+            /** Items */
+            items: components["schemas"]["LlmCallOut"][];
+            /** Total Cost Jpy */
+            total_cost_jpy: number;
+            /** Calls */
+            calls: number;
         };
         /** LoginIn */
         LoginIn: {
@@ -4343,6 +4521,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminUserOut"][];
+                };
+            };
+        };
+    };
+    audit_events_api_admin_audit_events_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                case_no?: string | null;
+                actor?: string | null;
+                kind?: string | null;
+                before?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_judgments_api_admin_audit_judgments_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JudgmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_llm_api_admin_audit_llm_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmCallsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correction_options_api_admin_cases__case_no__corrections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionOptionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_api_admin_cases__case_no__corrections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionOptionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

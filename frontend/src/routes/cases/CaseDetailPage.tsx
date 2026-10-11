@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { Schemas } from "@/api/client";
 import { useCrumbs } from "@/components/shell/crumbs";
+import { describeEvent } from "@/lib/events";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Panel } from "@/components/ui/Panel";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
@@ -12,13 +13,13 @@ import { q } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
 import { useToday } from "@/lib/today";
 import { cx } from "@/lib/cx";
+import { AdminActions } from "./AdminActions";
 import { ApplicationPane } from "./application/ApplicationPane";
 import { useApplicationSession } from "./application/useApplicationSession";
 import { CaseNo, DueText, isOpen } from "./common";
 import { QuoteTable } from "./compare/QuoteTable";
 import { Recommendation } from "./compare/Recommendation";
 import { QuoteInbox } from "./quotes/QuoteInbox";
-import { formatLabel } from "./quotes/model";
 import { ActionBar, stageOf, Stepper } from "./workspace/ActionBar";
 import { CompactCompare } from "./workspace/CompactCompare";
 import { HighlightProvider } from "./workspace/highlight";
@@ -31,54 +32,7 @@ import type { Composer } from "./mail/MailPane";
 
 type CaseDetail = Schemas["CaseDetailOut"];
 
-const TIER_SHORT: Record<string, string> = { T1: "課長", T2: "部長", T3: "本部長", T4: "取締役" };
 
-function describe(e: CaseDetail["events"][number]): string {
-  switch (e.type) {
-    case "case.requested":
-      return "購買依頼を受け付けました";
-    case "case.assigned":
-      return "購買担当を割り当てました";
-    case "quote.received":
-      return `見積の原本が届きました（${formatLabel(null, String(e.data.file ?? ""))}）`;
-    case "quote.confirmed":
-      return `見積 ${String(e.data.quote)} を確認して比較に入れました`;
-    case "quote.cancelled":
-      return `見積 ${String(e.data.quote)} を取り消しました`;
-    case "quote.restored":
-      return `見積 ${String(e.data.quote)} を元に戻しました`;
-    case "selection.changed":
-      return e.data.quote ? `発注先を ${String(e.data.quote)} にしました` : "発注先を推薦に戻しました";
-    case "rfq.sent":
-      return `${(e.data.suppliers as string[] | undefined)?.length ?? 0} 社に見積を依頼しました`;
-    case "mail.received":
-      return `メールが届きました（${String(e.data.subject ?? "")}）`;
-    case "mail.assigned":
-      return "振り分け待ちのメールをこの案件に入れました";
-    case "inquiry.sent":
-      return `${(e.data.quotes as string[] | undefined)?.length ?? 0} 社に照会しました`;
-    case "inquiry.answered": {
-      const got = (e.data.applied as string[] | undefined) ?? [];
-      return got.length ? `照会の回答で${got.join("・")}を補いました` : "照会の回答が届きました（読めない項目あり）";
-    }
-    case "inquiry.undone":
-      return `照会の回答で補った値を取り消しました（${String(e.data.quote)}）`;
-    case "application.started":
-      return "申請書を作り始めました";
-    case "application.submitted":
-      return `申請書（v${String(e.data.version)}）を提出しました`;
-    case "application.withdrawn":
-      return "提出を取り下げました";
-    case "approval.step_approved":
-      return `${TIER_SHORT[String(e.data.tier)] ?? "決裁者"}が承認し、${TIER_SHORT[String(e.data.next)] ?? "次の決裁者"}へ回しました`;
-    case "approval.returned":
-      return `${TIER_SHORT[String(e.data.tier)] ?? "決裁者"}が差し戻しました（${String(e.data.comment ?? "")}）`;
-    case "approval.approved":
-      return `${TIER_SHORT[String(e.data.tier)] ?? "決裁者"}が承認しました（${formatNumber(Number(e.data.amount))}円）`;
-    default:
-      return e.type;
-  }
-}
 
 // 折り返す幅（スマホ）では区切り点を出さない。行末に点だけ残るのを防ぐ
 const Dot = () => <span aria-hidden className="hidden size-[3px] rounded-full bg-line-2 sm:block" />;
@@ -274,7 +228,10 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
               </span>
             </div>
           </div>
-          {!ev.data?.recommendation.out_of_scope && <Stepper stage={stage} />}
+          <div className="flex flex-wrap items-center gap-3">
+            {user?.role === "admin" && <AdminActions caseNo={c.case_no} />}
+            {!ev.data?.recommendation.out_of_scope && <Stepper stage={stage} />}
+          </div>
         </header>
 
         {/* スマホ：比較と申請書を切り替える */}
@@ -434,7 +391,7 @@ function RequestSection({ c, today }: { c: CaseDetail; today: string }) {
                   {i < c.events.length - 1 && <span className="absolute top-4 bottom-[-4px] w-px bg-line-2" />}
                 </span>
                 <div className="min-w-0">
-                  <div className="text-sm text-ink">{describe(e)}</div>
+                  <div className="text-sm text-ink">{describeEvent(e)}</div>
                   <div className="num text-xs text-ink-3">
                     {formatDateTime(e.at)}
                     {e.actor && `・${e.actor.name}`}

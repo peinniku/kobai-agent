@@ -60,7 +60,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh bg-frame">
       {/* トーストは上に出す（下には案件の操作バーがあるので重ねない） */}
-      <Toaster position="top-right" offset={{ top: 68, right: 24 }} mobileOffset={{ top: 12, left: 12, right: 12 }} gap={8} visibleToasts={3} />
+      <Toaster
+        position="top-right"
+        offset={{ top: 68, right: 24 }}
+        mobileOffset={{ top: 12, left: 12, right: 12 }}
+        gap={8}
+        visibleToasts={3}
+        toastOptions={{
+          classNames: {
+            toast: "!rounded-xl !border-line !bg-panel !text-ink !shadow-pop !font-sans",
+            description: "!text-ink-3",
+            success: "[&_[data-icon]]:!text-pass-ink",
+          },
+        }}
+      />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-3 focus:py-2">
         本文へ移動
       </a>
