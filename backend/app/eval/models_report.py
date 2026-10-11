@@ -34,6 +34,19 @@ INQUIRY = {"Gemini Flash-Lite": "gemini-3.5-flash-lite", "Gemini Flash": "gemini
            "DeepSeek Flash": "deepseek-flash"}  # fmt: skip
 
 
+# 表から決まらないこと（人が書く。数字は上の表から）
+NOTES = [
+    "- **見積の読み取り**：決め方に従うと DeepSeek Flash（正答は同じで、1 通あたり約 0.16 円安い）。"
+    "ただし既定を変えるには、デモ・CI・過去事例の記録（`domain/replays/`）をすべて DeepSeek で録り直す必要があり、"
+    "見積の原本を中国のサービスに送ることにもなる。年 4,000 通として差は年 約 640 円。"
+    "**設定はまだ変えていない**（Flash-Lite のまま）。変えるかは判断待ち。",
+    "- Gemini Flash は 24 通のうち X-06（26 行の明細）で応答が JSON にならず人の入力へ回り、"
+    "X-08 で保証の条件を読み違えた（同じ原本の外貨の「要確認」は出たが、読み違えた項目には出なかったので黙った誤りに数える）。"
+    "遅く高いこともあり、どの用途でも既定にしない。怪しい値の読み直し先としては残す（どの回でも読み直しは 0 回だった）。",
+    "- **照会の回答**：3 モデルとも 12/12。時間と費用はこの評価では記録していないので、同点として今の既定（Flash-Lite）のまま。",
+]
+
+
 def _json(p: Path) -> dict[str, Any] | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
@@ -127,7 +140,7 @@ def render() -> str:
         "| モデル | 主要項目がすべて正しい（回ごと） | 判定・推薦まで正しい案件 | 基準・異常系 24 通 | 黙った誤り（全回） | 1 通の時間 | 1 通の費用（推定） |",
         "|---|---|---|---|---|---|---|",
         *[
-            f"| {r['name']}{' **← 既定**' if r['name'] == pick_ex else ''} | {' / '.join(f'{k}/{r["docs"]}' for k in r['key'])} "
+            f"| {r['name']}{' **← 決め方の結果**' if r['name'] == pick_ex else ''} | {' / '.join(f'{k}/{r["docs"]}' for k in r['key'])} "
             f"| {' / '.join(r['cases'])} | {r['base']} | {r['silent']} | {r['latency']:.1f} 秒 | {r['cost']:.2f} 円 |"
             for r in ex
         ],
@@ -159,9 +172,13 @@ def render() -> str:
         "",
         "## 決めたこと",
         "",
-        f"- 見積の読み取り：**{pick_ex or '決められない（黙った誤りが出た）'}**",
+        f"- 見積の読み取り：決め方では **{pick_ex or '決められない（黙った誤りが出た）'}**（設定は変えていない。注記を参照）",
         f"- 申請書の起草・修正：**{pick_dr or '決められない'}**",
         f"- 照会の回答の読み取り：**{pick_iq or '決められない'}**",
+        "",
+        "## 注記",
+        "",
+        *NOTES,
         "",
     ]
     return "\n".join(out)

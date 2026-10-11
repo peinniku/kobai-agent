@@ -1,0 +1,203 @@
+{
+ "model": "deepseek-flash",
+ "passed": 12,
+ "total": 12,
+ "rows": [
+  {
+   "id": "default-delivery",
+   "ok": true,
+   "got": {
+    "delivery": {
+     "kind": "arrival",
+     "date": "2026-10-09"
+    }
+   },
+   "expected": {
+    "delivery": {
+     "kind": "arrival",
+     "date": "2026-10-09"
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "default-shipping",
+   "ok": true,
+   "got": {
+    "shipping": {
+     "mode": "separate",
+     "amount": 6600
+    }
+   },
+   "expected": {
+    "shipping": {
+     "mode": "separate",
+     "amount": 6600
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "flips-shipping",
+   "ok": true,
+   "got": {
+    "shipping": {
+     "mode": "separate",
+     "amount": 9000
+    }
+   },
+   "expected": {
+    "shipping": {
+     "mode": "separate",
+     "amount": 9000
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "late-delivery",
+   "ok": true,
+   "got": {
+    "delivery": {
+     "kind": "arrival",
+     "date": "2026-10-20"
+    }
+   },
+   "expected": {
+    "delivery": {
+     "kind": "arrival",
+     "date": "2026-10-20"
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "slash-date",
+   "ok": true,
+   "got": {
+    "delivery": {
+     "kind": "arrival",
+     "date": "2026-10-09"
+    }
+   },
+   "expected": {
+    "delivery": {
+     "kind": "arrival",
+     "date": "2026-10-09"
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "shipment-date",
+   "ok": true,
+   "got": {
+    "delivery": {
+     "kind": "shipment",
+     "date": "2026-10-07"
+    }
+   },
+   "expected": {
+    "delivery": {
+     "kind": "shipment",
+     "date": "2026-10-07"
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "pending-delivery",
+   "ok": true,
+   "got": {
+    "delivery": null
+   },
+   "expected": {
+    "delivery": null
+   },
+   "why": {
+    "delivery": "回答に値が書かれていません"
+   }
+  },
+  {
+   "id": "tax-included",
+   "ok": true,
+   "got": {
+    "shipping": {
+     "mode": "separate",
+     "amount": 6600
+    }
+   },
+   "expected": {
+    "shipping": {
+     "mode": "separate",
+     "amount": 6600
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "free-shipping",
+   "ok": true,
+   "got": {
+    "shipping": {
+     "mode": "included"
+    }
+   },
+   "expected": {
+    "shipping": {
+     "mode": "included"
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "separate-consult",
+   "ok": true,
+   "got": {
+    "shipping": null
+   },
+   "expected": {
+    "shipping": null
+   },
+   "why": {
+    "shipping": "回答に値が書かれていません"
+   }
+  },
+  {
+   "id": "english-shipping",
+   "ok": true,
+   "got": {
+    "shipping": {
+     "mode": "separate",
+     "amount": 6600
+    }
+   },
+   "expected": {
+    "shipping": {
+     "mode": "separate",
+     "amount": 6600
+    }
+   },
+   "why": {}
+  },
+  {
+   "id": "two-fields",
+   "ok": true,
+   "got": {
+    "delivery": {
+     "kind": "arrival",
+     "date": "2026-10-09"
+    },
+    "requirements.powder": "base"
+   },
+   "expected": {
+    "delivery": {
+     "kind": "arrival",
+     "date": "2026-10-09"
+    },
+    "requirements.powder": "base"
+   },
+   "why": {}
+  }
+ ]
+}
