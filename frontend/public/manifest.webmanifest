@@ -1,0 +1,15 @@
+{
+  "name": "購買稟議アシスタント",
+  "short_name": "購買稟議",
+  "description": "見積の比較から申請・決裁まで。決裁者はスマホから承認できます。",
+  "lang": "ja",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F4F7",
+  "theme_color": "#2F5BD3",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { ApiError, api, type Schemas, tokenStore, unwrap } from "@/api/client";
 
 export type App = Schemas["ApplicationOut"];
@@ -102,12 +103,20 @@ export function useApplicationActions(caseNo: string) {
   const approve = useMutation({
     mutationFn: async (comment: string | null) =>
       unwrap(await api.POST("/api/cases/{case_no}/application/approve", { params: { path }, body: { comment, targets: [] } })),
-    onSuccess: put,
+    onSuccess: (data) => {
+      put(data);
+      void qc.invalidateQueries({ queryKey: ["approvals"] });
+      toast.success(data.status === "approved" ? "承認しました。決裁が済みました" : "承認しました。次の決裁者へ回しました");
+    },
   });
   const giveBack = useMutation({
     mutationFn: async (v: { comment: string; targets: { section: string }[] }) =>
       unwrap(await api.POST("/api/cases/{case_no}/application/return", { params: { path }, body: v })),
-    onSuccess: put,
+    onSuccess: (data) => {
+      put(data);
+      void qc.invalidateQueries({ queryKey: ["approvals"] });
+      toast.success("差し戻しました。担当者に知らせました");
+    },
   });
   return { saveVersion, restore, acknowledge, submit, withdraw, approve, giveBack };
 }

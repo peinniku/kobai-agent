@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, ChevronLeft, Clock3, type LucideIcon, MailPlus, Package, Wallet } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, Clock3, type LucideIcon, MailPlus, Package, Wallet } from "lucide-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { Schemas } from "@/api/client";
@@ -295,7 +295,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
           )}
         </div>
 
-        <div className="sticky bottom-3 z-20 mt-auto">
+        <div className="action-dock sticky z-20 mt-auto">
           <ActionBar
             ev={ev.data}
             s={session}
@@ -305,6 +305,15 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
             inq={rfqMode ? null : inq}
             fetchNow={rfq.fetchNow}
             review={review}
+            extra={
+              // 決裁者：自分の番が済んだら、次の承認待ちへ戻れるように
+              user?.role === "approver" && session.app && !session.app.can_approve && session.app.status !== "drafting" ? (
+                <Link to="/" className="press inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium text-accent-ink hover:bg-accent-soft">
+                  承認待ちの一覧へ
+                  <ChevronRight className="size-4" aria-hidden />
+                </Link>
+              ) : undefined
+            }
           />
         </div>
       </div>

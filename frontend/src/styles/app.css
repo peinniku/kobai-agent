@@ -378,3 +378,17 @@ th {
   word-break: auto-phrase;
   line-break: strict; /* 長音「ー」や小書きが行頭に来ないように */
 }
+
+/* スマホ：入力欄にフォーカスしたとき iOS が拡大しないよう、16px 未満にしない（レイヤーの外に置いて上書き） */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* 下に常駐する操作バー：ホームバー（iPhone の下端）に重ならない */
+.action-dock {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

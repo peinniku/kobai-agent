@@ -370,11 +370,11 @@ export function ApprovalBar({ sections, onApprove, onReturn, busy, error }: {
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button variant="primary" className="h-11 flex-1 text-base sm:h-9 sm:flex-none sm:text-sm" disabled={busy} onClick={onApprove}>
+          <Button variant="primary" className="h-11! flex-1 text-base sm:h-9! sm:flex-none sm:text-sm" disabled={busy} onClick={onApprove}>
             {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />}
             承認する
           </Button>
-          <Button className="h-11 flex-1 text-base sm:h-9 sm:flex-none sm:text-sm" disabled={busy} onClick={() => setReturning(true)}>
+          <Button className="h-11! flex-1 text-base sm:h-9! sm:flex-none sm:text-sm" disabled={busy} onClick={() => setReturning(true)}>
             <RotateCcw className="size-4" />
             差し戻す
           </Button>

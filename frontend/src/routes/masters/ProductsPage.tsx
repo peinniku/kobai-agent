@@ -34,11 +34,11 @@ export function ProductsPage() {
         ) : products.isError ? (
           <ErrorState error={products.error} onRetry={() => products.refetch()} />
         ) : (
-          <table className="w-full min-w-[620px] text-sm">
+          <table className="w-full text-sm sm:min-w-[620px]">
             <thead>
               <tr className="text-left text-xs text-ink-3">
                 <th className="px-5 py-3 font-medium">品目</th>
-                <th className="px-4 py-3 font-medium">単位</th>
+                <th className="hidden px-4 py-3 font-medium sm:table-cell">単位</th>
                 <th className="px-4 py-3 text-right font-medium">標準単価</th>
                 {admin && <th className="w-40 px-5 py-3"><span className="sr-only">操作</span></th>}
               </tr>
@@ -56,16 +56,19 @@ export function ProductsPage() {
                     <tr className="border-t border-line">
                       <td className="px-5 py-3">
                         <span className="text-ink">{p.name}</span>
-                        <span className="ml-2 font-mono text-xs text-ink-3">{p.code}</span>
+                        <span className="ml-2 font-mono text-xs whitespace-nowrap text-ink-3">
+                          {p.code}
+                          <span className="sm:hidden">・{p.unit}</span>
+                        </span>
                       </td>
-                      <td className="px-4 py-3 text-ink-2">{p.unit}</td>
-                      <td className="num px-4 py-3 text-right text-ink">{p.standard_unit_price != null ? `${formatNumber(p.standard_unit_price)}円` : <span className="text-ink-3">なし</span>}</td>
+                      <td className="hidden px-4 py-3 text-ink-2 sm:table-cell">{p.unit}</td>
+                      <td className="num px-4 py-3 text-right whitespace-nowrap text-ink">{p.standard_unit_price != null ? `${formatNumber(p.standard_unit_price)}円` : <span className="text-ink-3">なし</span>}</td>
                       {admin && (
                         <td className="px-5 py-3 text-right">
                           {editing !== p.code && (
                             <button type="button" onClick={() => { setSaved(null); setEditing(p.code); }} className="press inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap text-accent-ink hover:bg-accent-soft">
                               <PenLine className="size-3.5" aria-hidden />
-                              標準単価を直す
+                              <span className="hidden sm:inline">標準単価を</span>直す
                             </button>
                           )}
                         </td>

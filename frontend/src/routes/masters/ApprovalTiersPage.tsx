@@ -30,13 +30,16 @@ export function ApprovalTiersPage() {
                 </div>
                 <div className="num text-right text-sm text-ink-2">
                   {r.max_amount == null ? `${man(r.min_amount)} 以上` : r.min_amount === 0 ? `${man(r.max_amount)} 未満` : `${man(r.min_amount)} 以上 ${man(r.max_amount)} 未満`}
-                  {i > 0 && <div className="text-xs text-ink-3">下の区分の承認も順に経ます</div>}
                 </div>
               </li>
             ))}
           </ol>
         )}
       </Panel>
+      <p className="mt-3 text-xs leading-5 text-ink-3">
+        決裁はその区分の決裁者が 1 人で行います。第10条の基準に届かない取引先を選ぶときは、区分に関わらず調達部長の承認が加わります。
+        同じ部門・同じ品類で 30 日以内に起票された案件は、合算した額で区分を決めます（第16条）。
+      </p>
     </div>
   );
 }

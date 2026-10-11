@@ -66,7 +66,7 @@ export function BudgetsPage() {
                       {editing !== r.name && (
                         <button type="button" onClick={() => { setSaved(null); setEditing(r.name); }} className="press inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap text-accent-ink hover:bg-accent-soft">
                           <PenLine className="size-3.5" aria-hidden />
-                          年間予算を直す
+                          <span className="hidden sm:inline">年間予算を</span>直す
                         </button>
                       )}
                     </td>
