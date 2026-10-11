@@ -67,6 +67,7 @@ async def reset(session: AsyncSession) -> None:
 
 async def seed(session: AsyncSession, world: World, on: date | None = None) -> DateMapper:
     d = DateMapper(world.company.anchor, on or today())
+    session.info["notify"] = False  # 過去の出来事なので通知は作らない
 
     settings = get_settings()
     pw = hash_password(settings.demo_password)

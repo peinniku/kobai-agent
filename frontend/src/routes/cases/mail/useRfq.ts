@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { api, type Schemas, unwrap } from "@/api/client";
+import { isLive } from "@/lib/live";
 
 export type RfqState = Schemas["RfqStateOut"];
 export type Candidate = Schemas["CandidateOut"];
@@ -17,8 +18,8 @@ export const mailQ = {
     queryOptions({
       queryKey: ["case", caseNo, "mails"],
       queryFn: async () => unwrap(await api.GET("/api/cases/{case_no}/mails", { params: { path: { case_no: caseNo } } })),
-      // 回答を待っているあいだは、届いた返信がすぐ見えるよう軽く問い合わせる
-      refetchInterval: poll ? 4000 : false,
+      // 届いた返信は SSE で知る。つながっていないあいだだけ、回答待ちなら軽く問い合わせる
+      refetchInterval: () => (poll && !isLive() ? 4000 : false),
     }),
 };
 

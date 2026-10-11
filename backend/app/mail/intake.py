@@ -23,7 +23,7 @@ from app.core.config import Settings
 from app.ingest import service as ingest
 from app.ingest import storage
 from app.mail import rfq
-from app.models import Case, CaseEvent, MailMessage, Supplier
+from app.models import Case, CaseEvent, MailMessage, Notification, Supplier, User
 
 CASE_TAG = re.compile(r"\[(REQ-\d{4}-\d{4})\]")
 # 見積依頼への辞退の返信（添付がなく、本文にこれらの語がある）
@@ -126,6 +126,11 @@ async def intake(
     db.add(mail)
     await db.flush()
     out = Received(mail)
+    if case is None:
+        # どの案件か分からないメール：購買担当全員に知らせる（人が案件を選ぶ）
+        for uid in (await db.scalars(select(User.id).where(User.role == "buyer"))).all():
+            db.add(Notification(user_id=uid, kind="mail.unrouted", tone="action",
+                                text=f"どの案件か分からないメールが届きました：{mail.subject or '（件名なし）'}"))  # fmt: skip
     if case is not None and parent is not None and parent.kind == "inquiry":
         out.answer_to = parent.id
     if case is not None:

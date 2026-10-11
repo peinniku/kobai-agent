@@ -1,6 +1,7 @@
 import { Menu } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { cx } from "@/lib/cx";
+import { NotificationBell } from "./Notifications";
 
 /** 上部バー。スクロールしたときだけ下に細い線を出して、内容と分ける。 */
 export function Topbar({ crumbs, onMenu }: { crumbs: ReactNode; onMenu: () => void }) {
@@ -22,6 +23,7 @@ export function Topbar({ crumbs, onMenu }: { crumbs: ReactNode; onMenu: () => vo
         <Menu className="size-5" />
       </button>
       <div className="min-w-0 flex-1 truncate text-sm text-ink-3">{crumbs}</div>
+      <NotificationBell />
     </header>
   );
 }

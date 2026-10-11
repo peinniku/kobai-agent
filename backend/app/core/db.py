@@ -20,6 +20,9 @@ def get_engine() -> AsyncEngine:
 
 @cache
 def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
+    from app.notify.hook import install
+
+    install()  # 出来事を書いたら通知も作る（docs/m6_operations.md §3）
     return async_sessionmaker(get_engine(), expire_on_commit=False)
 
 

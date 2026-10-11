@@ -223,7 +223,8 @@ async def submit(db: AsyncSession, case: Case, user: User) -> Application:
     case.status = "pending_approval"
     db.add(CaseEvent(case_id=case.id, actor_id=user.id, type="application.submitted",
                      data={"version": v.number, "amount": ev.decision_amount,
-                           "route": [s["tier"] for s in app.route]}))  # fmt: skip
+                           "route": [s["tier"] for s in app.route],
+                           "approver": app.route[0]["approver_id"] if app.route else None}))  # fmt: skip
     await db.flush()
     return app
 
@@ -245,7 +246,8 @@ async def approve(db: AsyncSession, case: Case, user: User, comment: str | None)
     if app.step + 1 < len(app.route):
         app.step += 1
         db.add(CaseEvent(case_id=case.id, actor_id=user.id, type="approval.step_approved",
-                         data={"tier": tier, "next": app.route[app.step]["tier"]}))  # fmt: skip
+                         data={"tier": tier, "next": app.route[app.step]["tier"],
+                               "next_approver": app.route[app.step]["approver_id"]}))  # fmt: skip
     else:
         app.status = "approved"
         case.status = "approved"
@@ -283,9 +285,11 @@ async def withdraw(db: AsyncSession, case: Case, user: User) -> Application:
     app = await application_of(db, case)
     if app is None or app.status != "pending":
         raise AppError("承認待ちの申請書ではありません")
+    waiting = current_approver(app)
     app.status, app.step = "drafting", 0
     case.status = "drafting"
-    db.add(CaseEvent(case_id=case.id, actor_id=user.id, type="application.withdrawn", data={}))
+    db.add(CaseEvent(case_id=case.id, actor_id=user.id, type="application.withdrawn",
+                     data={"approver": waiting}))  # fmt: skip
     await db.flush()
     return app
 

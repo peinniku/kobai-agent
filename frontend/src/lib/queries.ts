@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { api, unwrap } from "@/api/client";
+import { isLive } from "@/lib/live";
 
 /** 画面で使う問い合わせ。キーと取得方法をここに集めておく。 */
 export const q = {
@@ -42,8 +43,8 @@ export const q = {
       queryKey: ["case", caseNo, "quotes"],
       queryFn: async () =>
         unwrap(await api.GET("/api/cases/{case_no}/quotes", { params: { path: { case_no: caseNo } } })),
-      // 読み取り中の原本があるあいだだけ、短い間隔で問い合わせる
-      refetchInterval: (query) => (query.state.data?.some((r) => r.status === "reading") ? 1500 : false),
+      // 読み取りの完了は SSE（quote.read）で届く。つながっていないあいだだけ、読み取り中は短い間隔で問い合わせる
+      refetchInterval: (query) => (!isLive() && query.state.data?.some((r) => r.status === "reading") ? 1500 : false),
     }),
   extraction: (caseNo: string, key: string) =>
     queryOptions({
@@ -54,7 +55,7 @@ export const q = {
             params: { path: { case_no: caseNo, key } },
           }),
         ),
-      refetchInterval: (query) => (query.state.data?.status === "reading" ? 1500 : false),
+      refetchInterval: (query) => (!isLive() && query.state.data?.status === "reading" ? 1500 : false),
     }),
   documentView: (id: number) =>
     queryOptions({

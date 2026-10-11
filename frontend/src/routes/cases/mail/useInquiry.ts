@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api, type Schemas, unwrap } from "@/api/client";
+import { isLive } from "@/lib/live";
 
 export type InquiryState = Schemas["InquiryStateOut"];
 export type Inquiry = Schemas["InquiryOut"];
@@ -13,8 +14,8 @@ export function useInquiry(caseNo: string, active: boolean) {
     queryKey: ["case", caseNo, "inquiries"],
     queryFn: async () => unwrap(await api.GET("/api/cases/{case_no}/inquiries", { params: { path: { case_no: caseNo } } })),
     enabled: active,
-    // 回答を待っているあいだは、補った結果がすぐ見えるよう軽く問い合わせる
-    refetchInterval: (q) => (q.state.data?.inquiries.some((i) => i.status === "sent") ? 4000 : false),
+    // 補った結果は SSE で知る。つながっていないあいだだけ、回答待ちなら軽く問い合わせる
+    refetchInterval: (q) => (!isLive() && q.state.data?.inquiries.some((i) => i.status === "sent") ? 4000 : false),
   });
   const [drafts, setDrafts] = useState<InquiryDraft[] | null>(null);
   const [error, setError] = useState<string | null>(null);

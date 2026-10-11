@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -13,12 +16,25 @@ from app.modules.cases.router import router as cases_router
 from app.modules.ingest.router import router as ingest_router
 from app.modules.mail.router import router as mail_router
 from app.modules.masters.router import router as masters_router
+from app.modules.notify.router import router as notify_router
 from app.modules.system.router import router as system_router
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # 出来事を画面へ届ける LISTEN（テストでは張らない。配信は dispatch を直接呼んで確かめる）
+    from app.notify.broker import broker
+
+    if get_settings().env != "test":
+        broker.start()
+    yield
+    await broker.stop()
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
+        lifespan=lifespan,
         title="購買稟議アシスタント API",
         version=__version__,
         docs_url="/api/docs",
@@ -39,6 +55,7 @@ def create_app() -> FastAPI:
         ingest_router,
         application_router,
         mail_router,
+        notify_router,
         admin_router,
         system_router,
     ):

@@ -160,6 +160,10 @@ async def read(
         ext.output_tokens = sum(x.response.usage.output_tokens for x in out.attempts)
         ext.cost_jpy, ext.latency_ms = out.cost_jpy, out.latency_ms
         q.status, q.supplier_code = "review", out.draft.supplier_code
+    sup = await db.get(Supplier, q.supplier_code) if q.supplier_code else None
+    db.add(CaseEvent(case_id=case.id, actor_id=None, type="quote.read",
+                     data={"quote": key, "ok": ext.error is None,
+                           "supplier_name": sup.name if sup else None}))  # fmt: skip
     await db.flush()
     return ext
 

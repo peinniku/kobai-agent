@@ -1,7 +1,11 @@
 import { useRouterState } from "@tanstack/react-router";
 import { Dialog } from "radix-ui";
 import { type ReactNode, useEffect, useState } from "react";
+import { Toaster } from "sonner";
+import { useAuth } from "@/lib/auth";
 import { cx } from "@/lib/cx";
+import { useLiveStream } from "@/lib/live";
+import { useNoticeToast } from "./Notifications";
 import { useCrumbsValue } from "./crumbs";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
@@ -26,6 +30,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   // キーボードで開閉したときは動かさない（何度も押す操作に動きは邪魔）
   const [instant, setInstant] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const { user } = useAuth();
+  const onNotice = useNoticeToast();
+  useLiveStream(user?.id ?? null, onNotice);
 
   const toggle = (viaKeyboard = false) => {
     setInstant(viaKeyboard);
@@ -52,6 +59,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-frame">
+      {/* トーストは上に出す（下には案件の操作バーがあるので重ねない） */}
+      <Toaster position="top-right" offset={{ top: 68, right: 24 }} mobileOffset={{ top: 12, left: 12, right: 12 }} gap={8} visibleToasts={3} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-3 focus:py-2">
         本文へ移動
       </a>
