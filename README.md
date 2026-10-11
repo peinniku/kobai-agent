@@ -100,6 +100,7 @@ make api    # API（:8000）。マイグレーションとシードも行う
 make web    # 画面（:5173）
 make sim    # 仕入先シミュレータ（:8100、画面は /simulator）
 make demo-mail-reset  # メールのデモ（見積依頼・照会）を最初からやり直す
+(cd frontend && npm run e2e)  # スマホで決裁を最後まで通す（承認待ちが 1 件あるとき）
 make test   # テスト
 make lint   # 静的検査
 ```

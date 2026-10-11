@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes } from "react";
 import { cx } from "@/lib/cx";
 
 type Variant = "primary" | "secondary" | "ghost";
-type Size = "sm" | "md";
+type Size = "sm" | "md" | "touch";
 
 const VARIANT: Record<Variant, string> = {
   primary: "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(20_24_36/0.12)] hover:bg-accent-hover disabled:bg-sunken disabled:text-ink-3 disabled:shadow-none",
@@ -13,6 +13,8 @@ const VARIANT: Record<Variant, string> = {
 const SIZE: Record<Size, string> = {
   sm: "h-7 px-2.5 text-xs gap-1.5 rounded-md",
   md: "h-9 px-3.5 text-sm gap-2 rounded-md",
+  // スマホでは指で押しやすい高さ（44px）、広い画面ではいつもの高さ
+  touch: "h-[44px] px-4 text-base gap-2 rounded-lg sm:h-9 sm:px-3.5 sm:text-sm sm:rounded-md",
 };
 
 export function Button({
