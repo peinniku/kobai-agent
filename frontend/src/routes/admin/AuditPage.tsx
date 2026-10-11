@@ -192,6 +192,7 @@ const JUDGE_KIND: Record<string, { label: string; tone: string }> = {
   acknowledged: { label: "指摘を確認済みに", tone: "bg-warn-soft text-warn-ink" },
   undone: { label: "補った値を取消", tone: "bg-sunken text-ink-2" },
   correction: { label: "管理者の是正", tone: "bg-fail-soft text-fail-ink" },
+  master: { label: "マスタの変更", tone: "bg-info-soft text-info-ink" },
 };
 
 function Judgments() {
@@ -231,9 +232,16 @@ function Judgments() {
                   <span className={cx("inline-flex h-5 items-center rounded-full px-2 text-2xs font-medium", k.tone)}>{k.label}</span>
                   <span className="num">{formatDateTime(j.at)}</span>
                   {j.by && <span>{j.by}</span>}
-                  <Link to="/cases/$caseNo" params={{ caseNo: j.case_no }} className="min-w-0 truncate hover:text-accent-ink hover:underline">
-                    <span className="font-mono">{j.case_no}</span> {j.case_title}
-                  </Link>
+                  {/^REQ-\d{4}-\d{4}$/.test(j.case_no) ? (
+                    <Link to="/cases/$caseNo" params={{ caseNo: j.case_no }} className="min-w-0 truncate hover:text-accent-ink hover:underline">
+                      <span className="font-mono">{j.case_no}</span> {j.case_title}
+                    </Link>
+                  ) : (
+                    <span className="min-w-0 truncate">
+                      {j.case_title}
+                      {j.case_no !== "—" && <span className="font-mono">・判定が変わった案件 {j.case_no}</span>}
+                    </span>
+                  )}
                 </div>
                 <p className="mt-1 text-sm font-medium text-ink">{j.label}</p>
                 {j.text && <p className="mt-0.5 text-sm leading-6 text-ink-2">「{j.text}」</p>}

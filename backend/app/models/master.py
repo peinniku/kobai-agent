@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
+from typing import Any
 
-from sqlalchemy import Column, ForeignKey, String, Table, UniqueConstraint
+from sqlalchemy import Column, ForeignKey, String, Table, UniqueConstraint, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -92,3 +94,20 @@ class ApprovalTier(Base):
     max_amount: Mapped[int | None]
     title: Mapped[str]
     approver_id: Mapped[int] = mapped_column(ForeignKey("app_user.id"))
+
+
+class MasterChange(Base):
+    """マスタの変更の記録（docs/m6_operations.md §7）。誰が・いつ・何を・なぜ。監査に出す。"""
+
+    __tablename__ = "master_change"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))  # supplier / product / budget
+    key: Mapped[str] = mapped_column(String(64))  # 仕入先コード・品目コード・予算科目
+    field: Mapped[str] = mapped_column(String(32))
+    before: Mapped[Any] = mapped_column(JSONB, nullable=True)
+    after: Mapped[Any] = mapped_column(JSONB, nullable=True)
+    reason: Mapped[str]
+    user_id: Mapped[int] = mapped_column(ForeignKey("app_user.id"))
+    at: Mapped[datetime] = mapped_column(server_default=func.now())
+    affected: Mapped[list[str]] = mapped_column(JSONB, default=list)  # 判定が変わった案件

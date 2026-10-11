@@ -41,7 +41,7 @@ from app.models import (
     Supplier,
     User,
 )
-from app.modules.cases.evaluation import build_input, safe_evaluate
+from app.modules.cases.evaluation import build_input, evaluation_out, safe_evaluate
 
 SEED = 20261011
 
@@ -285,5 +285,7 @@ async def seed_background(
                 data={"tier": step["tier"], "amount": ev.decision_amount, "quote": rec} if last
                 else {"tier": step["tier"], "next": route[n + 1]["tier"]},
             ))  # fmt: skip
+        await session.flush()
+        app.snapshot = (await evaluation_out(session, case, d(day))).model_dump(mode="json")
     await session.flush()
     return len(SPECS)

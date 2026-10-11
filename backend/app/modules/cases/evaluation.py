@@ -373,13 +373,12 @@ async def judge_date_for(db: AsyncSession, case: Case) -> date:
     return approved_at.astimezone(clock.TOKYO).date() if approved_at else clock.today()
 
 
-@router.get("/{case_no}/evaluation", response_model=CaseEvaluationOut)
-async def case_evaluation(case_no: str, db: Db, user: CurrentUser) -> CaseEvaluationOut:
-    case = await db.scalar(visible_cases(user).where(Case.case_no == case_no))
-    if case is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "案件が見つかりません")
+async def evaluation_out(
+    db: AsyncSession, case: Case, judge_date: date | None = None
+) -> CaseEvaluationOut:
+    """画面に出す判定（判定日を省くと、決裁済みは決裁した日・それ以外は今日）。"""
     c, rows = await build_input(db, case)
-    ev = safe_evaluate(c, await judge_date_for(db, case))
+    ev = safe_evaluate(c, judge_date or await judge_date_for(db, case))
     tier_rows = {
         t.tier: (t.title, name)
         for t, name in (
@@ -398,6 +397,21 @@ async def case_evaluation(case_no: str, db: Db, user: CurrentUser) -> CaseEvalua
             if isinstance(p, dict) and p.get("origin") == "inquiry"
         ]  # fmt: skip
     return out
+
+
+@router.get("/{case_no}/evaluation", response_model=CaseEvaluationOut)
+async def case_evaluation(case_no: str, db: Db, user: CurrentUser) -> CaseEvaluationOut:
+    case = await db.scalar(visible_cases(user).where(Case.case_no == case_no))
+    if case is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "案件が見つかりません")
+    if case.status == "approved":
+        # 決裁済みは、決裁した時点の判定を見せる（後でマスタを直しても変わらない）
+        from app.models import Application
+
+        snap = await db.scalar(select(Application.snapshot).where(Application.case_id == case.id))
+        if snap:
+            return CaseEvaluationOut.model_validate(snap)
+    return await evaluation_out(db, case)
 
 
 class CheckTally(BaseModel):

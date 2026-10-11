@@ -87,6 +87,17 @@ export const q = {
       queryFn: async () =>
         unwrap(await api.GET("/api/suppliers/{code}", { params: { path: { code } } })),
     }),
+  categories: () =>
+    queryOptions({
+      queryKey: ["categories"],
+      queryFn: async () => unwrap(await api.GET("/api/categories")),
+      staleTime: 5 * 60_000,
+    }),
+  products: () =>
+    queryOptions({
+      queryKey: ["products"],
+      queryFn: async () => unwrap(await api.GET("/api/products")),
+    }),
   budgets: () =>
     queryOptions({
       queryKey: ["budgets"],

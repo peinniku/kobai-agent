@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 
-from app.admin import corrections, system
+from app.admin import corrections, masters, system
 from app.core import clock
 from app.core.config import get_settings
 from app.ingest.service import load_case, read_in_background
@@ -18,6 +18,7 @@ from app.models import (
     Case,
     CaseEvent,
     LlmCall,
+    MasterChange,
     User,
 )
 from app.modules.auth.deps import AdminUser, Db
@@ -215,6 +216,17 @@ async def audit_judgments(db: Db, _: AdminUser, days: int = 90) -> list[Judgment
             out.append(JudgmentOut(at=e.at, case_no=c.case_no, case_title=c.title, by=u.name if u else None,
                                    kind="correction", label=str(d.get("label", e.type)),
                                    text=str(d.get("reason", ""))))  # fmt: skip
+    for m, name in (
+        await db.execute(
+            select(MasterChange, User.name).join(User, User.id == MasterChange.user_id)
+            .where(MasterChange.at >= since)
+        )
+    ).all():  # fmt: skip
+        out.append(JudgmentOut(
+            at=m.at, case_no=", ".join(m.affected or []) or "—", case_title=f"マスタ：{m.kind} {m.key}",
+            by=name, kind="master", label=f"{FIELD_LABEL.get(m.field, m.field)}を変えた（{m.before} → {m.after}）",
+            text=m.reason,
+        ))  # fmt: skip
     return sorted(out, key=lambda j: j.at, reverse=True)
 
 
@@ -358,3 +370,92 @@ async def system_check(db: Db, _: AdminUser) -> dict[str, int]:
     got = await system.check_once(db)
     await db.commit()
     return got
+
+
+# ---- マスタの編集（§7） ------------------------------------------------------------------
+
+
+class MasterIn(BaseModel):
+    kind: Literal["supplier", "product", "budget"]
+    key: str
+    changes: dict[str, Any]
+    reason: str = ""
+
+
+class DiffOut(BaseModel):
+    field: str
+    label: str
+    text: str
+
+
+class ImpactOut(BaseModel):
+    case_no: str
+    title: str
+    lines: list[str]
+
+
+class MasterPreviewOut(BaseModel):
+    diffs: list[DiffOut]
+    impacts: list[ImpactOut]
+
+
+class MasterChangeOut(BaseModel):
+    at: datetime
+    kind: str
+    key: str
+    label: str
+    before: Any
+    after: Any
+    reason: str
+    by: str
+    affected: list[str]
+
+
+def _preview_out(ds: list[masters.Diff], imp: list[masters.Impact]) -> MasterPreviewOut:
+    return MasterPreviewOut(
+        diffs=[DiffOut(field=d.field, label=d.label, text=d.text) for d in ds],
+        impacts=[ImpactOut(case_no=i.case_no, title=i.title, lines=i.lines) for i in imp],
+    )
+
+
+@router.post("/masters/preview", response_model=MasterPreviewOut)
+async def master_preview(body: MasterIn, db: Db, _: AdminUser) -> MasterPreviewOut:
+    """保存の前に：何が変わり、進行中のどの案件の判定が変わるか（データは変えない）。"""
+    try:
+        ds = await masters.diffs(db, body.kind, body.key, body.changes)
+        imp = await masters.impact(db, body.kind, body.key, ds)
+    except masters.MasterError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from e
+    await db.rollback()
+    return _preview_out(ds, imp)
+
+
+@router.post("/masters/apply", response_model=MasterPreviewOut)
+async def master_apply(body: MasterIn, db: Db, admin: AdminUser) -> MasterPreviewOut:
+    try:
+        ds, imp = await masters.apply(db, body.kind, body.key, body.changes, body.reason, admin)
+    except masters.MasterError as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e)) from e
+    await db.commit()
+    return _preview_out(ds, imp)
+
+
+FIELD_LABEL = {"status": "取引状態", "contact_name": "担当者", "contact_email": "メール",
+               "categories": "取扱品類", "standard_unit_price": "標準単価", "annual_amount": "年間予算"}  # fmt: skip
+
+
+@router.get("/masters/history", response_model=list[MasterChangeOut])
+async def master_history(
+    db: Db, _: AdminUser, kind: str | None = None, key: str | None = None
+) -> list[MasterChangeOut]:
+    stmt = select(MasterChange, User.name).join(User, User.id == MasterChange.user_id)
+    if kind:
+        stmt = stmt.where(MasterChange.kind == kind)
+    if key:
+        stmt = stmt.where(MasterChange.key == key)
+    rows = (await db.execute(stmt.order_by(MasterChange.at.desc()).limit(200))).all()
+    return [
+        MasterChangeOut(at=m.at, kind=m.kind, key=m.key, label=FIELD_LABEL.get(m.field, m.field),
+                        before=m.before, after=m.after, reason=m.reason, by=name, affected=m.affected or [])
+        for m, name in rows
+    ]  # fmt: skip

@@ -1144,6 +1144,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/masters/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Master Preview
+         * @description 保存の前に：何が変わり、進行中のどの案件の判定が変わるか（データは変えない）。
+         */
+        post: operations["master_preview_api_admin_masters_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/masters/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Master Apply */
+        post: operations["master_apply_api_admin_masters_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/masters/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Master History */
+        get: operations["master_history_api_admin_masters_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1676,6 +1730,15 @@ export interface components {
             /** Accounts */
             accounts: components["schemas"]["DemoAccount"][];
         };
+        /** DiffOut */
+        DiffOut: {
+            /** Field */
+            field: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
+        };
         /** DocumentOut */
         DocumentOut: {
             /** Id */
@@ -1907,6 +1970,15 @@ export interface components {
             demo_anchor: string | null;
             /** Demo Shift Days */
             demo_shift_days: number | null;
+        };
+        /** ImpactOut */
+        ImpactOut: {
+            /** Case No */
+            case_no: string;
+            /** Title */
+            title: string;
+            /** Lines */
+            lines: string[];
         };
         /**
          * InquiredOut
@@ -2149,6 +2221,56 @@ export interface components {
             reply_to_id: number | null;
             /** At */
             at: string | null;
+        };
+        /** MasterChangeOut */
+        MasterChangeOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Kind */
+            kind: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Before */
+            before: unknown;
+            /** After */
+            after: unknown;
+            /** Reason */
+            reason: string;
+            /** By */
+            by: string;
+            /** Affected */
+            affected: string[];
+        };
+        /** MasterIn */
+        MasterIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "supplier" | "product" | "budget";
+            /** Key */
+            key: string;
+            /** Changes */
+            changes: {
+                [key: string]: unknown;
+            };
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /** MasterPreviewOut */
+        MasterPreviewOut: {
+            /** Diffs */
+            diffs: components["schemas"]["DiffOut"][];
+            /** Impacts */
+            impacts: components["schemas"]["ImpactOut"][];
         };
         /** MonthlyOut */
         MonthlyOut: {
@@ -4805,6 +4927,104 @@ export interface operations {
                     "application/json": {
                         [key: string]: number;
                     };
+                };
+            };
+        };
+    };
+    master_preview_api_admin_masters_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    master_apply_api_admin_masters_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    master_history_api_admin_masters_history_get: {
+        parameters: {
+            query?: {
+                kind?: string | null;
+                key?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

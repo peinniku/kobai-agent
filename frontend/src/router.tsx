@@ -18,6 +18,8 @@ import { DashboardPage } from "@/routes/DashboardPage";
 import { LoginPage } from "@/routes/LoginPage";
 import { BudgetsPage } from "@/routes/masters/BudgetsPage";
 import { SimulatorPage } from "@/routes/simulator/SimulatorPage";
+import { ProductsPage } from "@/routes/masters/ProductsPage";
+import { ApprovalTiersPage } from "@/routes/masters/ApprovalTiersPage";
 import { AuditPage } from "@/routes/admin/AuditPage";
 import { SystemPage } from "@/routes/admin/SystemPage";
 import { SupplierDetailPage } from "@/routes/masters/SupplierDetailPage";
@@ -78,6 +80,8 @@ const suppliers = page("suppliers", SuppliersPage);
 const supplierDetail = page("suppliers/$code", SupplierDetailPage);
 const budgets = page("budgets", BudgetsPage);
 const simulator = page("simulator", SimulatorPage);
+const products = page("products", ProductsPage);
+const approvalTiers = page("approval-tiers", ApprovalTiersPage);
 const adminUsers = createRoute({
   getParentRoute: () => app,
   path: "admin/users",
@@ -107,7 +111,7 @@ const adminSystem = createRoute({
 
 const routeTree = root.addChildren([
   login,
-  app.addChildren([dashboard, cases, caseDetail, quoteReview, application, suppliers, supplierDetail, budgets, simulator, adminUsers, adminAudit, adminSystem]),
+  app.addChildren([dashboard, cases, caseDetail, quoteReview, application, suppliers, supplierDetail, budgets, products, approvalTiers, simulator, adminUsers, adminAudit, adminSystem]),
 ]);
 
 export const router = createRouter({

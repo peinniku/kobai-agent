@@ -3093,6 +3093,173 @@
         ]
       }
     },
+    "/api/admin/masters/preview": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Master Preview",
+        "description": "保存の前に：何が変わり、進行中のどの案件の判定が変わるか（データは変えない）。",
+        "operationId": "master_preview_api_admin_masters_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/masters/apply": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Master Apply",
+        "operationId": "master_apply_api_admin_masters_apply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MasterPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/masters/history": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Master History",
+        "operationId": "master_history_api_admin_masters_history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MasterChangeOut"
+                  },
+                  "title": "Response Master History Api Admin Masters History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "tags": [
@@ -4631,6 +4798,29 @@
         "title": "DemoAccountsOut",
         "description": "デモ用アカウント。公開デモでは共通パスワードも画面に出す（架空データのみのため）。"
       },
+      "DiffOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "label",
+          "text"
+        ],
+        "title": "DiffOut"
+      },
       "DocumentOut": {
         "properties": {
           "id": {
@@ -5310,6 +5500,32 @@
           "demo_shift_days"
         ],
         "title": "HealthOut"
+      },
+      "ImpactOut": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no",
+          "title",
+          "lines"
+        ],
+        "title": "ImpactOut"
       },
       "InquiredOut": {
         "properties": {
@@ -6000,6 +6216,119 @@
           "at"
         ],
         "title": "MailOut"
+      },
+      "MasterChangeOut": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "before": {
+            "title": "Before"
+          },
+          "after": {
+            "title": "After"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "by": {
+            "type": "string",
+            "title": "By"
+          },
+          "affected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "kind",
+          "key",
+          "label",
+          "before",
+          "after",
+          "reason",
+          "by",
+          "affected"
+        ],
+        "title": "MasterChangeOut"
+      },
+      "MasterIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "supplier",
+              "product",
+              "budget"
+            ],
+            "title": "Kind"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "changes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Changes"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "key",
+          "changes"
+        ],
+        "title": "MasterIn"
+      },
+      "MasterPreviewOut": {
+        "properties": {
+          "diffs": {
+            "items": {
+              "$ref": "#/components/schemas/DiffOut"
+            },
+            "type": "array",
+            "title": "Diffs"
+          },
+          "impacts": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactOut"
+            },
+            "type": "array",
+            "title": "Impacts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "diffs",
+          "impacts"
+        ],
+        "title": "MasterPreviewOut"
       },
       "MonthlyOut": {
         "properties": {

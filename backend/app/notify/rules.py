@@ -86,6 +86,10 @@ def notes_for(type_: str, data: dict[str, Any], actor_id: int | None, c: CaseFac
             to(c.requester_id, "done", f"依頼が承認されました：{c.title}")
         case "application.withdrawn":
             to(data.get("approver"), "info", f"承認待ちだった申請が取り下げられました：{c.title}")
+        case "master.changed":
+            lines = list(data.get("lines") or [])
+            to(buyer, "info", f"マスタの変更で判定が変わりました：{lines[0] if lines else c.title}"
+               + (f" ほか {len(lines) - 1} 件" if len(lines) > 1 else ""))  # fmt: skip
         case t if t.startswith("admin."):
             to(
                 buyer,

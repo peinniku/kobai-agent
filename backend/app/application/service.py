@@ -252,6 +252,9 @@ async def approve(db: AsyncSession, case: Case, user: User, comment: str | None)
         app.status = "approved"
         case.status = "approved"
         _, ev = await evaluation_for(db, case)
+        from app.modules.cases.evaluation import evaluation_out
+
+        app.snapshot = (await evaluation_out(db, case, today())).model_dump(mode="json")
         db.add(CaseEvent(case_id=case.id, actor_id=user.id, type="approval.approved",
                          data={"tier": tier, "amount": ev.decision_amount, "quote": app.quote_key}))  # fmt: skip
     await db.flush()

@@ -31,6 +31,8 @@ class Application(Base):
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
     step: Mapped[int] = mapped_column(default=0)  # いま何段目か（0 から）
+    # 決裁した時点の判定（CaseEvaluationOut）。決裁済みの案件はこれを見せる（マスタを直しても変わらない）
+    snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
