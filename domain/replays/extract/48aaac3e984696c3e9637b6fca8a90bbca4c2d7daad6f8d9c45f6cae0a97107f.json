@@ -1,0 +1,162 @@
+{
+  "key": "48aaac3e984696c3e9637b6fca8a90bbca4c2d7daad6f8d9c45f6cae0a97107f",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:17+00:00",
+  "meta": {
+    "file": "Q-9104-01.jpg",
+    "quote": "Q-9104-01",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 2109,
+    "output_tokens": 1034
+  },
+  "latency_ms": 4135,
+  "cost_jpy": 0.4827,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ミナト電機商事株式会社",
+      "quote": "ミナト電機商事株式会社",
+      "where": ""
+    },
+    "quote_no": {
+      "found": true,
+      "value": "MD-2609-061",
+      "quote": "MD-2609-061",
+      "where": ""
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": ""
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "2026年10月25日",
+      "where": ""
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": ""
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価(税抜)",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "トナーカートリッジ 黒 純正",
+          "quote": "トナーカートリッジ 黒 純正",
+          "where": ""
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": ""
+        },
+        "unit": {
+          "found": true,
+          "value": "本",
+          "quote": "本",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "13200",
+          "quote": "13,200",
+          "where": ""
+        },
+        "amount": {
+          "found": true,
+          "value": "264000",
+          "quote": "264,000",
+          "where": ""
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "264000",
+      "quote": "264,000",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-09",
+        "quote": "2026年10月9日",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月9日 貴社着",
+        "quote": "2026年10月9日 貴社着",
+        "where": ""
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "genuine",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "トナーカートリッジ 黒 純正",
+          "quote": "トナーカートリッジ 黒 純正",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

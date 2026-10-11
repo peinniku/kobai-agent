@@ -47,6 +47,7 @@ IssueKind = Literal[
     "option_link",  # 必須条件を満たすオプションが見つからない
     "unreadable",  # 必要な値が読めない
     "tax_conflict",  # 税込と読んだが、原本には別に消費税の行がある
+    "quantity",  # 依頼の数量の行がない（別の依頼の見積かもしれない）
 ]
 
 # 総調達コストと判定に効く項目。ここに問題があれば上位モデルでやり直し、確定の前に人が見る
@@ -326,6 +327,7 @@ def build_draft(
     request_unit: str,
     requirement_ids: list[str],
     suppliers: Sequence[SupplierLike],
+    request_quantity: int | None = None,
 ) -> QuoteDraft:
     r = _Reader(document_text)
     d = QuoteDraft()
@@ -390,6 +392,20 @@ def build_draft(
     d.stated_subtotal = r.number(raw.get("stated_subtotal"), "stated_subtotal")
     d.discount = r.number(raw.get("discount"), "discount") or 0
     d.min_order_qty = r.number(raw.get("min_order_qty"), "min_order_qty")
+    # 別の依頼の見積が紛れていないか：依頼の数量の行がなく、最小発注数量のせいでもないなら人に確かめてもらう
+    qtys = [li.quantity for li in d.lines if li.quantity is not None]
+    if (
+        request_quantity
+        and qtys
+        and request_quantity not in qtys
+        and not (
+            d.min_order_qty and d.min_order_qty >= request_quantity and d.min_order_qty in qtys
+        )
+        and not any(i.field.startswith("lines[") and i.kind == "unit" for i in r.issues)
+    ):
+        r.issue("lines", "quantity",
+                f"依頼の数量（{request_quantity}）の行がありません（見積は {'・'.join(map(str, qtys))}）。"
+                "別の依頼の見積でないか確かめてください")  # fmt: skip
 
     d.shipping = _shipping(r, raw.get("shipping") or {})
     d.delivery = _delivery(r, raw.get("delivery") or {}, ref=d.issued_on)

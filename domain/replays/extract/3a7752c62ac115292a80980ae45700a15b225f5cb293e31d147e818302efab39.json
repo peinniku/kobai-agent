@@ -1,0 +1,167 @@
+{
+  "key": "3a7752c62ac115292a80980ae45700a15b225f5cb293e31d147e818302efab39",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:23+00:00",
+  "meta": {
+    "file": "Q-9105-01.pdf",
+    "quote": "Q-9105-01",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1433,
+    "output_tokens": 1183
+  },
+  "latency_ms": 3442,
+  "cost_jpy": 0.5081,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "協和オフィス家具株式会社",
+      "quote": "協和オフィス家具株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "KK-260826-04",
+      "quote": "KK-260826-04",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-08-26",
+      "quote": "2026年8月26日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "オフィスチェア 可動肘付",
+          "quote": "オフィスチェア 可動肘付",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "脚",
+          "quote": "脚",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "32000",
+          "quote": "32,000",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "320000",
+          "quote": "320,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "320000",
+      "quote": "320,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "p1 L20"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-16",
+        "quote": "2026年10月16日 貴社着",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "納期 2026年10月16日 貴社着",
+        "quote": "納期 2026年10月16日 貴社着",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "armrest",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "オフィスチェア 可動肘付",
+          "quote": "オフィスチェア 可動肘付",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "オフィスチェア（有効期限切れの見積）",
+        "where": "p1 L9"
+      }
+    ]
+  }
+}

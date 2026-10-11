@@ -1,0 +1,53 @@
+case_no: REQ-2026-9108
+incident: I-08
+title: 段ボール箱（小計の誤記がある見積）
+department: D-PC
+requester: sugimoto
+buyer: mizuno
+created_on: 2026-09-24
+status: comparing
+request:
+  product: P-3001
+  category: PKG
+  quantity: 2000
+  unit: 枚
+  desired_date: 2026-10-20
+  delivery_location: 静岡工場 出荷場
+  budget_account: 包装材料費
+  budget_amount: 240000
+  estimated_unit_price: 110
+  requirements:
+    - {id: k5, text: K5 ライナー}
+  priorities: []
+quotes:
+  - id: Q-9108-01
+    supplier: SUP-106
+    format: csv_sjis
+    channel: upload
+    quote_no: TP-26-0926
+    issued_on: 2026-09-26
+    valid_until: 2026-10-26
+    lines:
+      - {description: "段ボール箱 A式 120サイズ K5", unit_price: 98, quantity: 2000, amount: 196000}
+    stated_subtotal: 186000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-09}
+    requirements: {k5: base}
+  - id: Q-9108-02
+    supplier: SUP-107
+    format: mail_body
+    channel: mail
+    quote_no: SR-0926-05
+    issued_on: 2026-09-26
+    valid_until: 2026-10-26
+    lines:
+      - {description: "A式段ボール 3辺計120cm K5", unit_price: 102, quantity: 2000, amount: 204000}
+    stated_subtotal: 204000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-08}
+    requirements: {k5: base}
+detect:
+  checks:
+    - {quote: Q-9108-01, rule: R-B9, result: [warn]}
+  totals: {Q-9108-01: 196000}
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

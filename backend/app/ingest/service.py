@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import mimetypes
 import re
@@ -56,6 +57,17 @@ async def _next_key(db: AsyncSession, case: Case) -> str:
     while (key := f"Q-{case.case_no[-4:]}-{n:02d}") in keys:
         n += 1
     return key
+
+
+async def duplicate_of(db: AsyncSession, case: Case, data: bytes) -> str | None:
+    """同じ案件に、同じ中身の原本がすでに入っていれば、その見積の鍵（取り消したものは数えない）。"""
+    sha = hashlib.sha256(data).hexdigest()
+    return await db.scalar(
+        select(CaseQuote.key)
+        .join(QuoteDocument, QuoteDocument.id == CaseQuote.document_id)
+        .where(CaseQuote.case_id == case.id, CaseQuote.status != "cancelled",
+               QuoteDocument.sha256 == sha)
+    )  # fmt: skip
 
 
 async def receive(
@@ -148,6 +160,10 @@ async def read(
     except LLMError as e:
         log.exception("見積の読み取りに失敗 %s", key)
         _to_manual(q, ext, f"自動で読み取れませんでした（{e}）。原本を見ながら入力してください")
+    except Exception:
+        # 想定外の失敗でも「読み取り中」のまま止めない（人の入力に回す）
+        log.exception("見積の読み取りで想定外の失敗 %s", key)
+        _to_manual(q, ext, "自動で読み取れませんでした。原本を見ながら入力してください")
     else:
         a = out.chosen
         doc.format = out.view.format

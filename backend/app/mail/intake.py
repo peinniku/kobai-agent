@@ -141,6 +141,12 @@ async def intake(
         await rfq.mark_answered(db, case, supplier_code, mail, declined=True)
     if case is not None and kind == "quote":
         files = atts or [("メール本文.eml", raw)]
+        # 同じ原本がすでに入っていれば読み取りに回さない（同じ見積を 2 社に数えない）
+        files = [(n, d) for n, d in files if not await ingest.duplicate_of(db, case, d)]
+        if not files:
+            mail.status = "noted"
+            await db.flush()
+            return out
         quotes = await ingest.receive(db, case, files, user=None, source="mail")
         mail.attachments = [
             {"filename": n, "size": len(d), "quote": q.key}

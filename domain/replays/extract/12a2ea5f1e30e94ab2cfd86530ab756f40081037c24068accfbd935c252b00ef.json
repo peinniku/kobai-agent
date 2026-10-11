@@ -1,0 +1,162 @@
+{
+  "key": "12a2ea5f1e30e94ab2cfd86530ab756f40081037c24068accfbd935c252b00ef",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:46+00:00",
+  "meta": {
+    "file": "Q-9108-02.eml",
+    "quote": "Q-9108-02",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1568,
+    "output_tokens": 1124
+  },
+  "latency_ms": 2937,
+  "cost_jpy": 0.4921,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "サンライズ梱包資材株式会社",
+      "quote": "サンライズ梱包資材株式会社",
+      "where": "L26"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "SR-0926-05",
+      "quote": "SR-0926-05",
+      "where": "L11"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-26",
+      "quote": "Sat, 26 Sep 2026 10:12:00 +0900",
+      "where": "H:Date"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-26",
+      "quote": "2026年10月26日",
+      "where": "L18"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "L14"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "税抜",
+      "where": "L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "A式段ボール 3辺計120cm K5",
+          "quote": "A式段ボール 3辺計120cm K5",
+          "where": "L12"
+        },
+        "quantity": {
+          "found": true,
+          "value": "2000",
+          "quote": "2,000",
+          "where": "L13"
+        },
+        "unit": {
+          "found": true,
+          "value": "枚",
+          "quote": "枚",
+          "where": "L13"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "102",
+          "quote": "102",
+          "where": "L14"
+        },
+        "amount": {
+          "found": true,
+          "value": "204000",
+          "quote": "204,000",
+          "where": "L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "L20"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-08",
+        "quote": "2026年10月8日",
+        "where": "L16"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月8日 貴社着",
+        "quote": "2026年10月8日 貴社着",
+        "where": "L16"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "k5",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "A式段ボール 3辺計120cm K5",
+          "quote": "A式段ボール 3辺計120cm K5",
+          "where": "L12"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

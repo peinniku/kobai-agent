@@ -1,0 +1,162 @@
+{
+  "key": "9e24b77d5ae3a5a2103bd5c3b57a7a30957b2bdb641a5c12e68ce499b99c40e5",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:02+00:00",
+  "meta": {
+    "file": "Q-9102-01.eml",
+    "quote": "Q-9102-01",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1443,
+    "output_tokens": 1100
+  },
+  "latency_ms": 3069,
+  "cost_jpy": 0.4774,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "Global Tech Supply G.K.",
+      "quote": "Global Tech Supply G.K.",
+      "where": "H:Subject"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "GTS-QT-26-1201",
+      "quote": "GTS-QT-26-1201",
+      "where": "L5"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "Sep 25, 2026",
+      "where": "L6"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "Oct 25, 2026",
+      "where": "L13"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "JPY",
+      "where": "L9"
+    },
+    "tax_basis": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "11-inch tablet",
+          "quote": "11-inch tablet",
+          "where": "L8"
+        },
+        "quantity": {
+          "found": true,
+          "value": "5",
+          "quote": "5",
+          "where": "L9"
+        },
+        "unit": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "64000",
+          "quote": "JPY 64,000",
+          "where": "L9"
+        },
+        "amount": {
+          "found": true,
+          "value": "320000",
+          "quote": "JPY 320,000",
+          "where": "L9"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "320000",
+      "quote": "JPY 320,000",
+      "where": "L11"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "included",
+        "quote": "Shipping: included",
+        "where": "L17"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-14",
+        "quote": "Oct 14, 2026",
+        "where": "L12"
+      },
+      "evidence": {
+        "found": true,
+        "value": "Delivered by Oct 14, 2026",
+        "quote": "Delivered by Oct 14, 2026",
+        "where": "L12"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "unsatisfiable",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "Warranty: 1 year manufacturer warranty only. Extended warranty is not available for this model.",
+          "quote": "Warranty: 1 year manufacturer warranty only. Extended warranty is not available for this model.",
+          "where": "L16"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

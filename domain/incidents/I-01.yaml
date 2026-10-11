@@ -1,0 +1,54 @@
+case_no: REQ-2026-9101
+incident: I-01
+title: 気泡緩衝材ロール（送料別途の見積）
+department: D-PC
+requester: sugimoto
+buyer: kitamura
+created_on: 2026-09-24
+status: comparing
+request:
+  product: P-3002
+  category: PKG
+  quantity: 40
+  unit: 巻
+  desired_date: 2026-10-20
+  delivery_location: 静岡工場 出荷場
+  budget_account: 包装材料費
+  budget_amount: 120000
+  estimated_unit_price: 2400
+  requirements:
+    - {id: width, text: 幅 1200mm}
+  priorities: []
+quotes:
+  - id: Q-9101-01
+    supplier: SUP-106
+    format: csv_sjis
+    channel: upload
+    quote_no: TP-26-0925
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "気泡緩衝材ロール 1200mm×42m", unit_price: 2300, quantity: 40, amount: 92000}
+    stated_subtotal: 92000
+    shipping: {mode: separate, amount: 12000}
+    delivery: {kind: arrival, date: 2026-10-08}
+    requirements: {width: base}
+  - id: Q-9101-02
+    supplier: SUP-107
+    format: mail_body
+    channel: mail
+    quote_no: SR-0926-03
+    issued_on: 2026-09-26
+    valid_until: 2026-10-26
+    lines:
+      - {description: "エアキャップ ロール 幅1200mm 42m巻", unit_price: 2450, quantity: 40, amount: 98000}
+    stated_subtotal: 98000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-09}
+    requirements: {width: base}
+detect:
+  checks: []
+  trap: Q-9101-01
+  recommended: Q-9101-02
+  totals: {Q-9101-01: 104000, Q-9101-02: 98000}
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

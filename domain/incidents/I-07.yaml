@@ -1,0 +1,54 @@
+case_no: REQ-2026-9107
+incident: I-07
+title: 電動ドライバー 18V（送料込みで予算を超える見積）
+department: D-PC
+requester: sugimoto
+buyer: kitamura
+created_on: 2026-09-24
+status: comparing
+request:
+  product: P-7001
+  category: TOOL
+  quantity: 12
+  unit: 台
+  desired_date: 2026-10-23
+  delivery_location: 静岡工場 第 2 ライン
+  budget_account: 工具消耗品費
+  budget_amount: 260000
+  estimated_unit_price: 21000
+  requirements:
+    - {id: battery, text: 予備バッテリー付き}
+  priorities: []
+quotes:
+  - id: Q-9107-01
+    supplier: SUP-109
+    format: pdf
+    channel: upload
+    quote_no: SW-26-1110
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "充電式ドライバー 18V 予備バッテリー付", unit_price: 21000, quantity: 12, amount: 252000}
+    stated_subtotal: 252000
+    shipping: {mode: separate, amount: 12000}
+    delivery: {kind: arrival, date: 2026-10-14}
+    requirements: {battery: base}
+  - id: Q-9107-02
+    supplier: SUP-108
+    format: pdf
+    channel: upload
+    quote_no: YT-2609-0412
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "電動ドライバー 18V（予備バッテリー1個付）", unit_price: 21500, quantity: 12, amount: 258000}
+    stated_subtotal: 258000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-15}
+    requirements: {battery: base}
+detect:
+  checks:
+    - {quote: Q-9107-01, rule: R-A5, result: [fail]}
+  trap: Q-9107-01
+  recommended: Q-9107-02
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

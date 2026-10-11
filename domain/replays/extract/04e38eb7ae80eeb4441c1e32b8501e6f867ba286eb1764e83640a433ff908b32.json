@@ -1,0 +1,167 @@
+{
+  "key": "04e38eb7ae80eeb4441c1e32b8501e6f867ba286eb1764e83640a433ff908b32",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:43+00:00",
+  "meta": {
+    "file": "Q-9108-01.csv",
+    "quote": "Q-9108-01",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1333,
+    "output_tokens": 1142
+  },
+  "latency_ms": 3229,
+  "cost_jpy": 0.4882,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "東邦パッケージ株式会社",
+      "quote": "東邦パッケージ株式会社",
+      "where": "R6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "TP-26-0926",
+      "quote": "TP-26-0926",
+      "where": "R2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-26",
+      "quote": "2026/09/26",
+      "where": "R3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-26",
+      "quote": "2026年10月26日",
+      "where": "R4"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "",
+      "where": ""
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "小計",
+      "where": "R13"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "段ボール箱 A式 120サイズ K5",
+          "quote": "段ボール箱 A式 120サイズ K5",
+          "where": "R11"
+        },
+        "quantity": {
+          "found": true,
+          "value": "2000",
+          "quote": "2000",
+          "where": "R11"
+        },
+        "unit": {
+          "found": true,
+          "value": "枚",
+          "quote": "枚",
+          "where": "R11"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "98",
+          "quote": "98",
+          "where": "R11"
+        },
+        "amount": {
+          "found": true,
+          "value": "196000",
+          "quote": "196000",
+          "where": "R11"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "186000",
+      "quote": "186000",
+      "where": "R13"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "R16"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-09",
+        "quote": "2026年10月9日 貴社着",
+        "where": "R11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月9日 貴社着",
+        "quote": "2026年10月9日 貴社着",
+        "where": "R11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "k5",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "段ボール箱 A式 120サイズ K5",
+          "quote": "段ボール箱 A式 120サイズ K5",
+          "where": "R11"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "段ボール箱（小計の誤記がある見積）",
+        "where": "R7"
+      }
+    ]
+  }
+}

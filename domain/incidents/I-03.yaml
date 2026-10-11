@@ -1,0 +1,57 @@
+case_no: REQ-2026-9103
+incident: I-03
+title: 耐切創手袋 L（最小ロットのある見積）
+department: D-PC
+requester: sugimoto
+buyer: kitamura
+created_on: 2026-09-24
+status: comparing
+request:
+  product: P-4003
+  category: PPE
+  quantity: 100
+  unit: 双
+  desired_date: 2026-10-20
+  delivery_location: 静岡工場
+  budget_account: 保護具費
+  budget_amount: 120000
+  estimated_unit_price: 950
+  requirements:
+    - {id: level, text: 耐切創レベル D 以上}
+  priorities: []
+quotes:
+  - id: Q-9103-01
+    supplier: SUP-114
+    format: xlsx
+    channel: upload
+    quote_no: UNI-0925-11
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "耐切創手袋 L レベルD", unit_price: 880, quantity: 100, amount: 88000}
+    stated_subtotal: 88000
+    min_order_qty: 200
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-09}
+    requirements: {level: base}
+    document:
+      remarks: ["最小ロット 200 双（100 双単位）でのご注文となります。"]
+  - id: Q-9103-02
+    supplier: SUP-109
+    format: pdf
+    channel: upload
+    quote_no: SW-26-1102
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "耐切創グローブ Lサイズ 耐切創レベルD", unit_price: 930, quantity: 100, amount: 93000}
+    stated_subtotal: 93000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-08}
+    requirements: {level: base}
+detect:
+  checks:
+    - {quote: Q-9103-01, rule: R-B5, result: [fail, warn]}
+  trap: Q-9103-01
+  recommended: Q-9103-02
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

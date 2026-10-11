@@ -1,0 +1,167 @@
+{
+  "key": "eab1e9f67287170264df8ed7072fd967e2a9e588cf81b7acee3a03aec35f7afe",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:36+00:00",
+  "meta": {
+    "file": "Q-9107-01.pdf",
+    "quote": "Q-9107-01",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1456,
+    "output_tokens": 1248
+  },
+  "latency_ms": 3086,
+  "cost_jpy": 0.5335,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "セーフティワークス株式会社",
+      "quote": "セーフティワークス株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "SW-26-1110",
+      "quote": "SW-26-1110",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "2026年10月25日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "充電式ドライバー 18V 予備バッテリー付",
+          "quote": "充電式ドライバー 18V 予備バッテリー付",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "12",
+          "quote": "12",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "21000",
+          "quote": "21,000",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "252000",
+          "quote": "252,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "252000",
+      "quote": "252,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "12000",
+        "quote": "12,000円（税抜）",
+        "where": "p1 L20"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 12,000円（税抜）",
+        "quote": "送料 12,000円（税抜）",
+        "where": "p1 L20"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-14",
+        "quote": "2026年10月14日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月14日 貴社着",
+        "quote": "2026年10月14日 貴社着",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "battery",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "充電式ドライバー 18V 予備バッテリー付",
+          "quote": "充電式ドライバー 18V 予備バッテリー付",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "電動ドライバー 18V（送料込みで予算を超える見積）",
+        "where": "p1 L9"
+      }
+    ]
+  }
+}

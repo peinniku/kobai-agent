@@ -1,0 +1,167 @@
+{
+  "key": "2a07b02084f5947315034dc2c1faff2407b52e5e100a0eebb2d9ddbd24f5ebf6",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:20+00:00",
+  "meta": {
+    "file": "Q-9104-02.pdf",
+    "quote": "Q-9104-02",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1439,
+    "output_tokens": 1179
+  },
+  "latency_ms": 3230,
+  "cost_jpy": 0.5069,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "新星 OA サービス株式会社",
+      "quote": "新星 OA サービス株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "SS-26-0925-2",
+      "quote": "SS-26-0925-2",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "2026年10月25日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "純正トナーカートリッジ（ブラック）",
+          "quote": "純正トナーカートリッジ（ブラック）",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "本",
+          "quote": "本",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "14300",
+          "quote": "14,300",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "286000",
+          "quote": "286,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "286000",
+      "quote": "286,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "p1 L20"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-08",
+        "quote": "2026年10月8日 貴社着",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月8日 貴社着",
+        "quote": "2026年10月8日 貴社着",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "genuine",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "純正トナーカートリッジ（ブラック）",
+          "quote": "純正トナーカートリッジ（ブラック）",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "トナーカートリッジ（納期遵守率の低い取引先）",
+        "where": "p1 L9"
+      }
+    ]
+  }
+}

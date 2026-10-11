@@ -1,0 +1,162 @@
+{
+  "key": "05cd38cb1fba3d070f68256bd41d8bbc8b89497dd77d765a0946c0a4f747fd77",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:30+00:00",
+  "meta": {
+    "file": "Q-9106-01.xlsx",
+    "quote": "Q-9106-01",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1708,
+    "output_tokens": 1175
+  },
+  "latency_ms": 3063,
+  "cost_jpy": 0.5175,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "アオバ情報システム株式会社",
+      "quote": "アオバ情報システム株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "AIS-Q26-0440",
+      "quote": "AIS-Q26-0440",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "2026年9月29日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "2026年10月29日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "302,500",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24型ワイド液晶モニター",
+          "quote": "24型ワイド液晶モニター",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "27500",
+          "quote": "27,500",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "275000",
+          "quote": "275,000",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "275000",
+      "quote": "275,000",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "御見積書!A22"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-14",
+        "quote": "2026年10月14日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月14日 貴社着",
+        "quote": "2026年10月14日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "size",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24型ワイド液晶モニター",
+          "quote": "24型ワイド液晶モニター",
+          "where": "御見積書!B16"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

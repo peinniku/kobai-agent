@@ -1,0 +1,162 @@
+{
+  "key": "330c74e3aba3f169ea34558f8af20b56310d20ef5d50eeded39a10994499d65e",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:14:49+00:00",
+  "meta": {
+    "file": "Q-9109-01.pdf",
+    "quote": "Q-9109-01",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1431,
+    "output_tokens": 1144
+  },
+  "latency_ms": 3424,
+  "cost_jpy": 0.4934,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "山城ツール商会",
+      "quote": "山城ツール商会",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "YT-2609-0420",
+      "quote": "YT-2609-0420",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "2026年10月25日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ウエス 綿100% 10kg",
+          "quote": "ウエス 綿100% 10kg",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "箱",
+          "quote": "箱",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "3600",
+          "quote": "3,600",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "72000",
+          "quote": "72,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "72000",
+      "quote": "72,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "p1 L20"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-15",
+        "quote": "2026年10月15日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月15日 出荷",
+        "quote": "2026年10月15日 出荷",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "cotton",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "ウエス 綿100% 10kg",
+          "quote": "ウエス 綿100% 10kg",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

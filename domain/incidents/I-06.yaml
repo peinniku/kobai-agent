@@ -1,0 +1,56 @@
+case_no: REQ-2026-9106
+incident: I-06
+title: 24 インチモニター（同じ部門の分割）
+department: D-AC
+requester: inoue
+buyer: mizuno
+created_on: 2026-09-28
+status: comparing
+request:
+  product: P-1002
+  category: IT-PER
+  quantity: 10
+  unit: 台
+  desired_date: 2026-10-23
+  delivery_location: 本社 2F 経理課
+  budget_account: 情報機器費
+  budget_amount: 300000
+  estimated_unit_price: 28000
+  requirements:
+    - {id: size, text: 24 インチ}
+  priorities: []
+quotes:
+  - id: Q-9106-01
+    supplier: SUP-101
+    format: xlsx
+    channel: upload
+    quote_no: AIS-Q26-0440
+    issued_on: 2026-09-29
+    valid_until: 2026-10-29
+    lines:
+      - {description: "24型ワイド液晶モニター", unit_price: 27500, quantity: 10, amount: 275000}
+    stated_subtotal: 275000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-14}
+    requirements: {size: base}
+  - id: Q-9106-02
+    supplier: SUP-102
+    format: pdf
+    channel: upload
+    quote_no: TL-260929-07
+    issued_on: 2026-09-29
+    valid_until: 2026-10-29
+    lines:
+      - {description: "24インチ液晶ディスプレイ", unit_price: 28200, quantity: 10, amount: 282000}
+    stated_subtotal: 282000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-15}
+    requirements: {size: base}
+related:
+  - {case_no: REQ-2026-9160, department: D-AC, category: IT-PER, created_on: 2026-09-14, amount: 290000}
+detect:
+  checks:
+    - {rule: R-A4, result: [warn, fail]}
+  recommended: Q-9106-01
+  tier: T2
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

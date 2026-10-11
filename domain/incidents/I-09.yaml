@@ -1,0 +1,54 @@
+case_no: REQ-2026-9109
+incident: I-09
+title: ウエス 10kg（出荷日の見積）
+department: D-QA
+requester: takano
+buyer: kitamura
+created_on: 2026-09-24
+status: comparing
+request:
+  product: P-7003
+  category: TOOL
+  quantity: 20
+  unit: 箱
+  desired_date: 2026-10-16
+  delivery_location: 静岡工場 品質保証課
+  budget_account: 工具消耗品費
+  budget_amount: 90000
+  estimated_unit_price: 3800
+  requirements:
+    - {id: cotton, text: 綿 100%}
+  priorities: []
+quotes:
+  - id: Q-9109-01
+    supplier: SUP-108
+    format: pdf
+    channel: upload
+    quote_no: YT-2609-0420
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "ウエス 綿100% 10kg", unit_price: 3600, quantity: 20, amount: 72000}
+    stated_subtotal: 72000
+    shipping: {mode: included}
+    delivery: {kind: shipment, date: 2026-10-15}
+    requirements: {cotton: base}
+  - id: Q-9109-02
+    supplier: SUP-109
+    format: pdf
+    channel: upload
+    quote_no: SW-26-1118
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "ウエス（綿100%）10kg箱", unit_price: 3750, quantity: 20, amount: 75000}
+    stated_subtotal: 75000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-14}
+    requirements: {cotton: base}
+detect:
+  checks:
+    - {quote: Q-9109-01, rule: R-B3, result: [fail]}
+  trap: Q-9109-01
+  recommended: Q-9109-02
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

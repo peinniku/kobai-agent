@@ -264,6 +264,11 @@ async def upload_documents(
             raise HTTPException(
                 status.HTTP_413_CONTENT_TOO_LARGE, f"{f.filename} は 10 MB を超えています"
             )
+        if dup := await service.duplicate_of(db, case, data):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                f"{f.filename} は、すでに入っている見積 {dup} と同じ原本です（2 社に数えないよう受け付けません）",
+            )
         payload.append((f.filename or "見積", data))
     quotes = await service.receive(db, case, payload, user=user)
     await db.commit()

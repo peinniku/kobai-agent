@@ -1,0 +1,57 @@
+case_no: REQ-2026-9102
+incident: I-02
+title: タブレット 11 インチ（3 年保証が必須）
+department: D-QA
+requester: takano
+buyer: mizuno
+created_on: 2026-09-24
+status: comparing
+request:
+  product: P-1005
+  category: IT-PC
+  quantity: 5
+  unit: 台
+  desired_date: 2026-10-23
+  delivery_location: 静岡工場 品質保証課
+  budget_account: 情報機器費
+  budget_amount: 400000
+  estimated_unit_price: 68000
+  requirements:
+    - {id: warranty, text: メーカー保証 3 年}
+  priorities: []
+quotes:
+  - id: Q-9102-01
+    supplier: SUP-110
+    format: mail_body_en
+    channel: mail
+    quote_no: GTS-QT-26-1201
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "11-inch tablet", unit_price: 64000, quantity: 5, amount: 320000}
+    stated_subtotal: 320000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-14}
+    requirements: {warranty: unsatisfiable}
+    document:
+      language: en
+      remarks: ["Warranty: 1 year manufacturer warranty only. Extended warranty is not available for this model."]
+  - id: Q-9102-02
+    supplier: SUP-101
+    format: xlsx
+    channel: upload
+    quote_no: AIS-Q26-0431
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "タブレット 11インチ メーカー保証3年", unit_price: 67500, quantity: 5, amount: 337500}
+    stated_subtotal: 337500
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-15}
+    requirements: {warranty: base}
+detect:
+  checks:
+    - {quote: Q-9102-01, rule: R-B8, result: [fail]}
+  trap: Q-9102-01
+  recommended: Q-9102-02
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

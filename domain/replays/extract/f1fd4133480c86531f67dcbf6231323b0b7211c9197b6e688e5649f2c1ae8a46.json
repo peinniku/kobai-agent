@@ -1,0 +1,162 @@
+{
+  "key": "f1fd4133480c86531f67dcbf6231323b0b7211c9197b6e688e5649f2c1ae8a46",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:13:56+00:00",
+  "meta": {
+    "file": "Q-9101-01.csv",
+    "quote": "Q-9101-01",
+    "kind": "incident"
+  },
+  "usage": {
+    "input_tokens": 1344,
+    "output_tokens": 1160
+  },
+  "latency_ms": 3425,
+  "cost_jpy": 0.4955,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "東邦パッケージ株式会社",
+      "quote": "東邦パッケージ株式会社",
+      "where": "R6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "TP-26-0925",
+      "quote": "TP-26-0925",
+      "where": "R2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026/09/25",
+      "where": "R3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "2026年10月25日",
+      "where": "R4"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "R16"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "税抜",
+      "where": "R16"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "気泡緩衝材ロール 1200mm×42m",
+          "quote": "気泡緩衝材ロール 1200mm×42m",
+          "where": "R11"
+        },
+        "quantity": {
+          "found": true,
+          "value": "40",
+          "quote": "40",
+          "where": "R11"
+        },
+        "unit": {
+          "found": true,
+          "value": "巻",
+          "quote": "巻",
+          "where": "R11"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "2300",
+          "quote": "2300",
+          "where": "R11"
+        },
+        "amount": {
+          "found": true,
+          "value": "92000",
+          "quote": "92000",
+          "where": "R11"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "92000",
+      "quote": "92000",
+      "where": "R13"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "12000",
+        "quote": "12000",
+        "where": "R16"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 12,000円（税抜）",
+        "quote": "送料 12,000円（税抜）",
+        "where": "R16"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-08",
+        "quote": "2026年10月8日 貴社着",
+        "where": "R11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月8日 貴社着",
+        "quote": "2026年10月8日 貴社着",
+        "where": "R11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "width",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "気泡緩衝材ロール 1200mm×42m",
+          "quote": "気泡緩衝材ロール 1200mm×42m",
+          "where": "R11"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

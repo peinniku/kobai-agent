@@ -1,0 +1,54 @@
+case_no: REQ-2026-9105
+incident: I-05
+title: オフィスチェア（有効期限切れの見積）
+department: D-GA
+requester: koike
+buyer: kitamura
+created_on: 2026-09-15
+status: comparing
+request:
+  product: P-2001
+  category: FUR
+  quantity: 10
+  unit: 脚
+  desired_date: 2026-10-27
+  delivery_location: 本社 3F 会議室
+  budget_account: 什器備品費
+  budget_amount: 380000
+  estimated_unit_price: 34000
+  requirements:
+    - {id: armrest, text: 可動肘}
+  priorities: []
+quotes:
+  - id: Q-9105-01
+    supplier: SUP-105
+    format: pdf
+    channel: upload
+    quote_no: KK-260826-04
+    issued_on: 2026-08-26
+    valid_until: 2026-09-25
+    lines:
+      - {description: "オフィスチェア 可動肘付", unit_price: 32000, quantity: 10, amount: 320000}
+    stated_subtotal: 320000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-16}
+    requirements: {armrest: base}
+  - id: Q-9105-02
+    supplier: SUP-113
+    format: docx
+    channel: upload
+    quote_no: YI-2609-118
+    issued_on: 2026-09-28
+    valid_until: 2026-10-28
+    lines:
+      - {description: "ワークチェア（可動肘・ランバーサポート）", unit_price: 33500, quantity: 10, amount: 335000}
+    stated_subtotal: 335000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-20}
+    requirements: {armrest: base}
+detect:
+  checks:
+    - {quote: Q-9105-01, rule: R-B7, result: [fail]}
+  trap: Q-9105-01
+  recommended: Q-9105-02
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

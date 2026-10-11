@@ -115,6 +115,7 @@ async def extract_quote(
             request_unit=request.unit,
             requirement_ids=[r.id for r in request.requirements],
             suppliers=suppliers,
+            request_quantity=request.quantity,
         )
 
     first = await llm.generate(base, mode=mode, record=record)

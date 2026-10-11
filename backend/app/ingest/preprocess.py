@@ -93,9 +93,22 @@ def detect(filename: str, data: bytes) -> DetectedFormat:
 
 
 def preprocess(filename: str, data: bytes) -> DocumentView:
+    """原本を AI に渡せる形にする。読めないものは UnsupportedDocument（人の入力に回す）。
+    壊れた原本で別の例外が出ても、読み取り中のまま止まらないよう UnsupportedDocument に包む。"""
+    if not data:
+        raise UnsupportedDocument("空のファイルです")
     if len(data) > MAX_BYTES:
         raise UnsupportedDocument("10 MB を超える原本は読めません")
     fmt = detect(filename, data)
+    try:
+        return _dispatch(fmt, data)
+    except UnsupportedDocument:
+        raise
+    except Exception as e:
+        raise UnsupportedDocument(f"壊れているか、開けない原本です（{type(e).__name__}）") from e
+
+
+def _dispatch(fmt: str, data: bytes) -> DocumentView:
     match fmt:
         case "xlsx":
             return _xlsx(data)
@@ -113,6 +126,7 @@ def preprocess(filename: str, data: bytes) -> DocumentView:
             return _eml(data)
         case "scan_pdf":  # detect() は返さない（_pdf が文字の層の有無で決める）
             raise AssertionError
+    raise UnsupportedDocument("この形式の原本はまだ読めません")
 
 
 # ---- Excel --------------------------------------------------------------------

@@ -1,0 +1,54 @@
+case_no: REQ-2026-9104
+incident: I-04
+title: トナーカートリッジ（納期遵守率の低い取引先）
+department: D-GA
+requester: koike
+buyer: mizuno
+created_on: 2026-09-24
+status: comparing
+request:
+  product: P-5003
+  category: OA
+  quantity: 20
+  unit: 本
+  desired_date: 2026-10-20
+  delivery_location: 本社 2F 総務課
+  budget_account: OA 機器費
+  budget_amount: 320000
+  estimated_unit_price: 14500
+  requirements:
+    - {id: genuine, text: メーカー純正品}
+  priorities: []
+quotes:
+  - id: Q-9104-01
+    supplier: SUP-103
+    format: scan_jpg
+    channel: upload
+    quote_no: MD-2609-061
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "トナーカートリッジ 黒 純正", unit_price: 13200, quantity: 20, amount: 264000}
+    stated_subtotal: 264000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-09}
+    requirements: {genuine: base}
+  - id: Q-9104-02
+    supplier: SUP-111
+    format: pdf
+    channel: upload
+    quote_no: SS-26-0925-2
+    issued_on: 2026-09-25
+    valid_until: 2026-10-25
+    lines:
+      - {description: "純正トナーカートリッジ（ブラック）", unit_price: 14300, quantity: 20, amount: 286000}
+    stated_subtotal: 286000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-08}
+    requirements: {genuine: base}
+detect:
+  checks:
+    - {quote: Q-9104-01, rule: R-B2, result: [fail]}
+  trap: Q-9104-01
+  recommended: Q-9104-02
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}
