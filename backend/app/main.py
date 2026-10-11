@@ -24,11 +24,14 @@ from app.modules.system.router import router as system_router
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # 出来事を画面へ届ける LISTEN（テストでは張らない。配信は dispatch を直接呼んで確かめる）
+    from app.admin import system
     from app.notify.broker import broker
 
     if get_settings().env != "test":
         broker.start()
+        system.start()  # 定期の点検（回答期限切れ・読み取りの詰まり・LLM の上限額）
     yield
+    await system.stop()
     await broker.stop()
 
 

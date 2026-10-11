@@ -66,6 +66,7 @@ class Rfq(Base):
     answer_mail_id: Mapped[int | None] = mapped_column(ForeignKey("mail_message.id"))
     answered_at: Mapped[datetime | None]
     declined: Mapped[bool] = mapped_column(default=False)
+    overdue_at: Mapped[datetime | None]  # 回答期限切れを知らせた時刻（同じ依頼は 1 回だけ）
 
 
 class Inquiry(Base):

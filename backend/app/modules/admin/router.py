@@ -7,7 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 
-from app.admin import corrections
+from app.admin import corrections, system
 from app.core import clock
 from app.core.config import get_settings
 from app.ingest.service import load_case, read_in_background
@@ -307,3 +307,54 @@ async def correct(
     for key in reread:
         background.add_task(read_in_background, case.case_no, key, get_settings())
     return CorrectionOptionOut(**opt.__dict__)
+
+
+# ---- システム状態（§6） ------------------------------------------------------------------
+
+
+class SystemItemOut(BaseModel):
+    label: str
+    value: str
+    level: str
+    case_no: str | None
+
+
+class SystemSectionOut(BaseModel):
+    key: str
+    title: str
+    level: str
+    items: list[SystemItemOut]
+    meter: tuple[float, float] | None
+
+
+class SystemOut(BaseModel):
+    checked_at: datetime
+    level: str  # 全体：ok / warn / error
+    problems: list[SystemItemOut]  # 確かめてほしいこと（上に出す）
+    sections: list[SystemSectionOut]
+
+
+@router.get("/system", response_model=SystemOut)
+async def system_status(db: Db, _: AdminUser) -> SystemOut:
+    sections = await system.status(db)
+    out = [
+        SystemSectionOut(key=s.key, title=s.title, level=s.level, meter=s.meter,
+                         items=[SystemItemOut(**i.__dict__) for i in s.items])
+        for s in sections
+    ]  # fmt: skip
+    problems = [i for s in out for i in s.items if i.level != "ok"]
+    levels = {s.level for s in out}
+    return SystemOut(
+        checked_at=clock.now(),
+        level="error" if "error" in levels else "warn" if "warn" in levels else "ok",
+        problems=problems,
+        sections=out,
+    )
+
+
+@router.post("/system/check", response_model=dict[str, int])
+async def system_check(db: Db, _: AdminUser) -> dict[str, int]:
+    """定期の点検をいま走らせる。"""
+    got = await system.check_once(db)
+    await db.commit()
+    return got

@@ -16,6 +16,7 @@ import { NextChip, nextStep } from "./cases/next";
 import { DecisionsPanel, KpiPanel, RequestsPanel } from "./home/RolePanels";
 import { TodayPanel } from "./home/TodayPanel";
 import { UnroutedMailPanel } from "./home/UnroutedMailPanel";
+import { ProblemsPanel, systemQuery } from "./admin/SystemPage";
 
 const STAGES = [
   { status: "received", label: "受付", icon: Inbox },
@@ -55,6 +56,7 @@ export function DashboardPage() {
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-5">
+            {role === "admin" && <AdminSystemSummary />}
             {role === "buyer" && <TodayPanel />}
             {role === "approver" && <ApprovalInbox />}
             {role !== "approver" && <CasesPanel />}
@@ -70,6 +72,13 @@ export function DashboardPage() {
       )}
     </div>
   );
+}
+
+/** 管理者：システムの確かめてほしいこと（なければ 1 行）。 */
+function AdminSystemSummary() {
+  const s = useQuery(systemQuery);
+  if (!s.data) return null;
+  return <ProblemsPanel s={s.data} compact />;
 }
 
 /** 進行中の案件（購買担当は自分の担当、管理者は全件）。工程ごとの件数と、次にやること。 */

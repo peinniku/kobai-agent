@@ -1107,6 +1107,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** System Status */
+        get: operations["system_status_api_admin_system_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/system/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * System Check
+         * @description 定期の点検をいま走らせる。
+         */
+        post: operations["system_check_api_admin_system_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -2652,6 +2689,47 @@ export interface components {
             /** Categories */
             categories: components["schemas"]["CategoryOut"][];
             evaluation: components["schemas"]["EvaluationOut"] | null;
+        };
+        /** SystemItemOut */
+        SystemItemOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+            /** Level */
+            level: string;
+            /** Case No */
+            case_no: string | null;
+        };
+        /** SystemOut */
+        SystemOut: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Level */
+            level: string;
+            /** Problems */
+            problems: components["schemas"]["SystemItemOut"][];
+            /** Sections */
+            sections: components["schemas"]["SystemSectionOut"][];
+        };
+        /** SystemSectionOut */
+        SystemSectionOut: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Level */
+            level: string;
+            /** Items */
+            items: components["schemas"]["SystemItemOut"][];
+            /** Meter */
+            meter: [
+                number,
+                number
+            ] | null;
         };
         /** TodoOut */
         TodoOut: {
@@ -4685,6 +4763,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    system_status_api_admin_system_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemOut"];
+                };
+            };
+        };
+    };
+    system_check_api_admin_system_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
                 };
             };
         };

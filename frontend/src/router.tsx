@@ -19,6 +19,7 @@ import { LoginPage } from "@/routes/LoginPage";
 import { BudgetsPage } from "@/routes/masters/BudgetsPage";
 import { SimulatorPage } from "@/routes/simulator/SimulatorPage";
 import { AuditPage } from "@/routes/admin/AuditPage";
+import { SystemPage } from "@/routes/admin/SystemPage";
 import { SupplierDetailPage } from "@/routes/masters/SupplierDetailPage";
 import { SuppliersPage } from "@/routes/masters/SuppliersPage";
 
@@ -95,9 +96,18 @@ const adminAudit = createRoute({
   component: AuditPage,
 });
 
+const adminSystem = createRoute({
+  getParentRoute: () => app,
+  path: "admin/system",
+  beforeLoad: ({ context }) => {
+    if (context.auth.user?.role !== "admin") throw redirect({ to: "/" });
+  },
+  component: SystemPage,
+});
+
 const routeTree = root.addChildren([
   login,
-  app.addChildren([dashboard, cases, caseDetail, quoteReview, application, suppliers, supplierDetail, budgets, simulator, adminUsers, adminAudit]),
+  app.addChildren([dashboard, cases, caseDetail, quoteReview, application, suppliers, supplierDetail, budgets, simulator, adminUsers, adminAudit, adminSystem]),
 ]);
 
 export const router = createRouter({

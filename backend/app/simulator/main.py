@@ -304,6 +304,11 @@ def _get(item_id: int) -> Item:
     return item
 
 
+@router.get("/health")
+async def health() -> dict[str, bool]:
+    return {"ok": True}
+
+
 @router.get("/state", response_model=StateOut)
 async def state() -> StateOut:
     return await _state()

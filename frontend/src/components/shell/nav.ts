@@ -1,4 +1,4 @@
-import { Building2, FileText, Home, type LucideIcon, ScrollText, Store, Users, Wallet } from "lucide-react";
+import { Activity, Building2, FileText, Home, type LucideIcon, ScrollText, Store, Users, Wallet } from "lucide-react";
 import type { Role } from "@/lib/auth";
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; roles?: Role[] };
@@ -26,6 +26,7 @@ export const NAV: NavGroup[] = [
   {
     label: "管理",
     items: [
+      { to: "/admin/system", label: "システム状態", icon: Activity, roles: ["admin"] },
       { to: "/admin/audit", label: "監査", icon: ScrollText, roles: ["admin"] },
       { to: "/admin/users", label: "アカウント", icon: Users, roles: ["admin"] },
     ],
