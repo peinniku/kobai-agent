@@ -2676,6 +2676,93 @@
         ]
       }
     },
+    "/api/work-time": {
+      "post": {
+        "tags": [
+          "work-time"
+        ],
+        "summary": "Record",
+        "operationId": "record_api_work_time_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/work-time": {
+      "get": {
+        "tags": [
+          "work-time"
+        ],
+        "summary": "Summary",
+        "operationId": "summary_api_admin_work_time_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 60,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkSummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users": {
       "get": {
         "tags": [
@@ -4418,6 +4505,47 @@
           "budget_amount"
         ],
         "title": "CaseSummaryOut"
+      },
+      "CaseWorkOut": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "user": {
+            "type": "string",
+            "title": "User"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "minutes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Minutes"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no",
+          "title",
+          "user",
+          "status",
+          "minutes",
+          "total"
+        ],
+        "title": "CaseWorkOut"
       },
       "CategoryOut": {
         "properties": {
@@ -8429,6 +8557,94 @@
           "created_at"
         ],
         "title": "VersionOut"
+      },
+      "WorkIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WorkItem"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "WorkIn"
+      },
+      "WorkItem": {
+        "properties": {
+          "case_no": {
+            "type": "string",
+            "title": "Case No"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "rfq",
+              "read",
+              "compare",
+              "write"
+            ],
+            "title": "Phase"
+          },
+          "seconds": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_no",
+          "phase",
+          "seconds"
+        ],
+        "title": "WorkItem"
+      },
+      "WorkSummaryOut": {
+        "properties": {
+          "phases": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Phases"
+          },
+          "as_is": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "As Is"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseWorkOut"
+            },
+            "type": "array",
+            "title": "Cases"
+          },
+          "median": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Median"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phases",
+          "as_is",
+          "cases",
+          "median"
+        ],
+        "title": "WorkSummaryOut"
       },
       "app__modules__application__router__RouteStepOut": {
         "properties": {

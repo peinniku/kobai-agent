@@ -26,6 +26,7 @@ import { HighlightProvider } from "./workspace/highlight";
 import { MailPane } from "./mail/MailPane";
 import { RfqCandidates } from "./mail/RfqCandidates";
 import { useRfq } from "./mail/useRfq";
+import { useWorkTimer } from "@/lib/worktime";
 import { useInquiry } from "./mail/useInquiry";
 import { InquiryResults } from "./mail/InquiryResults";
 import type { Composer } from "./mail/MailPane";
@@ -87,6 +88,9 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const comparing = ["comparing", "inquiring"].includes(detail.data?.status ?? "");
   const rfqMode = inRfq || (adding && comparing);
   const rfq = useRfq(caseNo, inRfq || comparing);
+  // 作業時間の実測：最後に操作した領域の工程に数える（領域の外なら、いまの段階の工程）
+  const stageNow = stageOf(detail.data?.status ?? "", session.app?.status);
+  useWorkTimer(caseNo, stageNow === 1 ? "rfq" : stageNow >= 3 ? "write" : "compare", user?.role === "buyer");
   const inq = useInquiry(caseNo, Boolean(detail.data) && !inRfq && ["comparing", "inquiring"].includes(detail.data?.status ?? ""));
   // スマホ：エージェントが書いている間・案を確かめる間は申請書を見せる
   const tab = session.running || session.proposal ? "application" : tabPicked;
@@ -254,7 +258,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
 
         <div className={cx("grid flex-1 items-start gap-5", hasPane && (wide ? "lg:grid-cols-[272px_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(400px,36%)]"))}>
           {/* 比較（広げたときは細い列に） */}
-          <div className={cx("min-w-0", hasPane && tab !== "compare" && "hidden lg:block")}>
+          <div data-work-phase={inRfq ? "rfq" : "compare"} className={cx("min-w-0", hasPane && tab !== "compare" && "hidden lg:block")}>
             {wide && ev.data ? (
               <div className="lg:sticky lg:top-16 lg:max-h-[calc(100dvh-13.75rem)] lg:overflow-y-auto lg:pr-1">
                 <button type="button" onClick={toggle} className="mb-2 inline-flex items-center gap-1 px-1 text-xs text-ink-2 hover:text-ink">
@@ -271,6 +275,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
           {/* 選定と申請書（右に固定） */}
           {hasPane && (
             <aside
+              data-work-phase={inRfq ? "rfq" : showMail ? "compare" : "write"}
               aria-label="選定と申請書"
               className={cx(
                 "min-w-0 overflow-hidden rounded-xl bg-panel shadow-card ring-1 ring-line lg:sticky lg:top-16 lg:h-[calc(100dvh-13.75rem)]",

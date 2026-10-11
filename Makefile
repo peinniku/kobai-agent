@@ -12,6 +12,9 @@ sim:           ## 仕入先シミュレータ（:8100、画面は /simulator）
 demo-mail-reset: ## メールのデモ（見積依頼・照会）を最初からやり直す
 	cd backend && uv run python -m app.seed.reset_mail
 
+measure-cases: ## 作業時間の実測に使う案件を作る（BUYER=kitamura SETS=2）
+	cd backend && uv run python -m app.seed.measure --buyer $${BUYER:-kitamura} --sets $${SETS:-2}
+
 web:           ## 画面をホットリロードで起動（:5173、/api は :8000 へ）
 	cd frontend && npm run dev
 

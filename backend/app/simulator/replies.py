@@ -79,7 +79,20 @@ def supplier_by_addr(addr: str) -> Supplier | None:
     return next((s for s in world().suppliers if s.contact.email.lower() == addr), None)
 
 
+@cache
+def measure_template(t: int) -> CaseFile | None:
+    """作業時間の実測用の型（domain/measure/T{t}.yaml）。"""
+    path = get_settings().domain_dir / "measure" / f"T{t}.yaml"
+    if not path.exists():
+        return None
+    return CaseFile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
 def case_of(case_no: str | None) -> CaseFile | None:
+    """基準案件か、実測用の案件（REQ-2026-77{型}{連番}）。"""
+    if case_no and (m := re.fullmatch(r"REQ-2026-77(\d)\d", case_no)):
+        tpl = measure_template(int(m.group(1)))
+        return tpl.model_copy(update={"case_no": case_no}) if tpl else None
     return next((c for c in world().cases if c.case_no == case_no), None)
 
 

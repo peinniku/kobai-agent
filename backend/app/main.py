@@ -19,6 +19,7 @@ from app.modules.mail.router import router as mail_router
 from app.modules.masters.router import router as masters_router
 from app.modules.notify.router import router as notify_router
 from app.modules.system.router import router as system_router
+from app.modules.worktime.router import router as worktime_router
 
 
 @asynccontextmanager
@@ -61,6 +62,7 @@ def create_app() -> FastAPI:
         mail_router,
         notify_router,
         home_router,
+        worktime_router,
         admin_router,
         system_router,
     ):

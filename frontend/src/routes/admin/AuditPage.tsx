@@ -14,7 +14,7 @@ import { describeEvent } from "@/lib/events";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { q } from "@/lib/queries";
 
-type Tab = "events" | "judgments" | "llm";
+type Tab = "events" | "judgments" | "llm" | "work";
 type Ev = Schemas["AuditEventOut"];
 
 const KINDS = [
@@ -47,12 +47,14 @@ export function AuditPage() {
           { value: "events", label: "出来事" },
           { value: "judgments", label: "人の判断" },
           { value: "llm", label: "AI の呼び出し" },
+          { value: "work", label: "作業時間" },
         ]}
         className="mb-5"
       />
       {tab === "events" && <Events />}
       {tab === "judgments" && <Judgments />}
       {tab === "llm" && <LlmCalls />}
+      {tab === "work" && <WorkTime />}
     </div>
   );
 }
@@ -312,6 +314,76 @@ function LlmCalls() {
                   </td>
                   <td className="px-3 py-2 text-right text-xs text-ink-2">{(r.latency_ms / 1000).toFixed(1)} 秒</td>
                   <td className="px-5 py-2 text-right text-ink">{r.cost_jpy != null ? `${r.cost_jpy.toFixed(2)} 円` : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+const PHASES = ["rfq", "read", "compare", "write"] as const;
+
+/** 作業時間の実測（docs/m7_evaluation.md §5）：案件ごと・工程ごとの操作時間と、As-Is（主観）との比較。 */
+function WorkTime() {
+  const w = useQuery({
+    queryKey: ["admin", "work-time"],
+    queryFn: async () => unwrap(await api.GET("/api/admin/work-time")),
+  });
+  if (w.isPending) return <RowsSkeleton rows={4} />;
+  if (w.isError) return <ErrorState error={w.error} onRetry={() => w.refetch()} />;
+  const d = w.data;
+  const asIsTotal = Object.values(d.as_is).reduce((a, b) => a + b, 0);
+  return (
+    <Panel
+      title="作業時間"
+      meta="画面で操作していた時間（タブが前にあり、30 秒以内に操作があった時間）。待ち時間は含まない"
+      flush
+    >
+      {d.cases.length === 0 ? (
+        <div className="px-5 pb-5">
+          <EmptyState title="まだ測った案件はありません">make measure-cases で実測用の案件を作り、購買担当で依頼から提出まで進めると、ここに出ます。</EmptyState>
+        </div>
+      ) : (
+        <div className="overflow-x-auto border-t border-line">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="text-left text-xs text-ink-3">
+              <tr>
+                <th className="px-5 py-2.5 font-medium">案件</th>
+                {PHASES.map((p) => (
+                  <th key={p} className="px-3 py-2.5 text-right font-medium">{d.phases[p]}</th>
+                ))}
+                <th className="px-5 py-2.5 text-right font-medium">合計</th>
+              </tr>
+            </thead>
+            <tbody className="num">
+              <tr className="border-t border-line bg-panel-2 text-ink-2">
+                <td className="px-5 py-2 text-xs">As-Is（担当者の主観、1 件あたり）</td>
+                {PHASES.map((p) => (
+                  <td key={p} className="px-3 py-2 text-right">{d.as_is[p]} 分</td>
+                ))}
+                <td className="px-5 py-2 text-right">{asIsTotal} 分</td>
+              </tr>
+              <tr className="border-t border-line font-semibold text-ink">
+                <td className="px-5 py-2 text-xs">中央値（提出まで進んだ案件）</td>
+                {PHASES.map((p) => (
+                  <td key={p} className="px-3 py-2 text-right">{d.median[p]} 分</td>
+                ))}
+                <td className="px-5 py-2 text-right">{d.median.total} 分</td>
+              </tr>
+              {d.cases.map((c) => (
+                <tr key={`${c.case_no}-${c.user}`} className="border-t border-line">
+                  <td className="px-5 py-2">
+                    <Link to="/cases/$caseNo" params={{ caseNo: c.case_no }} aria-label={`${c.case_no}（${c.user}）`} className="hover:underline">
+                      <span className="font-mono text-xs">{c.case_no}</span> <span className="text-ink-2">{c.user}</span>
+                    </Link>
+                  </td>
+                  {PHASES.map((p) => (
+                    <td key={p} className="px-3 py-2 text-right text-ink-2">{c.minutes[p] ?? 0} 分</td>
+                  ))}
+                  <td className="px-5 py-2 text-right text-ink">{c.total} 分</td>
                 </tr>
               ))}
             </tbody>

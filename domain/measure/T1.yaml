@@ -1,0 +1,35 @@
+case_no: REQ-2026-7710
+title: PPC 用紙 A4（実測用）
+department: D-AC
+requester: inoue
+buyer: kitamura
+created_on: 2026-09-30
+status: received
+request:
+  product: P-6002
+  category: OFS
+  quantity: 20
+  unit: 箱
+  desired_date: 2026-10-20
+  delivery_location: 本社 2F 経理課
+  budget_account: 事務用品費
+  budget_amount: 65000
+  estimated_unit_price: 2700
+  requirements:
+    - {id: green, text: グリーン購入法適合品}
+  priorities: []
+quotes:
+  - id: Q-T1-01
+    supplier: SUP-115
+    format: xlsx
+    channel: mail
+    quote_no: MD-2610-T1
+    issued_on: 2026-10-01
+    valid_until: 2026-10-31
+    lines:
+      - {description: "PPC用紙 A4 5,000枚/箱 グリーン購入法適合", unit_price: 2580, quantity: 20, amount: 51600}
+    stated_subtotal: 51600
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-08}
+    requirements: {green: base}
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

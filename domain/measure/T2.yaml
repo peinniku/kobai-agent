@@ -1,0 +1,63 @@
+case_no: REQ-2026-7720
+title: USB-C ドッキングステーション（実測用）
+department: D-IS
+requester: harada
+buyer: kitamura
+created_on: 2026-09-30
+status: received
+request:
+  product: P-1003
+  category: IT-PER
+  quantity: 15
+  unit: 台
+  desired_date: 2026-10-23
+  delivery_location: 本社 4F 情報システム課
+  budget_account: 情報機器費
+  budget_amount: 320000
+  estimated_unit_price: 18000
+  requirements:
+    - {id: pd, text: USB PD 90W 給電}
+  priorities: []
+quotes:
+  - id: Q-T2-01
+    supplier: SUP-101
+    format: xlsx
+    channel: mail
+    quote_no: AIS-Q26-T2
+    issued_on: 2026-10-01
+    valid_until: 2026-10-31
+    lines:
+      - {description: "USB-Cドッキングステーション PD90W対応", unit_price: 17800, quantity: 15, amount: 267000}
+    stated_subtotal: 267000
+    shipping: {mode: included}
+    delivery: {kind: arrival, date: 2026-10-14}
+    requirements: {pd: base}
+  - id: Q-T2-02
+    supplier: SUP-102
+    format: pdf
+    channel: mail
+    quote_no: TL-2610-T2
+    issued_on: 2026-10-02
+    valid_until: 2026-11-02
+    lines:
+      - {description: "USB Type-C ドック 90W給電", unit_price: 16900, quantity: 15, amount: 253500}
+    stated_subtotal: 253500
+    shipping: {mode: separate, amount: 2200}
+    delivery: {kind: shipment, date: 2026-10-16}
+    requirements: {pd: base}
+  - id: Q-T2-03
+    supplier: SUP-110
+    format: mail_body_en
+    channel: mail
+    quote_no: GTS-QT-26-T2
+    issued_on: 2026-10-02
+    valid_until: 2026-10-16
+    lines:
+      - {description: "USB-C docking station (90W PD)", unit_price: 16500, quantity: 15, amount: 247500}
+    stated_subtotal: 247500
+    shipping: {mode: separate, amount: 4400}
+    delivery: {kind: arrival, date: 2026-10-21}
+    requirements: {pd: base}
+    document:
+      language: en
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

@@ -1014,6 +1014,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/work-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record */
+        post: operations["record_api_work_time_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/work-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_api_admin_work_time_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -1597,6 +1631,23 @@ export interface components {
             unit: string;
             /** Budget Amount */
             budget_amount: number;
+        };
+        /** CaseWorkOut */
+        CaseWorkOut: {
+            /** Case No */
+            case_no: string;
+            /** Title */
+            title: string;
+            /** User */
+            user: string;
+            /** Status */
+            status: string;
+            /** Minutes */
+            minutes: {
+                [key: string]: number;
+            };
+            /** Total */
+            total: number;
         };
         /** CategoryOut */
         CategoryOut: {
@@ -2978,6 +3029,40 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** WorkIn */
+        WorkIn: {
+            /** Items */
+            items: components["schemas"]["WorkItem"][];
+        };
+        /** WorkItem */
+        WorkItem: {
+            /** Case No */
+            case_no: string;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "rfq" | "read" | "compare" | "write";
+            /** Seconds */
+            seconds: number;
+        };
+        /** WorkSummaryOut */
+        WorkSummaryOut: {
+            /** Phases */
+            phases: {
+                [key: string]: string;
+            };
+            /** As Is */
+            as_is: {
+                [key: string]: number;
+            };
+            /** Cases */
+            cases: components["schemas"]["CaseWorkOut"][];
+            /** Median */
+            median: {
+                [key: string]: number;
+            };
         };
         /** RouteStepOut */
         app__modules__application__router__RouteStepOut: {
@@ -4701,6 +4786,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiOut"];
+                };
+            };
+        };
+    };
+    record_api_work_time_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_api_admin_work_time_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

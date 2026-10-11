@@ -1,0 +1,61 @@
+case_no: REQ-2026-7730
+title: 保護メガネ（実測用）
+department: D-QA
+requester: takano
+buyer: kitamura
+created_on: 2026-09-30
+status: received
+request:
+  product: P-4002
+  category: PPE
+  quantity: 150
+  unit: 個
+  desired_date: 2026-10-22
+  delivery_location: 静岡工場 品質保証課
+  budget_account: 保護具費
+  budget_amount: 200000
+  estimated_unit_price: 1200
+  requirements:
+    - {id: fog, text: 曇り止め加工}
+  priorities: []
+quotes:
+  - id: Q-T3-01
+    supplier: SUP-109
+    format: pdf
+    channel: mail
+    quote_no: SW-26-T3
+    issued_on: 2026-10-01
+    valid_until: 2026-10-31
+    lines:
+      - {description: "保護メガネ 曇り止め", unit_price: 1150, quantity: 150, amount: 172500}
+    stated_subtotal: 172500
+    shipping: {mode: included}
+    delivery: {kind: unspecified, text: 別途ご相談}
+    requirements: {fog: base}
+    document:
+      delivery_text: 納期：別途ご相談
+  - id: Q-T3-02
+    supplier: SUP-114
+    format: xlsx
+    channel: mail
+    quote_no: UNI-1001-T3
+    issued_on: 2026-10-01
+    valid_until: 2026-10-31
+    lines:
+      - {description: "保護メガネ（曇り止め加工）", unit_price: 1120, quantity: 150, amount: 168000}
+    stated_subtotal: 168000
+    shipping: {mode: unspecified}
+    delivery: {kind: arrival, date: 2026-10-09}
+    requirements: {fog: base}
+    document:
+      traps: ["送料の行そのものがない"]
+inquiry_scenarios:
+  default:
+    replies:
+      Q-T3-01:
+        text: 10月13日着でお届け可能です。
+        patch: {delivery: {kind: arrival, date: 2026-10-13}}
+      Q-T3-02:
+        text: 送料は5,500円（税抜）となります。
+        patch: {shipping: {mode: separate, amount: 5500}}
+expected: {judge_date: 2026-10-01, quotes: {}, case_findings: {}, recommendation: {}, tier: null}

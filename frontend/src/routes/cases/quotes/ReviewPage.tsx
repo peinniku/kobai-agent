@@ -9,6 +9,8 @@ import { type Verdict, VerdictGlyph } from "@/components/ui/Verdict";
 import { cx } from "@/lib/cx";
 import { formatDateLong, formatDateTime, formatNumber } from "@/lib/format";
 import { q } from "@/lib/queries";
+import { useAuth } from "@/lib/auth";
+import { useWorkTimer } from "@/lib/worktime";
 import { useQuoteActions } from "./actions";
 import { OriginalView } from "./OriginalView";
 import {
@@ -47,6 +49,8 @@ const num = (s: string) => {
 /** 見積 1 通の確認画面：原本（左）と読み取った値（右）を並べ、直して、確定する。 */
 export function ReviewPage() {
   const { caseNo, key } = useParams({ from: "/app/cases/$caseNo/quotes/$key" });
+  const { user: me } = useAuth();
+  useWorkTimer(caseNo, "read", me?.role === "buyer");
   useCrumbs(
     [
       <Link key="c" to="/cases" className="hover:text-ink">案件</Link>,

@@ -169,15 +169,20 @@ def score(world: World, case: CaseFile, q: Quote, d: QuoteDraft, res: DocResult)
     res.sources_verified = sum(1 for s in d.sources.values() if s.verified)
 
 
-async def run(args: argparse.Namespace) -> dict[str, Any]:
-    world = load_world()
+async def run(
+    args: argparse.Namespace, world: World | None = None, kind: str = "case"
+) -> dict[str, Any]:
+    """world を渡すと、その案件の見積だけを読む（生成した評価データなど。異常系の原本は含めない）。"""
+    own = world is not None
+    world = world or load_world()
     base = get_settings()
     settings = Settings(
         **{**base.model_dump(), "llm_model_extract": args.model or base.llm_model_extract}
     )
     sup = [SupplierRef(s.code, s.name, s.name_en) for s in world.suppliers]
-    jobs = [(c, q, "case") for c in world.cases for q in c.quotes]
-    jobs += [(world.case(f.case), f.quote, "anomaly") for f in world.fixtures]
+    jobs = [(c, q, kind) for c in world.cases for q in c.quotes]
+    if not own:
+        jobs += [(world.case(f.case), f.quote, "anomaly") for f in world.fixtures]
     if args.only:
         jobs = [j for j in jobs if j[1].id in args.only.split(",")]
     results: list[DocResult] = []
@@ -240,7 +245,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         mark = "✓" if res.key_all_correct else ("△" if res.wrong_but_flagged else "×")
         print(f"{mark} {q.id:10} {q.format:13} {res.correct}/{res.fields}  {res.latency_ms / 1000:5.1f}s  "
               f"¥{res.cost_jpy:.3f}{'  ↑' if res.escalated else ''}  {', '.join(res.wrong)}{'  ERR ' + res.error if res.error else ''}")  # fmt: skip
-        if args.mode != "replay" and not args.oracle:
+        if args.mode != "replay" and not args.oracle and not res.error:
             await asyncio.sleep(args.pause)
 
     # 抽出 → 判定まで通したときの、基準案件の判定・推薦

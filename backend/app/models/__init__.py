@@ -21,7 +21,7 @@ from app.models.master import (
     SupplierEvaluation,
     supplier_category,
 )
-from app.models.notification import Notification
+from app.models.notification import Notification, WorkTime
 from app.models.org import AppMeta, AuthSession, Department, Role, User
 from app.models.purchasing import Case, CaseEvent, CaseQuote, CaseRequirement, PurchaseOrder
 
@@ -56,5 +56,6 @@ __all__ = [
     "SupplierEvaluation",
     "User",
     "UserPreset",
+    "WorkTime",
     "supplier_category",
 ]
