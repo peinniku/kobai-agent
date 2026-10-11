@@ -1,0 +1,183 @@
+{
+  "key": "aeae42525b8c509d1df2cbc8280c6914b904df8e59667e7bb77b3f458609378e",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:32:50+00:00",
+  "meta": {
+    "file": "Q-8012-02.pdf",
+    "quote": "Q-8012-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1500,
+    "output_tokens": 1380
+  },
+  "latency_ms": 3802,
+  "cost_jpy": 0.585,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "テクノリンク株式会社",
+      "quote": "朝凪精密工業株式会社 御中 テクノリンク株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "102-8012-2",
+      "quote": "見積番号 102-8012-2",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-28",
+      "quote": "発行日 2026年9月28日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-28",
+      "quote": "有効期限 2026年10月28日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ノート PC 14 インチ（法人モデル）",
+          "quote": "ノート PC 14 インチ（法人モデル）",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "50",
+          "quote": "50",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "131300",
+          "quote": "131,300",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "6565000",
+          "quote": "6,565,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "6565000",
+      "quote": "6,565,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "p1 L22"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-13",
+        "quote": "2026年10月13日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "納期 2026年10月13日 出荷",
+        "quote": "納期 2026年10月13日 出荷",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [
+      {
+        "name": {
+          "found": true,
+          "value": "延長保証（3年）",
+          "quote": "延長保証（3年）",
+          "where": "p1 L20"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "6560",
+          "quote": "6,560",
+          "where": "p1 L20"
+        },
+        "quantity": {
+          "found": true,
+          "value": "50",
+          "quote": "50",
+          "where": "p1 L20"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "option",
+        "option_name": "延長保証（3年）",
+        "evidence": {
+          "found": true,
+          "value": "延長保証（3年） 6,560 円 × 50台 328,000",
+          "quote": "延長保証（3年） 6,560 円 × 50台 328,000",
+          "where": "p1 L20"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "key": "0fbe7c1ddaf01f70d7ea807f2e3f2f3ba0dcd0fff2fadac1ec8b2feed90df6c8",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:34:45+00:00",
+  "meta": {
+    "file": "Q-8025-03.pdf",
+    "quote": "Q-8025-03",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1431,
+    "output_tokens": 1121
+  },
+  "latency_ms": 2805,
+  "cost_jpy": 0.4848,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "協和オフィス家具株式会社",
+      "quote": "協和オフィス家具株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "105-8025-3",
+      "quote": "105-8025-3",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "2026年9月29日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "2026年10月29日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "片袖デスク W1200",
+          "quote": "片袖デスク W1200",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "51900",
+          "quote": "51,900",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "519000",
+          "quote": "519,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "519000",
+      "quote": "519,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "p1 L20"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-15",
+        "quote": "2026年10月15日 出荷",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月15日 出荷",
+        "quote": "2026年10月15日 出荷",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "setup",
+        "status": "unknown",
+        "option_name": "",
+        "evidence": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

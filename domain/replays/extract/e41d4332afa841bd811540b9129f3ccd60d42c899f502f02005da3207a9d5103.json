@@ -1,0 +1,162 @@
+{
+  "key": "e41d4332afa841bd811540b9129f3ccd60d42c899f502f02005da3207a9d5103",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:34:16+00:00",
+  "meta": {
+    "file": "Q-8022-01.eml",
+    "quote": "Q-8022-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1438,
+    "output_tokens": 1100
+  },
+  "latency_ms": 3000,
+  "cost_jpy": 0.4772,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ミナト電機商事株式会社",
+      "quote": "ミナト電機商事株式会社",
+      "where": "H:From"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "103-8022-1",
+      "quote": "103-8022-1",
+      "where": "L5"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "Sep 29, 2026",
+      "where": "L6"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "Oct 29, 2026",
+      "where": "L13"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "JPY",
+      "where": "L9"
+    },
+    "tax_basis": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24-inch LCD monitor (3-year manufacturer warranty)",
+          "quote": "- 24-inch LCD monitor (3-year manufacturer warranty)",
+          "where": "L8"
+        },
+        "quantity": {
+          "found": true,
+          "value": "104",
+          "quote": "104",
+          "where": "L9"
+        },
+        "unit": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "27200",
+          "quote": "JPY 27,200",
+          "where": "L9"
+        },
+        "amount": {
+          "found": true,
+          "value": "2828800",
+          "quote": "JPY 2,828,800",
+          "where": "L9"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "2828800",
+      "quote": "JPY 2,828,800",
+      "where": "L11"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "included",
+        "quote": "* Shipping: included",
+        "where": "L16"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-11-04",
+        "quote": "Nov 4, 2026",
+        "where": "L12"
+      },
+      "evidence": {
+        "found": true,
+        "value": "Ships on Nov 4, 2026",
+        "quote": "Ships on Nov 4, 2026",
+        "where": "L12"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "3-year manufacturer warranty",
+          "quote": "- 24-inch LCD monitor (3-year manufacturer warranty)",
+          "where": "L8"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

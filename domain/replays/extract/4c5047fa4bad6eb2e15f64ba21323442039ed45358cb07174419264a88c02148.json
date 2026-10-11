@@ -1,0 +1,183 @@
+{
+  "key": "4c5047fa4bad6eb2e15f64ba21323442039ed45358cb07174419264a88c02148",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:34:56+00:00",
+  "meta": {
+    "file": "Q-8026-03.xlsx",
+    "quote": "Q-8026-03",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1778,
+    "output_tokens": 1289
+  },
+  "latency_ms": 3174,
+  "cost_jpy": 0.5634,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "アオバ情報システム株式会社",
+      "quote": "アオバ情報システム株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "101-8026-3",
+      "quote": "101-8026-3",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "2026年9月29日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "2026年10月29日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "1,441,000",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "タブレット 11 インチ",
+          "quote": "タブレット 11 インチ",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "65500",
+          "quote": "65,500",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "1310000",
+          "quote": "1,310,000",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "1310000",
+      "quote": "1,310,000",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "unspecified",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "unspecified",
+      "date": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "別途ご相談",
+        "quote": "別途ご相談",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [
+      {
+        "name": {
+          "found": true,
+          "value": "延長保証（3年）",
+          "quote": "延長保証（3年）",
+          "where": "御見積書!B22"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "3280",
+          "quote": "3,280",
+          "where": "御見積書!E22"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "御見積書!C22"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "option",
+        "option_name": "延長保証（3年）",
+        "evidence": {
+          "found": true,
+          "value": "延長保証（3年）",
+          "quote": "延長保証（3年）",
+          "where": "御見積書!B22"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

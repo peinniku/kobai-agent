@@ -1,0 +1,162 @@
+{
+  "key": "c121c1e18607d25ee9a5ed7b6d95935da2a351cd9d2bc25f1a1acf1a2bc01a3f",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:34:08+00:00",
+  "meta": {
+    "file": "Q-8021-01.xlsx",
+    "quote": "Q-8021-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1743,
+    "output_tokens": 1273
+  },
+  "latency_ms": 2998,
+  "cost_jpy": 0.5558,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ひかりオフィス株式会社",
+      "quote": "ひかりオフィス株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "104-8021-1",
+      "quote": "104-8021-1",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "2026年10月25日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "43,901",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "PPC 用紙 A4 5,000 枚（グリーン購入法適合品）",
+          "quote": "PPC 用紙 A4 5,000 枚（グリーン購入法適合品）",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "17",
+          "quote": "17",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "箱",
+          "quote": "箱",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "2420",
+          "quote": "2,420",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "41140",
+          "quote": "41,140",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "41140",
+      "quote": "41,140",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": true,
+      "value": "1230",
+      "quote": "-1,230",
+      "where": "御見積書!F18"
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "550",
+        "quote": "550円（税抜）",
+        "where": "御見積書!A23"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 550円（税抜）",
+        "quote": "送料 550円（税抜）",
+        "where": "御見積書!A23"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-08",
+        "quote": "2026年10月8日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月8日 貴社着",
+        "quote": "2026年10月8日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "green",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "PPC 用紙 A4 5,000 枚（グリーン購入法適合品）",
+          "quote": "PPC 用紙 A4 5,000 枚（グリーン購入法適合品）",
+          "where": "御見積書!B16"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

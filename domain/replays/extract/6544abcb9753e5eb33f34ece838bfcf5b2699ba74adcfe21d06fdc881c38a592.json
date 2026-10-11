@@ -1,0 +1,162 @@
+{
+  "key": "6544abcb9753e5eb33f34ece838bfcf5b2699ba74adcfe21d06fdc881c38a592",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:37:18+00:00",
+  "meta": {
+    "file": "Q-8043-01.pdf",
+    "quote": "Q-8043-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1445,
+    "output_tokens": 1160
+  },
+  "latency_ms": 2887,
+  "cost_jpy": 0.5,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "セーフティワークス株式会社",
+      "quote": "セーフティワークス株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "109-8043-1",
+      "quote": "109-8043-1",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "2026年9月29日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "2026年10月29日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "切削油 18L（国内メーカー品）",
+          "quote": "切削油 18L（国内メーカー品）",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "67",
+          "quote": "67",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "缶",
+          "quote": "缶",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "18400",
+          "quote": "18,400",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "1232800",
+          "quote": "1,232,800",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "1232800",
+      "quote": "1,232,800",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "p1 L20"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-19",
+        "quote": "2026年10月19日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月19日 出荷",
+        "quote": "2026年10月19日 出荷",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "domestic",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "切削油 18L（国内メーカー品）",
+          "quote": "切削油 18L（国内メーカー品）",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

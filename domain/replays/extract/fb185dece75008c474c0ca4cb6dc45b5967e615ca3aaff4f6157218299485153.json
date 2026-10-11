@@ -1,0 +1,162 @@
+{
+  "key": "fb185dece75008c474c0ca4cb6dc45b5967e615ca3aaff4f6157218299485153",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:33:01+00:00",
+  "meta": {
+    "file": "Q-8013-02.eml",
+    "quote": "Q-8013-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1556,
+    "output_tokens": 1105
+  },
+  "latency_ms": 2884,
+  "cost_jpy": 0.4844,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ユニ保安用品株式会社",
+      "quote": "ユニ保安用品株式会社",
+      "where": "L26"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "114-8013-2",
+      "quote": "114-8013-2",
+      "where": "L11"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "Tue, 29 Sep 2026 10:12:00 +0900",
+      "where": "H:Date"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "2026年10月29日",
+      "where": "L18"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "L14"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "税抜",
+      "where": "L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ニトリル手袋 M 100 枚入（JIS規格適合品）",
+          "quote": "ニトリル手袋 M 100 枚入（JIS規格適合品）",
+          "where": "L12"
+        },
+        "quantity": {
+          "found": true,
+          "value": "6",
+          "quote": "6箱",
+          "where": "L13"
+        },
+        "unit": {
+          "found": true,
+          "value": "箱",
+          "quote": "箱",
+          "where": "L13"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "721",
+          "quote": "721円（税抜）",
+          "where": "L14"
+        },
+        "amount": {
+          "found": true,
+          "value": "4326",
+          "quote": "4,326円（税抜）",
+          "where": "L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "",
+        "quote": "送料込み",
+        "where": "L20"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-14",
+        "quote": "2026年10月14日",
+        "where": "L16"
+      },
+      "evidence": {
+        "found": true,
+        "value": "",
+        "quote": "2026年10月14日 貴社着",
+        "where": "L16"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "",
+          "quote": "ニトリル手袋 M 100 枚入（JIS規格適合品）",
+          "where": "L12"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

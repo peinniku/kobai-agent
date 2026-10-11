@@ -1,0 +1,162 @@
+{
+  "key": "0470dd886bef77fe8b70c881214e21c8b2387a1cf85c63cdca4209a8295e7eff",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:31:48+00:00",
+  "meta": {
+    "file": "Q-8005-02.eml",
+    "quote": "Q-8005-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1426,
+    "output_tokens": 1099
+  },
+  "latency_ms": 3069,
+  "cost_jpy": 0.4763,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ひかりオフィス株式会社",
+      "quote": "ひかりオフィス株式会 社",
+      "where": "H:From"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "104-8005-2",
+      "quote": "Quotation No.: 104-8005-2",
+      "where": "L5"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-24",
+      "quote": "Date: Sep 24, 2026",
+      "where": "L6"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-24",
+      "quote": "Valid until: Oct 24, 2026",
+      "where": "L13"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "JPY",
+      "where": "L9"
+    },
+    "tax_basis": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "オフィスチェア（可動肘・ランバーサポート） (assembly and installation included)",
+          "quote": "オフィスチェア（可動肘・ランバーサポート） (assembly and installation included)",
+          "where": "L8"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "L9"
+        },
+        "unit": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "33500",
+          "quote": "33,500",
+          "where": "L9"
+        },
+        "amount": {
+          "found": true,
+          "value": "335000",
+          "quote": "335,000",
+          "where": "L9"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "335000",
+      "quote": "Subtotal: JPY 335,000",
+      "where": "L11"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "included",
+        "quote": "* Shipping: included",
+        "where": "L16"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-05",
+        "quote": "Delivered by Oct 5, 2026",
+        "where": "L12"
+      },
+      "evidence": {
+        "found": true,
+        "value": "Delivered by Oct 5, 2026",
+        "quote": "Delivered by Oct 5, 2026",
+        "where": "L12"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "setup",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "assembly and installation included",
+          "quote": "(assembly and installation included)",
+          "where": "L8"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

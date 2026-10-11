@@ -1,0 +1,162 @@
+{
+  "key": "acb6b01d100f45441cd5735a02600a7b848b73d5dae7c6d6f5ede0de139c0580",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:35:07+00:00",
+  "meta": {
+    "file": "Q-8028-01.eml",
+    "quote": "Q-8028-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1434,
+    "output_tokens": 1084
+  },
+  "latency_ms": 2965,
+  "cost_jpy": 0.471,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "サンライズ梱包資材株式会社",
+      "quote": "サンライズ梱包資材株 式会社",
+      "where": "H:From"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "107-8028-1",
+      "quote": "107-8028-1",
+      "where": "L5"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-28",
+      "quote": "Sep 28, 2026",
+      "where": "L6"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-28",
+      "quote": "Oct 28, 2026",
+      "where": "L13"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "JPY",
+      "where": "L9"
+    },
+    "tax_basis": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "気泡緩衝材ロール 1200mm×42m (JIS certified)",
+          "quote": "気泡緩衝材ロール 1200mm×42m (JIS certified)",
+          "where": "L8"
+        },
+        "quantity": {
+          "found": true,
+          "value": "35",
+          "quote": "35",
+          "where": "L9"
+        },
+        "unit": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "2400",
+          "quote": "2,400",
+          "where": "L9"
+        },
+        "amount": {
+          "found": true,
+          "value": "84000",
+          "quote": "84,000",
+          "where": "L9"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "84000",
+      "quote": "84,000",
+      "where": "L11"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "included",
+        "quote": "Shipping: included",
+        "where": "L16"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-11-04",
+        "quote": "Nov 4, 2026",
+        "where": "L12"
+      },
+      "evidence": {
+        "found": true,
+        "value": "Delivered by Nov 4, 2026",
+        "quote": "Delivered by Nov 4, 2026",
+        "where": "L12"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "JIS certified",
+          "quote": "JIS certified",
+          "where": "L8"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

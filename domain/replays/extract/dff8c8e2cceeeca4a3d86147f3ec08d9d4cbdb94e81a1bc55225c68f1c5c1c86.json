@@ -1,0 +1,167 @@
+{
+  "key": "dff8c8e2cceeeca4a3d86147f3ec08d9d4cbdb94e81a1bc55225c68f1c5c1c86",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:31:26+00:00",
+  "meta": {
+    "file": "Q-8003-01.html",
+    "quote": "Q-8003-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1467,
+    "output_tokens": 1151
+  },
+  "latency_ms": 3209,
+  "cost_jpy": 0.4976,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ミナト電機商事株式会社",
+      "quote": "ミナト電機商事株式会社 Web ショップ",
+      "where": "H1"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "103-8003-1",
+      "quote": "103-8003-1",
+      "where": "H7"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-01",
+      "quote": "2026年10月1日",
+      "where": "H9"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-31",
+      "quote": "2026年10月31日",
+      "where": "H11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "H19"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "H18"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24 インチ液晶モニター（メーカー保証3年）",
+          "quote": "24 インチ液晶モニター（メーカー保証3年）",
+          "where": "H19"
+        },
+        "quantity": {
+          "found": true,
+          "value": "5",
+          "quote": "5",
+          "where": "H19"
+        },
+        "unit": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "26500",
+          "quote": "26,500円",
+          "where": "H19"
+        },
+        "amount": {
+          "found": true,
+          "value": "132500",
+          "quote": "132,500円",
+          "where": "H19"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "132500",
+      "quote": "132,500円",
+      "where": "H20"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "unspecified",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-05",
+        "quote": "2026年10月5日 貴社着",
+        "where": "H17"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月5日 貴社着",
+        "quote": "2026年10月5日 貴社着",
+        "where": "H17"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24 インチ液晶モニター（メーカー保証3年）",
+          "quote": "24 インチ液晶モニター（メーカー保証3年）",
+          "where": "H19"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "※在庫状況により、お届け日が前後する場合があります。",
+        "where": "H25"
+      }
+    ]
+  }
+}

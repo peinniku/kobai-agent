@@ -1,0 +1,162 @@
+{
+  "key": "10c3f233dcaaea93f7d0b1c75b3e1b44496beea0335b8f9c12b259e421286bc4",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:33:04+00:00",
+  "meta": {
+    "file": "Q-8014-01.eml",
+    "quote": "Q-8014-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1558,
+    "output_tokens": 1095
+  },
+  "latency_ms": 2845,
+  "cost_jpy": 0.4807,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ミナト電機商事株式会社",
+      "quote": "ミナト電機商事株式会社",
+      "where": "L1"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "103-8014-1",
+      "quote": "103-8014-1",
+      "where": "L11"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "Tue, 29 Sep 2026 10:12:00 +0900",
+      "where": "H:Date"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "2026年10月29日",
+      "where": "L18"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "L14"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "（税抜）",
+      "where": "L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "USB-C ドッキングステーション（メーカー保証3年）",
+          "quote": "USB-C ドッキングステーション（メーカー保証3年）",
+          "where": "L12"
+        },
+        "quantity": {
+          "found": true,
+          "value": "26",
+          "quote": "26",
+          "where": "L13"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "L13"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "17800",
+          "quote": "17,800",
+          "where": "L14"
+        },
+        "amount": {
+          "found": true,
+          "value": "462800",
+          "quote": "462,800",
+          "where": "L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "",
+        "quote": "送料込み",
+        "where": "L20"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-28",
+        "quote": "2026年10月28日 出荷",
+        "where": "L16"
+      },
+      "evidence": {
+        "found": true,
+        "value": "",
+        "quote": "2026年10月28日 出荷",
+        "where": "L16"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "",
+          "quote": "USB-C ドッキングステーション（メーカー保証3年）",
+          "where": "L12"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

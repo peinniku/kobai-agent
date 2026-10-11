@@ -1,0 +1,162 @@
+{
+  "key": "aaef9868f4abfbd2b30656c5e468886a731e6475df1817c5b0170e52b27bf790",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:33:57+00:00",
+  "meta": {
+    "file": "Q-8019-02.jpg",
+    "quote": "Q-8019-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 2108,
+    "output_tokens": 1052
+  },
+  "latency_ms": 3460,
+  "cost_jpy": 0.4894,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "新星OAサービス株式会社",
+      "quote": "新星OAサービス株式会社",
+      "where": ""
+    },
+    "quote_no": {
+      "found": true,
+      "value": "111-8019-2",
+      "quote": "111-8019-2",
+      "where": ""
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-30",
+      "quote": "2026年9月30日",
+      "where": ""
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-30",
+      "quote": "2026年10月30日",
+      "where": ""
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": ""
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価(税抜)",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "トナーカートリッジ(黒)",
+          "quote": "トナーカートリッジ(黒)",
+          "where": ""
+        },
+        "quantity": {
+          "found": true,
+          "value": "7",
+          "quote": "7",
+          "where": ""
+        },
+        "unit": {
+          "found": true,
+          "value": "本",
+          "quote": "本",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "13200",
+          "quote": "13,200",
+          "where": ""
+        },
+        "amount": {
+          "found": true,
+          "value": "92400",
+          "quote": "92,400",
+          "where": ""
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "92400",
+      "quote": "92,400",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "1100",
+        "quote": "1,100円(税抜)",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 1,100円(税抜)",
+        "quote": "送料 1,100円(税抜)",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-22",
+        "quote": "2026年10月22日 貴社着",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月22日 貴社着",
+        "quote": "2026年10月22日 貴社着",
+        "where": ""
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "genuine",
+        "status": "unknown",
+        "option_name": "",
+        "evidence": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

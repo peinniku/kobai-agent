@@ -1,0 +1,167 @@
+{
+  "key": "36246297cbcbe5d06a52f8e2db59c4f9bf728d9968294f55e37de094dacd344c",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:36:09+00:00",
+  "meta": {
+    "file": "Q-8034-01.eml",
+    "quote": "Q-8034-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1594,
+    "output_tokens": 1284
+  },
+  "latency_ms": 3119,
+  "cost_jpy": 0.5532,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "サンライズ梱包資材株式会社",
+      "quote": "サンライズ梱包資材株式会社",
+      "where": "L5"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "107-8034-1",
+      "quote": "見積番号：107-8034-1",
+      "where": "L11"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "Tue, 29 Sep 2026 10:12:00 +0900",
+      "where": "H:Date"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "■有効期限：2026年10月29日",
+      "where": "L18"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "L14"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "（税抜）",
+      "where": "L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "段ボール箱 A 式 3 辺計 120cm K5（JIS規格品）",
+          "quote": "■品名：段ボール箱 A 式 3 辺計 120cm K5（JIS規格品）",
+          "where": "L12"
+        },
+        "quantity": {
+          "found": true,
+          "value": "330",
+          "quote": "■数量：330枚",
+          "where": "L13"
+        },
+        "unit": {
+          "found": true,
+          "value": "枚",
+          "quote": "■数量：330枚",
+          "where": "L13"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "105",
+          "quote": "■単価：105円（税抜）",
+          "where": "L14"
+        },
+        "amount": {
+          "found": true,
+          "value": "34650",
+          "quote": "■金額：34,650円（税抜）",
+          "where": "L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "1650",
+        "quote": "※送料 1,650円（税抜）",
+        "where": "L20"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 1,650円（税抜）",
+        "quote": "※送料 1,650円（税抜）",
+        "where": "L20"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-11-04",
+        "quote": "■納期：2026年11月4日 貴社着",
+        "where": "L16"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年11月4日 貴社着",
+        "quote": "■納期：2026年11月4日 貴社着",
+        "where": "L16"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "段ボール箱 A 式 3 辺計 120cm K5（JIS規格品）",
+          "quote": "■品名：段ボール箱 A 式 3 辺計 120cm K5（JIS規格品）",
+          "where": "L12"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "納入場所：本社",
+        "where": "L17"
+      }
+    ]
+  }
+}

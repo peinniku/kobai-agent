@@ -1,0 +1,167 @@
+{
+  "key": "ed976a95aa3720cb722c9ad969b5ca94da7c85ba8a10b8d0a8b90f54a6b259c7",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:32:19+00:00",
+  "meta": {
+    "file": "Q-8009-01.pdf",
+    "quote": "Q-8009-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1461,
+    "output_tokens": 1244
+  },
+  "latency_ms": 3275,
+  "cost_jpy": 0.5322,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "セーフティワークス株式会社",
+      "quote": "セーフティワークス株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "109-8009-1",
+      "quote": "109-8009-1",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-24",
+      "quote": "2026年9月24日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-24",
+      "quote": "2026年10月24日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "耐切創手袋 L（JIS規格適合品）",
+          "quote": "耐切創手袋 L（JIS規格適合品）",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "56",
+          "quote": "56",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "双",
+          "quote": "双",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "1060",
+          "quote": "1,060",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "59360",
+          "quote": "59,360",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "59360",
+      "quote": "59,360",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "550",
+        "quote": "550円（税抜）",
+        "where": "p1 L21"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 550円（税抜）",
+        "quote": "送料 550円（税抜）",
+        "where": "p1 L21"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-16",
+        "quote": "2026年10月16日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月16日 貴社着",
+        "quote": "2026年10月16日 貴社着",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": true,
+      "value": "168",
+      "quote": "168 双",
+      "where": "p1 L20"
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "耐切創手袋 L（JIS規格適合品）",
+          "quote": "耐切創手袋 L（JIS規格適合品）",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "other_notes": [
+      {
+        "text": "最小ロット 168 双 からのご注文となります。",
+        "where": "p1 L20"
+      }
+    ]
+  }
+}

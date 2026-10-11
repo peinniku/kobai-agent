@@ -1,0 +1,162 @@
+{
+  "key": "a6b11cf52652544f685e16c56c3ae0d2677571d5a2ccbc09ce34822deb650062",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:36:34+00:00",
+  "meta": {
+    "file": "Q-8037-02.xlsx",
+    "quote": "Q-8037-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1709,
+    "output_tokens": 1167
+  },
+  "latency_ms": 2881,
+  "cost_jpy": 0.5145,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "サンライズ梱包資材株式会社",
+      "quote": "サンライズ梱包資材株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "107-8037-2",
+      "quote": "107-8037-2",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-28",
+      "quote": "2026年9月28日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-28",
+      "quote": "2026年10月28日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "225,795",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "OPP テープ 48mm×100m",
+          "quote": "OPP テープ 48mm×100m",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "1291",
+          "quote": "1,291",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "巻",
+          "quote": "巻",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "159",
+          "quote": "159",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "205269",
+          "quote": "205,269",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "205269",
+      "quote": "205,269",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "御見積書!A22"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-22",
+        "quote": "2026年10月22日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月22日 貴社着",
+        "quote": "2026年10月22日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "unknown",
+        "option_name": "",
+        "evidence": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

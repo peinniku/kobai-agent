@@ -1,0 +1,162 @@
+{
+  "key": "105e8f6bff771ead770a128f4581e2a2216a3b2fb9475df7639c68c28806c4e6",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:35:54+00:00",
+  "meta": {
+    "file": "Q-8033-01.eml",
+    "quote": "Q-8033-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1560,
+    "output_tokens": 1115
+  },
+  "latency_ms": 3061,
+  "cost_jpy": 0.4883,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "アオバ情報システム株式会社",
+      "quote": "アオバ情報システム株式会社",
+      "where": "L26"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "101-8033-1",
+      "quote": "101-8033-1",
+      "where": "L11"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "Fri, 25 Sep 2026 10:12:00 +0900",
+      "where": "H:Date"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "2026年10月25日",
+      "where": "L18"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "L14"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "税抜",
+      "where": "L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "タブレット 11 インチ（メーカー保証3年）",
+          "quote": "タブレット 11 インチ（メーカー保証3年）",
+          "where": "L12"
+        },
+        "quantity": {
+          "found": true,
+          "value": "10",
+          "quote": "10",
+          "where": "L13"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "L13"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "61900",
+          "quote": "61,900",
+          "where": "L14"
+        },
+        "amount": {
+          "found": true,
+          "value": "619000",
+          "quote": "619,000",
+          "where": "L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "L20"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-20",
+        "quote": "2026年10月20日",
+        "where": "L16"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月20日 貴社着",
+        "quote": "2026年10月20日 貴社着",
+        "where": "L16"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "タブレット 11 インチ（メーカー保証3年）",
+          "quote": "メーカー保証3年",
+          "where": "L12"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

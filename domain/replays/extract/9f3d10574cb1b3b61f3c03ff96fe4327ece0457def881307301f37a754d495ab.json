@@ -1,0 +1,183 @@
+{
+  "key": "9f3d10574cb1b3b61f3c03ff96fe4327ece0457def881307301f37a754d495ab",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:32:54+00:00",
+  "meta": {
+    "file": "Q-8012-03.xlsx",
+    "quote": "Q-8012-03",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1813,
+    "output_tokens": 1370
+  },
+  "latency_ms": 3216,
+  "cost_jpy": 0.5953,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "グローバルテックサプライ合同会社",
+      "quote": "グローバルテックサプライ合同会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "110-8012-3",
+      "quote": "110-8012-3",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-01",
+      "quote": "2026年10月1日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-31",
+      "quote": "2026年10月31日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "7,128,000",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ノート PC 14 インチ（法人モデル）",
+          "quote": "ノート PC 14 インチ（法人モデル）",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "50",
+          "quote": "50",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "129600",
+          "quote": "129,600",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "6480000",
+          "quote": "6,480,000",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "6480000",
+      "quote": "6,480,000",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "御見積書!A25"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-14",
+        "quote": "2026年10月14日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月14日 貴社着",
+        "quote": "2026年10月14日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [
+      {
+        "name": {
+          "found": true,
+          "value": "延長保証（3年）",
+          "quote": "延長保証（3年）",
+          "where": "御見積書!B22"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "6480",
+          "quote": "6,480",
+          "where": "御見積書!E22"
+        },
+        "quantity": {
+          "found": true,
+          "value": "50",
+          "quote": "50",
+          "where": "御見積書!C22"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "option",
+        "option_name": "延長保証（3年）",
+        "evidence": {
+          "found": true,
+          "value": "延長保証（3年）",
+          "quote": "延長保証（3年）",
+          "where": "御見積書!B22"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

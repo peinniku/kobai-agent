@@ -1,0 +1,162 @@
+{
+  "key": "14155cf235084a8091175ac5ca1043d4c4bdc1f548be80fa4d87b139fa8ddb91",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:37:11+00:00",
+  "meta": {
+    "file": "Q-8042-01.xlsx",
+    "quote": "Q-8042-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1709,
+    "output_tokens": 1248
+  },
+  "latency_ms": 3103,
+  "cost_jpy": 0.5449,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "サンライズ梱包資材株式会社",
+      "quote": "サンライズ梱包資材株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "107-8042-1",
+      "quote": "107-8042-1",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-28",
+      "quote": "2026年9月28日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-28",
+      "quote": "2026年10月28日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "11,511",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "OPP テープ 48mm×100m（JIS規格品）",
+          "quote": "OPP テープ 48mm×100m（JIS規格品）",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "65",
+          "quote": "65",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "巻",
+          "quote": "巻",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "161",
+          "quote": "161",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "10465",
+          "quote": "10,465",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "10465",
+      "quote": "10,465",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "550",
+        "quote": "送料 550円（税抜）",
+        "where": "御見積書!A22"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 550円（税抜）",
+        "quote": "送料 550円（税抜）",
+        "where": "御見積書!A22"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-11-02",
+        "quote": "2026年11月2日 出荷",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年11月2日 出荷",
+        "quote": "2026年11月2日 出荷",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "OPP テープ 48mm×100m（JIS規格品）",
+          "quote": "OPP テープ 48mm×100m（JIS規格品）",
+          "where": "御見積書!B16"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

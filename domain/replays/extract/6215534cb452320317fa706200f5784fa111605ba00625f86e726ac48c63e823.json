@@ -1,0 +1,162 @@
+{
+  "key": "6215534cb452320317fa706200f5784fa111605ba00625f86e726ac48c63e823",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:35:51+00:00",
+  "meta": {
+    "file": "Q-8032-02.xlsx",
+    "quote": "Q-8032-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1688,
+    "output_tokens": 1189
+  },
+  "latency_ms": 2927,
+  "cost_jpy": 0.5218,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ミナト電機商事株式会社",
+      "quote": "ミナト電機商事株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "103-8032-2",
+      "quote": "103-8032-2",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-24",
+      "quote": "2026年9月24日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-24",
+      "quote": "2026年10月24日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "542,080",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "A4 モノクロレーザープリンター（メーカー純正品）",
+          "quote": "A4 モノクロレーザープリンター（メーカー純正品）",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "8",
+          "quote": "8",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "61600",
+          "quote": "61,600",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "492800",
+          "quote": "492,800",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "492800",
+      "quote": "492,800",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "unspecified",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-22",
+        "quote": "2026年10月22日 出荷",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月22日 出荷",
+        "quote": "2026年10月22日 出荷",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "genuine",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "A4 モノクロレーザープリンター（メーカー純正品）",
+          "quote": "A4 モノクロレーザープリンター（メーカー純正品）",
+          "where": "御見積書!B16"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

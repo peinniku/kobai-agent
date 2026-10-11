@@ -1,0 +1,162 @@
+{
+  "key": "8adb91b2d39a90c8d14274a26e9051d053fef29c5979aab94d51dc89d49d6e76",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:35:10+00:00",
+  "meta": {
+    "file": "Q-8028-02.eml",
+    "quote": "Q-8028-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1573,
+    "output_tokens": 1156
+  },
+  "latency_ms": 2953,
+  "cost_jpy": 0.5043,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "東邦パッケージ株式会社",
+      "quote": "東邦パッケージ株式会社",
+      "where": "L5"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "106-8028-2",
+      "quote": "見積番号：106-8028-2",
+      "where": "L11"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "Tue, 29 Sep 2026 10:12:00 +0900",
+      "where": "H:Date"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "■有効期限：2026年10月29日",
+      "where": "L18"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "円",
+      "where": "L14"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "（税抜）",
+      "where": "L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "気泡緩衝材ロール 1200mm×42m（JIS規格品）",
+          "quote": "気泡緩衝材ロール 1200mm×42m（JIS規格品）",
+          "where": "L12"
+        },
+        "quantity": {
+          "found": true,
+          "value": "35",
+          "quote": "35巻",
+          "where": "L13"
+        },
+        "unit": {
+          "found": true,
+          "value": "巻",
+          "quote": "35巻",
+          "where": "L13"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "2580",
+          "quote": "2,580円（税抜）",
+          "where": "L14"
+        },
+        "amount": {
+          "found": true,
+          "value": "90300",
+          "quote": "90,300円（税抜）",
+          "where": "L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "※送料込み",
+        "where": "L20"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-21",
+        "quote": "2026年10月21日",
+        "where": "L16"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月21日 出荷",
+        "quote": "■納期：2026年10月21日 出荷",
+        "where": "L16"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "JIS規格品",
+          "quote": "気泡緩衝材ロール 1200mm×42m（JIS規格品）",
+          "where": "L12"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

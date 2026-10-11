@@ -1,0 +1,162 @@
+{
+  "key": "e186ace1fa8d5bf25adcc491430f6bdffffd3a8987af1cc8eb530815a7bbc16f",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:36:19+00:00",
+  "meta": {
+    "file": "Q-8035-02.eml",
+    "quote": "Q-8035-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1434,
+    "output_tokens": 1155
+  },
+  "latency_ms": 2805,
+  "cost_jpy": 0.4977,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "サンライズ梱包資材株式会社",
+      "quote": "サンライズ梱包資材株 式会社",
+      "where": "H:From"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "107-8035-2",
+      "quote": "Quotation No.: 107-8035-2",
+      "where": "L5"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-30",
+      "quote": "Date: Sep 30, 2026",
+      "where": "L6"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-30",
+      "quote": "Valid until: Oct 30, 2026",
+      "where": "L13"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "JPY 2,480",
+      "where": "L9"
+    },
+    "tax_basis": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "気泡緩衝材ロール 1200mm×42m (JIS certified)",
+          "quote": "気泡緩衝材ロール 1200mm×42m (JIS certified)",
+          "where": "L8"
+        },
+        "quantity": {
+          "found": true,
+          "value": "35",
+          "quote": "Qty: 35",
+          "where": "L9"
+        },
+        "unit": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "2480",
+          "quote": "Unit price: JPY 2,480",
+          "where": "L9"
+        },
+        "amount": {
+          "found": true,
+          "value": "86800",
+          "quote": "Amount: JPY 86,800",
+          "where": "L9"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "86800",
+      "quote": "Subtotal: JPY 86,800",
+      "where": "L11"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "included",
+        "quote": "* Shipping: included",
+        "where": "L16"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-11-02",
+        "quote": "Ships on Nov 2, 2026",
+        "where": "L12"
+      },
+      "evidence": {
+        "found": true,
+        "value": "Ships on Nov 2, 2026",
+        "quote": "Ships on Nov 2, 2026",
+        "where": "L12"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "気泡緩衝材ロール 1200mm×42m (JIS certified)",
+          "quote": "- 気泡緩衝材ロール 1200mm×42m (JIS certified)",
+          "where": "L8"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

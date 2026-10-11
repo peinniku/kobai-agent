@@ -1,0 +1,162 @@
+{
+  "key": "d28f5fb978450d8fe21f0e381e97e38d0539df4a605d95f111869411067f5ec2",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:31:29+00:00",
+  "meta": {
+    "file": "Q-8003-02.jpg",
+    "quote": "Q-8003-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 2110,
+    "output_tokens": 1008
+  },
+  "latency_ms": 3053,
+  "cost_jpy": 0.4729,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "テクノリンク株式会社",
+      "quote": "テクノリンク株式会社",
+      "where": ""
+    },
+    "quote_no": {
+      "found": true,
+      "value": "102-8003-2",
+      "quote": "102-8003-2",
+      "where": ""
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-29",
+      "quote": "2026年9月29日",
+      "where": ""
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-29",
+      "quote": "2026年10月29日",
+      "where": ""
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": ""
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価(税抜)",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24 インチ液晶モニター",
+          "quote": "24 インチ液晶モニター",
+          "where": ""
+        },
+        "quantity": {
+          "found": true,
+          "value": "5",
+          "quote": "5",
+          "where": ""
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "28200",
+          "quote": "28,200",
+          "where": ""
+        },
+        "amount": {
+          "found": true,
+          "value": "141000",
+          "quote": "141,000",
+          "where": ""
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "141000",
+      "quote": "141,000",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "unspecified",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-09-30",
+        "quote": "2026年9月30日 出荷",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年9月30日 出荷",
+        "quote": "2026年9月30日 出荷",
+        "where": ""
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "unknown",
+        "option_name": "",
+        "evidence": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

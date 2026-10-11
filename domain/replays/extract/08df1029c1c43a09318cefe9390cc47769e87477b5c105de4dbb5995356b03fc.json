@@ -1,0 +1,162 @@
+{
+  "key": "08df1029c1c43a09318cefe9390cc47769e87477b5c105de4dbb5995356b03fc",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:36:44+00:00",
+  "meta": {
+    "file": "Q-8039-01.xlsx",
+    "quote": "Q-8039-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1717,
+    "output_tokens": 1248
+  },
+  "latency_ms": 3168,
+  "cost_jpy": 0.5453,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ひかりオフィス株式会社",
+      "quote": "ひかりオフィス株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "104-8039-1",
+      "quote": "104-8039-1",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "2026年9月25日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "2026年10月25日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "5,709,000",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "スチール書庫 両開き（組立・設置込み）",
+          "quote": "スチール書庫 両開き（組立・設置込み）",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "100",
+          "quote": "100",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "51900",
+          "quote": "51,900",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "5190000",
+          "quote": "5,190,000",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "5190000",
+      "quote": "5,190,000",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "1100",
+        "quote": "送料 1,100円（税抜）",
+        "where": "御見積書!A22"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 1,100円（税抜）",
+        "quote": "送料 1,100円（税抜）",
+        "where": "御見積書!A22"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-09-30",
+        "quote": "2026年9月30日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年9月30日 貴社着",
+        "quote": "2026年9月30日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "setup",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "スチール書庫 両開き（組立・設置込み）",
+          "quote": "スチール書庫 両開き（組立・設置込み）",
+          "where": "御見積書!B16"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

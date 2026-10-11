@@ -1,0 +1,183 @@
+{
+  "key": "a77bc812fc1d3baa76f2930eb43c18844c6b47c06743d294b9fb42c07d625091",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:32:46+00:00",
+  "meta": {
+    "file": "Q-8012-01.pdf",
+    "quote": "Q-8012-01",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1489,
+    "output_tokens": 1351
+  },
+  "latency_ms": 3370,
+  "cost_jpy": 0.5736,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "アオバ情報システム株式会社",
+      "quote": "アオバ情報システム株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "101-8012-1",
+      "quote": "101-8012-1",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-01",
+      "quote": "2026年10月1日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-31",
+      "quote": "2026年10月31日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ノート PC 14 インチ（法人モデル）",
+          "quote": "ノート PC 14 インチ（法人モデル）",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "50",
+          "quote": "50",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "134600",
+          "quote": "134,600",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "6730000",
+          "quote": "6,730,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "6730000",
+      "quote": "6,730,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "unspecified",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-08",
+        "quote": "2026年10月8日",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月8日 出荷",
+        "quote": "2026年10月8日 出荷",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [
+      {
+        "name": {
+          "found": true,
+          "value": "延長保証（3年）",
+          "quote": "延長保証（3年）",
+          "where": "p1 L20"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "6730",
+          "quote": "6,730 円",
+          "where": "p1 L20"
+        },
+        "quantity": {
+          "found": true,
+          "value": "50",
+          "quote": "50台",
+          "where": "p1 L20"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "warranty",
+        "status": "option",
+        "option_name": "延長保証（3年）",
+        "evidence": {
+          "found": true,
+          "value": "延長保証（3年） 6,730 円 × 50台 336,500",
+          "quote": "延長保証（3年） 6,730 円 × 50台 336,500",
+          "where": "p1 L20"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

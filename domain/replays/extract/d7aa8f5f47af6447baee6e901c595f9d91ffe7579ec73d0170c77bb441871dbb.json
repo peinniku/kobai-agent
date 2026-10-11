@@ -1,0 +1,162 @@
+{
+  "key": "d7aa8f5f47af6447baee6e901c595f9d91ffe7579ec73d0170c77bb441871dbb",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:32:11+00:00",
+  "meta": {
+    "file": "Q-8008-02.pdf",
+    "quote": "Q-8008-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1458,
+    "output_tokens": 1206
+  },
+  "latency_ms": 3296,
+  "cost_jpy": 0.5179,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "協和オフィス家具株式会社",
+      "quote": "協和オフィス家具株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "105-8008-2",
+      "quote": "見積番号 105-8008-2",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-25",
+      "quote": "発行日 2026年9月25日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-25",
+      "quote": "有効期限 2026年10月25日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "オフィスチェア（可動肘・ランバーサポート）",
+          "quote": "オフィスチェア（可動肘・ランバーサポート）",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "1",
+          "quote": "1",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "脚",
+          "quote": "脚",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "34800",
+          "quote": "34,800",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "34800",
+          "quote": "34,800",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "34800",
+      "quote": "小計 34,800",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": true,
+      "value": "1040",
+      "quote": "出精値引き -1,040",
+      "where": "p1 L17"
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "3300",
+        "quote": "送料 3,300円（税抜）",
+        "where": "p1 L21"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 3,300円（税抜）",
+        "quote": "送料 3,300円（税抜）",
+        "where": "p1 L21"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-09-29",
+        "quote": "納期 2026年9月29日 貴社着",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "納期 2026年9月29日 貴社着",
+        "quote": "納期 2026年9月29日 貴社着",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "setup",
+        "status": "unknown",
+        "option_name": "",
+        "evidence": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

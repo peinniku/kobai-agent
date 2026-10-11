@@ -1,0 +1,162 @@
+{
+  "key": "6d875b9a3cbafef0725018eada428f2a35fd646c7ea331ab29a1a5e19179252b",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-10-11T17:35:03+00:00",
+  "meta": {
+    "file": "Q-8027-02.xlsx",
+    "quote": "Q-8027-02",
+    "kind": "generated"
+  },
+  "usage": {
+    "input_tokens": 1698,
+    "output_tokens": 1150
+  },
+  "latency_ms": 2829,
+  "cost_jpy": 0.5077,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ユニ保安用品株式会社",
+      "quote": "ユニ保安用品株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "114-8027-2",
+      "quote": "114-8027-2",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-09-24",
+      "quote": "2026年9月24日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-24",
+      "quote": "2026年10月24日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "101,593",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "ニトリル手袋 M 100 枚入",
+          "quote": "ニトリル手袋 M 100 枚入",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "126",
+          "quote": "126",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "箱",
+          "quote": "箱",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "733",
+          "quote": "733",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "92358",
+          "quote": "92,358",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "92358",
+      "quote": "92,358",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "included",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料込み",
+        "quote": "送料込み",
+        "where": "御見積書!A22"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-15",
+        "quote": "2026年10月15日 出荷",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月15日 出荷",
+        "quote": "2026年10月15日 出荷",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "jis",
+        "status": "unknown",
+        "option_name": "",
+        "evidence": {
+          "found": false,
+          "value": "",
+          "quote": "",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}
