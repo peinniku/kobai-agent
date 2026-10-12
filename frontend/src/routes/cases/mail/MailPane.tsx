@@ -27,7 +27,10 @@ export function MailPane({ mails, composer, header }: { mails: Mail[]; composer:
         {header ?? <h2 className="text-sm font-semibold text-ink">{composer ? composer.title : "メール"}</h2>}
         {composer && <span className="text-xs text-ink-3">{composer.drafts.length} 通・送る前に直せます</span>}
       </header>
-      {composer ? <Drafts c={composer} /> : <Thread mails={mails} />}
+      {/* 下書きの確認と、送ったメールの流れを入れ替えるときは、ふわりと差し替える */}
+      <div key={composer ? "compose" : "thread"} className="reveal flex min-h-0 flex-1 flex-col">
+        {composer ? <Drafts c={composer} /> : <Thread mails={mails} />}
+      </div>
     </div>
   );
 }
@@ -36,7 +39,7 @@ function Drafts({ c }: { c: Composer }) {
   const drafts = c.drafts;
   const [picked, setPicked] = useState<string | null>(null);
   const cur = drafts.find((d) => d.key === picked) ?? drafts[0];
-  if (c.reviewing && !drafts.length) return <p className="p-6 text-sm text-ink-2">下書きを作っています…</p>;
+  if (c.reviewing && !drafts.length) return <p className="flex items-center gap-2 p-6 text-sm text-ink-2"><span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden />下書きを作っています…</p>;
   if (!cur) return <p className="p-6 text-sm text-ink-2">左で宛先を選んでください。</p>;
   const warning = c.warning?.(cur);
   return (

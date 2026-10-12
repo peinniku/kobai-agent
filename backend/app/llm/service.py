@@ -228,7 +228,7 @@ class LLMService:
                     if mode == "replay":
                         raise
             if hit is not None:
-                async for x in replay_stream(hit):
+                async for x in replay_stream(hit, self.settings.replay_stream_cps):
                     yield x
                 return
 

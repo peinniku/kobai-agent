@@ -24,3 +24,6 @@ dist/
 backend/var/
 frontend/scripts-shot.mjs
 frontend/e2e/failure.png
+frontend/scripts-ux.mjs
+frontend/scripts-ux2.mjs
+frontend/scripts-ux3.mjs

@@ -13,3 +13,4 @@ os.environ["KOBAI_DEMO_PASSWORD"] = "test-pass"
 # 見積の原本はテストごとの一時ディレクトリに置く。LLM は記録済みの応答だけを使う
 os.environ["KOBAI_STORAGE_DIR"] = tempfile.mkdtemp(prefix="kobai-storage-")
 os.environ["KOBAI_LLM_PROVIDER"] = "replay"
+os.environ["KOBAI_REPLAY_STREAM_CPS"] = "0"  # 記録の文章を待たずに流す

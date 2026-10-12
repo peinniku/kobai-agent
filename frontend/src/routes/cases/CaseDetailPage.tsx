@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, ChevronLeft, ChevronRight, Clock3, type LucideIcon, MailPlus, Package, Wallet } from "lucide-react";
+import { CalendarClock, ChevronRight, Clock3, type LucideIcon, MailPlus, Package, Wallet } from "lucide-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useDeferredValue, useEffect, useRef, useState, ViewTransition } from "react";
 import type { Schemas } from "@/api/client";
 import { useCrumbs } from "@/components/shell/crumbs";
 import { describeEvent } from "@/lib/events";
@@ -94,15 +94,18 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const inq = useInquiry(caseNo, Boolean(detail.data) && !inRfq && ["comparing", "inquiring"].includes(detail.data?.status ?? ""));
   // スマホ：エージェントが書いている間・案を確かめる間は申請書を見せる
   const tab = session.running || session.proposal ? "application" : tabPicked;
+  // 広げる・戻すは遷移として：パネルが今の位置から広がり、比較は右の欄へ退く
   const toggle = () =>
-    setExpanded((x) => {
-      try {
-        localStorage.setItem(EXPANDED_KEY, x ? "0" : "1");
-      } catch {
-        /* 保存できなくても動く */
-      }
-      return !x;
-    });
+    startTransition(() =>
+      setExpanded((x) => {
+        try {
+          localStorage.setItem(EXPANDED_KEY, x ? "0" : "1");
+        } catch {
+          /* 保存できなくても動く */
+        }
+        return !x;
+      }),
+    );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "." && (e.metaKey || e.ctrlKey)) {
@@ -113,6 +116,18 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // 画面の骨組み（右がメールか申請書か・広げているか）は、データが替わった後に遷移として切り替える。
+  // こうすると、見積が届いた・送ったなどで骨組みが変わるときも、パネルが飛ばずに形を変えて移る
+  const hasQuotesNow = Boolean(ev.data?.quotes.length);
+  const paneNow = !(ev.data && !ev.data.recommendation.out_of_scope && (inRfq || hasQuotesNow || rfq.mails.length > 0))
+    ? "none"
+    : inRfq || !hasQuotesNow || (rfqMode && rfq.drafts) || inq.drafts || (paneTab === "mail" && rfq.mails.length > 0)
+      ? "mail"
+      : expanded
+        ? "wide"
+        : "app";
+  const paneMode = useDeferredValue(paneNow);
 
   if (detail.isPending) {
     return (
@@ -171,7 +186,8 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   const review = canEditQuotes && toReview.length
     ? { count: toReview.length, open: () => void navigate({ to: "/cases/$caseNo/quotes/$key", params: { caseNo: c.case_no, key: toReview[0]!.key } }) }
     : null;
-  const wide = expanded && hasPane && !showMail;
+  const wide = paneMode === "wide";
+  const mailPane = paneMode === "none" ? showMail : paneMode === "mail";
 
   const compare = ev.isPending ? (
     <Skeleton className="h-36 w-full rounded-xl" />
@@ -191,7 +207,12 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
         </p>
       )}
       <InquiryResults inq={inq} canEdit={canEditQuotes} />
-      {(ev.data.quotes.length > 0 || ev.data.recommendation.out_of_scope) && <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />}
+      {(ev.data.quotes.length > 0 || ev.data.recommendation.out_of_scope) && (
+        // 推薦が替わった（保留から推薦へ・別の会社へ）ときは、結論のカードを入れ直して替わったことを見せる
+        <div key={`${ev.data.recommendation.out_of_scope}|${ev.data.recommendation.hold}|${ev.data.recommendation.quote_id}`} className="reveal">
+          <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />
+        </div>
+      )}
       {ev.data.quotes.length > 0 ? (
         <QuoteTable ev={ev.data} caseNo={c.case_no} canEdit={canEditCase} />
       ) : (
@@ -240,7 +261,13 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
 
         {/* スマホ：比較と申請書を切り替える */}
         {hasPane && (
-          <div role="tablist" aria-label="表示" className="grid grid-cols-2 rounded-lg bg-sunken p-1 lg:hidden">
+          <div role="tablist" aria-label="表示" className="relative grid grid-cols-2 rounded-lg bg-sunken p-1 lg:hidden">
+            {/* 選んだ側へ下地が滑る */}
+            <span
+              aria-hidden
+              className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-panel shadow-card transition-transform duration-200 ease-[var(--ease-out)]"
+              style={{ transform: tab === "application" ? "translateX(100%)" : undefined }}
+            />
             {(["compare", "application"] as const).map((t) => (
               <button
                 key={t}
@@ -248,7 +275,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
                 type="button"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={cx("h-8 rounded-md text-sm font-medium transition-colors duration-150", tab === t ? "bg-panel text-ink shadow-card" : "text-ink-2")}
+                className={cx("relative h-8 rounded-md text-sm font-medium transition-colors duration-150", tab === t ? "text-ink" : "text-ink-2")}
               >
                 {t === "compare" ? (inRfq ? "依頼先" : "比較・選定") : showMail ? "メール" : "申請書"}
               </button>
@@ -256,33 +283,27 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
           </div>
         )}
 
-        <div className={cx("grid flex-1 items-start gap-5", hasPane && (wide ? "lg:grid-cols-[272px_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(400px,36%)]"))}>
-          {/* 比較（広げたときは細い列に） */}
-          <div data-work-phase={inRfq ? "rfq" : "compare"} className={cx("min-w-0", hasPane && tab !== "compare" && "hidden lg:block")}>
-            {wide && ev.data ? (
-              <div className="lg:sticky lg:top-16 lg:max-h-[calc(100dvh-13.75rem)] lg:overflow-y-auto lg:pr-1">
-                <button type="button" onClick={toggle} className="mb-2 inline-flex items-center gap-1 px-1 text-xs text-ink-2 hover:text-ink">
-                  <ChevronLeft className="size-3.5" aria-hidden />
-                  比較表を広げる
-                </button>
-                <CompactCompare ev={ev.data} />
-              </div>
-            ) : (
-              compare
-            )}
-          </div>
+        <div className={cx("grid flex-1 items-start gap-5", hasPane && (wide ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_minmax(400px,36%)]"))}>
+          {/* 比較（広げたときは、申請書の右の欄に「比較」として入る） */}
+          <ViewTransition name="ws-main">
+            {/* スマホで表示を切り替えると、出てきた側がふわりと入る（display が戻るたびに animation が走る） */}
+            <div data-work-phase={inRfq ? "rfq" : "compare"} className={cx("appear min-w-0", hasPane && tab !== "compare" && "hidden", hasPane && (wide ? "lg:hidden" : "lg:block"))}>
+              {compare}
+            </div>
+          </ViewTransition>
 
           {/* 選定と申請書（右に固定） */}
           {hasPane && (
+            <ViewTransition name="ws-pane">
             <aside
-              data-work-phase={inRfq ? "rfq" : showMail ? "compare" : "write"}
+              data-work-phase={inRfq ? "rfq" : mailPane ? "compare" : "write"}
               aria-label="選定と申請書"
               className={cx(
-                "min-w-0 overflow-hidden rounded-xl bg-panel shadow-card ring-1 ring-line lg:sticky lg:top-16 lg:h-[calc(100dvh-13.75rem)]",
+                "appear min-w-0 overflow-hidden rounded-xl bg-panel shadow-card ring-1 ring-line lg:sticky lg:top-16 lg:h-[calc(100dvh-13.75rem)]",
                 tab !== "application" && "hidden lg:block",
               )}
             >
-              {showMail ? (
+              {mailPane ? (
                 <MailPane mails={rfq.mails} composer={composer} header={inRfq || !hasQuotes || composer ? undefined : <PaneTabs value="mail" onChange={setPaneTab} mails={rfq.mails.length} />} />
               ) : (
                 <div className="flex h-full min-h-0 flex-col">
@@ -292,11 +313,18 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
                     </div>
                   )}
                   <div className="min-h-0 flex-1">
-                    <ApplicationPane s={session} variant={wide ? "wide" : "docked"} expanded={wide} onToggleExpand={toggle} />
+                    <ApplicationPane
+                      s={session}
+                      variant={wide ? "wide" : "docked"}
+                      expanded={wide}
+                      onToggleExpand={toggle}
+                      compare={ev.data && ev.data.quotes.length > 0 ? <CompactCompare ev={ev.data} /> : undefined}
+                    />
                   </div>
                 </div>
               )}
             </aside>
+            </ViewTransition>
           )}
         </div>
 

@@ -5,6 +5,7 @@ import { Tip } from "@/components/ui/Tooltip";
 import { cx } from "@/lib/cx";
 import { formatDateShort, formatNumber } from "@/lib/format";
 import { type App, type Body, type Fact, type Issue, sectionText } from "./api";
+import { type LiveText, useLiveSection } from "./stream";
 
 const CITE = /\[\[(F\d+)\]\]/g;
 const shortName = (n: string) => n.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
@@ -27,15 +28,20 @@ export function sectionsOf(app: App, body: Body | null): Section[] {
   return out;
 }
 
-/** 本文を描く：[[F3]] を小さな番号の印に、検証で止まった箇所に琥珀の下線を。 */
-export function RichText({ text, issues, facts, activeFact, onCite, caret }: {
+/** 本文を描く：[[F3]] を小さな番号の印に、検証で止まった箇所に琥珀の下線を。
+ *  流れている間は、最後の数文字を薄く描き（tail）、番号は現れるときに小さく弾ませる。 */
+export function RichText({ text, issues, facts, activeFact, onCite, caret, tail = 0, waiting = false }: {
   text: string;
   issues: Issue[];
   facts: Map<string, Fact>;
   activeFact: string | null;
   onCite: (id: string) => void;
   caret?: boolean;
+  tail?: number;
+  waiting?: boolean; // 文字は追いついていて、次が届くのを待っている（キャレットを点滅させる）
 }) {
+  const fresh = tail > 0 ? text.slice(text.length - tail) : "";
+  if (fresh) text = text.slice(0, text.length - tail);
   const nodes: ReactNode[] = [];
   let last = 0;
   let n = 0;
@@ -70,7 +76,7 @@ export function RichText({ text, issues, facts, activeFact, onCite, caret }: {
           type="button"
           onClick={() => onCite(id)}
           className={cx(
-            "num mx-px inline-grid h-4 min-w-4 -translate-y-1.5 place-items-center rounded-[4px] px-0.5 align-baseline text-[10px] leading-none font-semibold transition-colors duration-150",
+            "cite num mx-px inline-grid h-4 min-w-4 -translate-y-1.5 place-items-center rounded-[4px] px-0.5 align-baseline text-[10px] leading-none font-semibold transition-colors duration-150",
             !f ? "bg-fail-soft text-fail-ink" : activeFact === id ? "bg-accent text-on-accent" : "bg-accent-soft text-accent-ink hover:bg-accent hover:text-on-accent",
           )}
           aria-label={`根拠 ${id}`}
@@ -85,7 +91,13 @@ export function RichText({ text, issues, facts, activeFact, onCite, caret }: {
   return (
     <>
       {nodes}
-      {caret && <span aria-hidden className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-accent" />}
+      {[...fresh].map((ch, i) => (
+        // 新しい文字ほど薄い。1 コマごとに先頭へ送られ、濃くなっていく
+        <span key={`t${text.length + i}`} style={{ opacity: 1 - 0.82 * ((i + 1) / (fresh.length + 1)) ** 1.6 }}>
+          {ch}
+        </span>
+      ))}
+      {caret && <span aria-hidden data-caret className={cx("caret ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 rounded-full bg-accent", waiting && "caret-wait")} />}
     </>
   );
 }
@@ -127,7 +139,7 @@ export function SelectionSummary({ app }: { app: App }) {
 }
 
 /** 1 つの欄。読む・流れてくる・差分を採否する・直接直す、のどれかで描く。 */
-export function SectionBlock({ section, text, previous, issues, facts, activeFact, onCite, writing, editable, onSave, onAccept, onReject, decided }: {
+export function SectionBlock({ section, text: settled, previous, issues, facts, activeFact, onCite, writing, editable, onSave, onAccept, onReject, decided, live = null, streaming = false }: {
   section: Section;
   text: string;
   previous?: string; // 差分の元（AI の案を見せているとき）
@@ -141,7 +153,12 @@ export function SectionBlock({ section, text, previous, issues, facts, activeFac
   onAccept?: () => void;
   onReject?: () => void;
   decided?: "accepted" | "rejected";
+  live?: LiveText | null; // エージェントが書いている間の文章
+  streaming?: boolean;
 }) {
+  // エージェントが書いている間は、流れの表示（1 コマずつ・欄の順に）。それ以外は保存された本文
+  const flowing = useLiveSection(streaming ? live : null, section.key);
+  const text = flowing ? flowing.text : settled;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(text);
   const [saving, setSaving] = useState(false);
@@ -235,6 +252,7 @@ export function SectionBlock({ section, text, previous, issues, facts, activeFac
         </div>
       ) : (
         <p
+          data-streaming={flowing ? true : undefined}
           className={cx(
             "mt-1 text-[15px] leading-7 text-ink",
             !text && !writing && "text-ink-3",
@@ -242,7 +260,16 @@ export function SectionBlock({ section, text, previous, issues, facts, activeFac
           )}
         >
           {text || writing ? (
-            <RichText text={decided === "rejected" && previous !== undefined ? previous : text} issues={issues} facts={facts} activeFact={activeFact} onCite={onCite} caret={writing} />
+            <RichText
+              text={decided === "rejected" && previous !== undefined ? previous : text}
+              issues={flowing ? [] : issues}
+              facts={facts}
+              activeFact={activeFact}
+              onCite={onCite}
+              tail={flowing?.tail ?? 0}
+              caret={flowing?.caret ?? false}
+              waiting={flowing?.waiting ?? false}
+            />
           ) : (
             "まだ書かれていません"
           )}

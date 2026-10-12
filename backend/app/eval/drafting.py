@@ -267,7 +267,14 @@ async def _selectable(case_no: str) -> tuple[str | None, list[str]]:
 
 async def run(args: argparse.Namespace) -> dict[str, Any]:
     base = get_settings()
-    s = Settings(**{**base.model_dump(), "llm_model_draft": args.model or base.llm_model_draft})
+    # 評価では記録の文章を待たずに流す（デモの見え方の速さは要らない）
+    s = Settings(
+        **{
+            **base.model_dump(),
+            "llm_model_draft": args.model or base.llm_model_draft,
+            "replay_stream_cps": 0,
+        }
+    )
     llm = LLMService(s, MemoryCallStore())
     async with get_sessionmaker()() as db:
         nos = (await db.scalars(select(Case.case_no).where(Case.is_demo_fixture)

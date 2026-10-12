@@ -1,5 +1,5 @@
 import { Check, CircleStop, Inbox, LoaderCircle, MailPlus, RefreshCw, Send, Sparkles, Undo2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
 import { ApprovalBar } from "../application/Panels";
@@ -26,25 +26,35 @@ export function stageOf(caseStatus: string, appStatus: string | undefined): Stag
 }
 
 export function Stepper({ stage, className }: { stage: Stage; className?: string }) {
+  // 開いたときに済んでいた段はそのまま。見ている間に済んだ段だけ、チェックを現す
+  const [opened] = useState(stage);
   return (
     <ol aria-label="段階" className={cx("flex items-center gap-1.5 text-xs", className)}>
       {STAGES.map((s, i) => (
         <li key={s.n} className="flex items-center gap-1.5">
-           {i > 0 && <span aria-hidden className={cx("h-px w-3 sm:w-6", s.n <= stage ? "bg-accent" : "bg-line-2")} />}
+          {/* 段階が進むと、つなぎの線が左から満ちる */}
+          {i > 0 && (
+            <span aria-hidden className="relative h-px w-3 overflow-hidden bg-line-2 sm:w-6">
+              <span
+                className="absolute inset-0 origin-left bg-accent transition-transform duration-500 ease-[var(--ease-out)]"
+                style={{ transform: s.n <= stage ? "scaleX(1)" : "scaleX(0)" }}
+              />
+            </span>
+          )}
           <span
             aria-current={s.n === stage ? "step" : undefined}
             className={cx(
-              "inline-flex h-6 items-center gap-1.5 rounded-full pr-2.5 pl-1 font-medium whitespace-nowrap",
+              "inline-flex h-6 items-center gap-1.5 rounded-full pr-2.5 pl-1 font-medium whitespace-nowrap transition-[background-color,color] delay-150 duration-300",
               s.n === stage ? "bg-accent-soft text-accent-ink" : s.n < stage ? "text-ink-2" : "text-ink-3",
             )}
           >
             <span
               className={cx(
-                "grid size-4 place-items-center rounded-full text-2xs",
-                s.n < stage ? "bg-accent text-on-accent" : s.n === stage ? "bg-accent text-on-accent" : "bg-sunken text-ink-3",
+                "grid size-4 place-items-center rounded-full text-2xs transition-colors delay-150 duration-300",
+                s.n <= stage ? "bg-accent text-on-accent" : "bg-sunken text-ink-3",
               )}
             >
-              {s.n < stage ? <Check className="size-2.5" strokeWidth={3} /> : s.n}
+              {s.n < stage ? <Check key="done" className={cx("size-2.5", s.n >= opened && "check-in")} strokeWidth={3} /> : <span key="n">{s.n}</span>}
             </span>
             {s.label}
           </span>
@@ -259,10 +269,12 @@ export function ActionBar({ ev, s, isBuyer, rfq, adding, inq, fetchNow, review =
   }
   const g = rfq ? rfqGuide(rfq, adding) : guide(ev, s, isBuyer, review, inq, fetchNow);
   if (!g) return null;
+  // 次にやることが替わったら、文と主な操作が入れ替わったと分かるように入れ直す
+  const textKey = typeof g.text === "string" ? g.text : `${g.tone}|${g.primary?.label ?? ""}`;
   return (
     <div role="region" aria-label="いまやること" className="action-bar flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-panel px-4 py-3 shadow-lift ring-1 ring-line">
-      <span aria-hidden className={cx("size-2 shrink-0 self-start rounded-full mt-1.5 sm:self-center sm:mt-0", TONE[g.tone])} />
-      <p aria-live="polite" className="min-w-0 flex-1 basis-60 text-sm text-ink">
+      <span aria-hidden className={cx("size-2 shrink-0 self-start rounded-full mt-1.5 transition-colors duration-300 sm:self-center sm:mt-0", TONE[g.tone])} />
+      <p key={textKey} aria-live="polite" className="bar-in min-w-0 flex-1 basis-60 text-sm text-ink">
         {g.text}
       </p>
       {extra}
@@ -273,7 +285,7 @@ export function ActionBar({ ev, s, isBuyer, rfq, adding, inq, fetchNow, review =
         </Button>
       ))}
       {g.primary && (
-        <Button variant="primary" onClick={g.primary.onClick} disabled={g.primary.disabled || g.primary.busy} aria-keyshortcuts={g.primary.keys} className="w-full sm:w-auto">
+        <Button key={g.primary.label} variant="primary" onClick={g.primary.onClick} disabled={g.primary.disabled || g.primary.busy} aria-keyshortcuts={g.primary.keys} className="bar-in w-full sm:w-auto">
           {g.primary.busy ? <LoaderCircle className="size-3.5 animate-spin" /> : g.primary.icon}
           {g.primary.label}
         </Button>

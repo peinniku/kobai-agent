@@ -60,13 +60,16 @@ class ReplayProvider:
         )
 
 
-async def replay_stream(resp: LLMResponse) -> AsyncIterator[str | LLMResponse]:
-    """記録・キャッシュの文章を小分けにして流す（画面の見え方を実際の API と同じにする）。"""
+async def replay_stream(resp: LLMResponse, cps: float = 0) -> AsyncIterator[str | LLMResponse]:
+    """記録・キャッシュの文章を小分けにして流す（画面の見え方を実際の API と同じにする）。
+
+    cps は 1 秒あたりの文字数（0 なら待たない。テスト）。デモでは実際のモデルが書く速さに近づける。
+    """
     import asyncio
 
-    for c in chunks(str(resp.data.get("text", ""))):
+    for c in chunks(str(resp.data.get("text", "")), size=6):
         yield c
-        await asyncio.sleep(0.012)
+        await asyncio.sleep(len(c) / cps if cps > 0 else 0)
     yield resp
 
 

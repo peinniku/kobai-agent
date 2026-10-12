@@ -15,7 +15,7 @@ export const DEFAULT_CHIPS = ["簡潔に", "納期の根拠を先に", "です�
 // ---- 事実 ----------------------------------------------------------------------------
 
 /** 事実の一覧（左）。本文の番号を押すと、ここの事実が開いて、比較表・原本へたどれる。 */
-export function FactsPanel({ app, caseNo, active, onPick }: { app: App; caseNo: string; active: string | null; onPick: (id: string) => void }) {
+export function FactsPanel({ app, caseNo, active, onPick, cited }: { app: App; caseNo: string; active: string | null; onPick: (id: string) => void; cited?: Set<string> }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!active) return;
@@ -50,7 +50,10 @@ export function FactsPanel({ app, caseNo, active, onPick }: { app: App; caseNo: 
                   )}
                 >
                   <span className={cx("num mt-px shrink-0 text-[11px] font-semibold", active === f.id ? "text-accent-ink" : "text-ink-3")}>{f.id}</span>
-                  <span className="min-w-0">{f.text}</span>
+                  <span className="min-w-0 flex-1">{f.text}</span>
+                  {cited?.has(f.id) && (
+                    <span title="本文で使っている" className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" aria-label="本文で使用" />
+                  )}
                 </button>
                 {active === f.id && f.quote_id && (
                   <Link

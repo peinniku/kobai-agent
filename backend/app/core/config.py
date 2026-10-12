@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     llm_model_anthropic: str = "claude-haiku-4-5-20251001"
     # 申請書の起草・修正（M4）
     llm_model_draft: str = "gemini-3.5-flash-lite"
+    # 記録・キャッシュの文章を流す速さ（字/秒）。実際のモデルが書く速さに近づける。0 なら待たない
+    replay_stream_cps: float = 260
     # キーは標準の名前（GEMINI_API_KEY など）でも KOBAI_ 付きでも読む。ログや画面には出さない
     gemini_api_key: SecretStr | None = Field(
         default=None, validation_alias=AliasChoices("KOBAI_GEMINI_API_KEY", "GEMINI_API_KEY")

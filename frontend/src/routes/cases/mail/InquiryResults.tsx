@@ -11,7 +11,7 @@ export function InquiryResults({ inq, canEdit }: { inq: InquirySession; canEdit:
   return (
     <section aria-label="照会の回答" className="space-y-2">
       {rows.map((i) => (
-        <div key={i.id} className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-xl bg-panel px-4 py-3 shadow-card">
+        <div key={i.id} className="reveal flex flex-wrap items-start gap-x-3 gap-y-2 rounded-xl bg-panel px-4 py-3 shadow-card">
           {i.applied.length ? (
             <MailCheck className="mt-0.5 size-4 shrink-0 text-pass-ink" aria-hidden />
           ) : (

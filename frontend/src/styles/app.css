@@ -353,6 +353,138 @@
   }
 }
 
+/* ---- 申請書が書かれていく -------------------------------------------------------------
+ * 文字は 1 コマずつ流れ、最後の数文字はまだ乾いていないインクのように薄い（DocumentView の tail）。
+ * キャレットは書いている間は点灯、次の文章を待つ間だけゆっくり点滅する。根拠の番号は閉じてから小さく弾んで現れる。 */
+.caret {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 16%, transparent);
+}
+.caret-wait {
+  animation: caret-wait 1.1s ease-in-out infinite;
+}
+@keyframes caret-wait {
+  50% {
+    opacity: 0.2;
+  }
+}
+[data-streaming] .cite {
+  animation: cite-in 300ms var(--ease-out) both;
+}
+@keyframes cite-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+/* 新しく現れた知らせ・案：少し下から、にじみが取れて定まる */
+.reveal {
+  animation: reveal 280ms var(--ease-out) both;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+}
+/* 値が替わった小さな札（状態・版）：入れ替わったことが分かる程度に */
+.swap-in {
+  animation: swap-in 260ms var(--ease-out) both;
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+/* 操作バー：次にやることが替わると、文と主な操作が下から入れ替わる */
+.bar-in {
+  animation: bar-in 300ms var(--ease-out) both;
+}
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+/* 段階の印：済んだ段に、チェックが小さく現れる */
+.check-in {
+  animation: check-in 360ms var(--ease-out) 250ms both;
+}
+@keyframes check-in {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+/* 採用した・直した欄：藍の下地が引いて、どこが変わったかを残す */
+.settle {
+  animation: settle 1300ms var(--ease-out) both;
+}
+@keyframes settle {
+  from {
+    background-color: var(--accent-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+/* ---- 画面の骨組みが変わるとき（React の ViewTransition） ---------------------------------
+ * 申請書のパネル（ws-pane）は今の位置・大きさから新しい位置へ形を変えて移り、比較（ws-main）は退く。
+ * 中身は引き伸ばさず、左上に合わせて切り抜いたまま溶け合わせる。 */
+::view-transition-group(ws-pane),
+::view-transition-group(ws-main),
+::view-transition-group(selection-card) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(ws-pane),
+::view-transition-new(ws-pane),
+::view-transition-old(ws-main),
+::view-transition-new(ws-main),
+::view-transition-old(selection-card),
+::view-transition-new(selection-card) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-image-pair(ws-pane),
+::view-transition-image-pair(ws-main),
+::view-transition-image-pair(selection-card) {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+::view-transition-old(ws-main):only-child {
+  animation: vt-fade-out 180ms var(--ease-out) both;
+}
+::view-transition-new(ws-main):only-child {
+  animation: vt-fade-in 260ms var(--ease-out) 80ms both;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+  }
+}
+
 /* テーマの切り替えは画面全体をさっと溶かす（View Transitions 対応ブラウザのみ） */
 ::view-transition-old(root),
 ::view-transition-new(root) {

@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { q } from "@/lib/queries";
 import { type Body, type Issue, lockCase, sectionText, streamAgent, useApplicationActions, withSection } from "./api";
 import { type Section, sectionsOf } from "./DocumentView";
 import type { Step } from "./Panels";
+import { LiveText } from "./stream";
 
 export type Proposal = { body: Body; base: number; instruction: string };
 export type Scope = { section: string; text: string; label: string };
@@ -22,7 +23,9 @@ export function useApplicationSession(caseNo: string) {
   const actions = useApplicationActions(caseNo);
 
   const [steps, setSteps] = useState<Step[]>([]);
-  const [live, setLive] = useState<Record<string, string> | null>(null);
+  // 流れてくる文章は欄ごとに購読する（届くたびに案件の画面全体を描き直さない）
+  const [live] = useState(() => new LiveText());
+  const [streaming, setStreaming] = useState(false);
   const [writing, setWriting] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [proposal, setProposal] = useState<Proposal | null>(null);
@@ -60,11 +63,15 @@ export function useApplicationSession(caseNo: string) {
   const run = async (kind: "draft" | "revise", text: string, sc: Scope | null = scope) => {
     const ctrl = new AbortController();
     abort.current = ctrl;
-    setRunning(true);
-    setSteps([]);
-    setError(null);
-    setProposal(null);
-    setLive({});
+    live.reset();
+    // 遷移として切り替える：補足の画面の「発注先」の要約が、申請書の「一 選定の内容」へ形を変えてつながる
+    startTransition(() => {
+      setRunning(true);
+      setSteps([]);
+      setError(null);
+      setProposal(null);
+      setStreaming(true);
+    });
     const upsert = (s: Step) => setSteps((prev) => (prev.some((p) => p.id === s.id) ? prev.map((p) => (p.id === s.id ? s : p)) : [...prev, s]));
     try {
       await streamAgent(
@@ -74,7 +81,7 @@ export function useApplicationSession(caseNo: string) {
           if (e.type === "step") upsert({ id: e.id, status: e.status, label: e.label });
           else if (e.type === "delta") {
             setWriting(e.section);
-            setLive((prev) => ({ ...prev, [e.section]: (prev?.[e.section] ?? "") + e.text }));
+            live.append(e.section, e.text);
           } else if (e.type === "result") {
             setInstruction("");
             void qc.invalidateQueries({ queryKey: ["case", caseNo] });
@@ -87,14 +94,18 @@ export function useApplicationSession(caseNo: string) {
         },
         ctrl.signal,
       );
+      // 届いた文章を見せ終わるまで待つ（表示は届くより少し遅れて、なめらかに進むため）
+      await live.drain();
     } catch (e) {
       if (ctrl.signal.aborted) upsert({ id: "stopped", status: "done", label: "止めました。書きかけの文章は保存していません" });
       else setError(e instanceof Error ? e.message : "失敗しました");
     } finally {
+      // 保存された版が届いてから流れの表示をやめる（いったん古い本文に戻って見えないように）
+      await qc.invalidateQueries({ queryKey: ["case", caseNo] });
       setRunning(false);
       setWriting(null);
-      setLive(null);
-      await qc.invalidateQueries({ queryKey: ["case", caseNo] });
+      setStreaming(false);
+      live.reset();
     }
   };
 
@@ -136,7 +147,7 @@ export function useApplicationSession(caseNo: string) {
 
   return {
     caseNo, query: appQ, app, actions, canEdit, viewer, presets, setPresets,
-    steps, live, writing, running, proposal, setProposal, decisions, changed, pending,
+    steps, live, streaming, writing, running, proposal, setProposal, decisions, changed, pending,
     instruction, setInstruction, scope, setScope, error, setError,
     sections, facts, shown, version, blocks,
     run, stop, commitProposal, acceptAll, decide, saveSection,
