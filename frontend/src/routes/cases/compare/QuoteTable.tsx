@@ -60,7 +60,7 @@ function CellView({ c, big }: { c: Cell; big?: boolean }) {
     <div className="flex items-start gap-2">
       {!quiet && c.verdict && <VerdictGlyph verdict={c.verdict} size={15} className={big ? "mt-1.5" : "mt-[3px]"} />}
       <div className="min-w-0">
-        <div className={cx("num", big ? "text-xl leading-7 font-semibold tracking-[-0.01em]" : "text-sm font-medium", "text-ink")}>{c.text}</div>
+        <div className={cx("num", big ? "text-lg leading-7 font-semibold tracking-[-0.01em] whitespace-nowrap" : "text-sm font-medium", "text-ink")}>{c.text}</div>
         {c.sub && <div className="num mt-0.5 text-xs leading-[18px] text-ink-2">{c.sub}</div>}
       </div>
     </div>
