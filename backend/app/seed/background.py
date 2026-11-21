@@ -60,7 +60,9 @@ class Spec:
     product: str
     quantity: int
     days_ago: int  # 基準日から何日前に受け付けたか
-    outcome: str  # approved / returned（差し戻しを経て承認）/ received / collecting
+    outcome: (
+        str  # approved / returned（差し戻しを経て承認）/ pending（承認待ち）/ received / collecting
+    )
     title: str
 
 
@@ -87,6 +89,9 @@ SPECS = [
     Spec("D-PC", "P-4002", 150, 22, "approved", "保護メガネ（曇り止め）"),
     Spec("D-QA", "P-1001", 25, 18, "approved", "ノート PC（品質保証課の一斉入替）"),
     Spec("D-PC", "P-7001", 8, 14, "collecting", "電動ドライバー 18V（増設ライン）"),
+    # 決裁者が開いてすぐ確かめられるよう、承認待ちを 2 件（調達部長・購買課長）
+    Spec("D-QA", "P-2002", 4, 10, "pending", "片袖デスク（品質保証課の増員）"),
+    Spec("D-AC", "P-1001", 6, 9, "pending", "ノート PC（経理課の入替）"),
     Spec("D-IS", "P-5003", 12, 4, "received", "トナーカートリッジ（情報システム課）"),
     Spec("D-AC", "P-1002", 6, 3, "received", "24 インチモニター（経理課）"),
 ]
@@ -148,7 +153,8 @@ async def seed_background(
         buyer = ("mizuno", "kitamura")[i % 2]
         amount = std * s.quantity
         case = Case(
-            case_no=case_no, title=s.title, status=s.outcome if s.outcome in ("received", "collecting") else "approved",
+            case_no=case_no, title=s.title,
+            status={"received": "received", "collecting": "collecting", "pending": "pending_approval"}.get(s.outcome, "approved"),
             department_code=s.department, requester_id=users[requester[s.department]].id,
             buyer_id=users[buyer].id, created_on=d(created), product_code=p.code, category_code=p.category,
             quantity=s.quantity, unit=p.unit, desired_date=d(add_business_days(created, 25)),
@@ -275,6 +281,9 @@ async def seed_background(
                                   data={"version": 2, "amount": ev.decision_amount,
                                         "route": ev.approval_route}))  # fmt: skip
         app.submitted_version_id = v.id
+        if s.outcome == "pending":
+            app.status, app.step = "pending", 0
+            continue
         for n, step in enumerate(route):
             day = add_business_days(day, 1 if n < 2 else 2)
             last = n == len(route) - 1

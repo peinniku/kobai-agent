@@ -151,14 +151,17 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
         className={cx("relative hidden overflow-x-auto px-2 pb-2 md:block", more && "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]")}
       >
         {/* 会社の列は同じ幅。1 列あたり 10rem を下回るときだけ横に送る */}
-        <table className="w-full table-fixed border-separate border-spacing-0 text-left" style={{ minWidth: `${8.5 + quotes.length * 10}rem` }}>
+        <table className="w-full table-fixed border-separate border-spacing-0 text-left" style={{ minWidth: `${9.5 + quotes.length * 10}rem` }}>
           <thead>
             <tr>
-              <th className="w-[8.5rem] px-3 pb-3"><span className="sr-only">項目</span></th>
+              <th className="w-[9.5rem] px-3 pb-3"><span className="sr-only">項目</span></th>
               {quotes.map((q) => (
                 <th key={q.id} scope="col" className={cx("px-3 pt-3 pb-3 align-top font-normal", on(q) && "rounded-t-lg bg-accent-soft")}>
-                  <span className={cx("inline-flex h-5 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>
-                  <SupplierLink caseNo={caseNo} quoteKey={q.id} name={q.supplier.name} className="mt-1.5" />
+                  <span className="flex items-center gap-1.5">
+                    <span className={cx("inline-flex h-5 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>
+                    <FileText className="size-3.5 text-ink-3" aria-hidden />
+                  </span>
+                  <SupplierLink caseNo={caseNo} quoteKey={q.id} name={q.supplier.name} short className="mt-1.5" />
                   <div className="mt-0.5 text-xs text-ink-3">
                     {headlineReason(q) ?? `${q.format_label}の見積`}
                   </div>
@@ -184,7 +187,7 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
               <tr key={row.key}>
                 <th scope="row" className="border-t border-line px-3 py-3 align-top font-normal">
                   <Tip content={row.hint} side="right">
-                    <span className="inline-flex cursor-help items-center gap-2 text-sm text-ink-2">
+                    <span className="inline-flex cursor-help items-center gap-2 text-sm whitespace-nowrap text-ink-2">
                       <row.icon className="size-4 shrink-0 text-ink-3" aria-hidden />
                       {row.label}
                     </span>
@@ -290,16 +293,19 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
 }
 
 /** 仕入先名から、その見積の原本と読み取り結果（確認画面）へ。 */
-function SupplierLink({ caseNo, quoteKey, name, className }: { caseNo: string; quoteKey: string; name: string; className?: string }) {
+/** 会社名（原本へのリンク）。short のときは「株式会社」などを外して見せ、正式名は title に */
+function SupplierLink({ caseNo, quoteKey, name, className, short }: { caseNo: string; quoteKey: string; name: string; className?: string; short?: boolean }) {
   return (
     <Link
       to="/cases/$caseNo/quotes/$key"
       params={{ caseNo, key: quoteKey }}
-      title="原本と読み取り結果を見る"
+      title={`${name}：原本と読み取り結果を見る`}
       className={cx("group/sup flex items-start gap-1 text-sm leading-5 font-semibold text-ink hover:text-accent-ink", className)}
     >
-      <span className="underline-offset-2 group-hover/sup:underline">{name}</span>
-      <FileText className="mt-0.5 size-3.5 shrink-0 text-ink-3 transition-colors duration-150 group-hover/sup:text-accent-ink" aria-hidden />
+      <span className="min-w-0 underline-offset-2 [overflow-wrap:anywhere] group-hover/sup:underline">
+        {short ? name.replace(/(株式会社|合同会社|有限会社)/g, "").trim() : name}
+      </span>
+      {!short && <FileText className="mt-0.5 size-3.5 shrink-0 text-ink-3 transition-colors duration-150 group-hover/sup:text-accent-ink" aria-hidden />}
     </Link>
   );
 }

@@ -296,6 +296,10 @@
     transform: translateY(6px);
   }
 }
+/* ログイン画面の入り：説明と入口が、少し下から定まる（一度だけ） */
+.login-in {
+  animation: page-in 480ms var(--ease-out) both;
+}
 /* 読み込み後に差し替わる中身 */
 .appear {
   animation: fade-in 220ms var(--ease-out);
@@ -509,6 +513,7 @@ td,
 th {
   word-break: auto-phrase;
   line-break: strict; /* 長音「ー」や小書きが行頭に来ないように */
+  overflow-wrap: anywhere; /* 1 つの文節が欄より長い（長い社名など）ときだけ、文節の中でも折り返す */
 }
 
 /* スマホ：入力欄にフォーカスしたとき iOS が拡大しないよう、16px 未満にしない（レイヤーの外に置いて上書き） */

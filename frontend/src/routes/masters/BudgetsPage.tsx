@@ -36,13 +36,13 @@ export function BudgetsPage() {
         ) : b.isError ? (
           <ErrorState error={b.error} onRetry={() => b.refetch()} />
         ) : (
-          <table className="w-full min-w-[680px] text-sm">
+          <table className="w-full text-sm sm:min-w-[680px]">
             <thead>
               <tr className="text-left text-xs text-ink-3">
                 <th className="px-5 py-3 font-medium">科目</th>
-                <th className="w-[34%] px-4 py-3 font-medium">消化率</th>
-                <th className="px-4 py-3 text-right font-medium">執行額</th>
-                <th className="px-4 py-3 text-right font-medium">年間予算</th>
+                <th className="px-4 py-3 font-medium sm:w-[34%]">消化率</th>
+                <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">執行額</th>
+                <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">年間予算</th>
                 <th className="px-5 py-3 text-right font-medium">残り</th>
                 {admin && <th className="w-36 px-5 py-3"><span className="sr-only">操作</span></th>}
               </tr>
@@ -58,8 +58,8 @@ export function BudgetsPage() {
                       <span className="num w-12 text-right text-xs text-ink-2">{formatPercent(r.rate)}</span>
                     </div>
                   </td>
-                  <td className="num px-4 py-3.5 text-right text-ink">{man(r.executed_amount)}</td>
-                  <td className="num px-4 py-3.5 text-right text-ink-2">{man(r.annual_amount)}</td>
+                  <td className="num hidden px-4 py-3.5 text-right text-ink sm:table-cell">{man(r.executed_amount)}</td>
+                  <td className="num hidden px-4 py-3.5 text-right text-ink-2 sm:table-cell">{man(r.annual_amount)}</td>
                   <td className="num px-5 py-3.5 text-right text-ink-2">{man(r.annual_amount - r.executed_amount)}</td>
                   {admin && (
                     <td className="px-5 py-3.5 text-right">
@@ -86,8 +86,8 @@ export function BudgetsPage() {
               <tr className="border-t border-line-2 font-semibold">
                 <td className="px-5 py-3.5 text-ink">合計</td>
                 <td className="num px-4 py-3.5 text-xs text-ink-2">{total.annual ? formatPercent(total.spent / total.annual) : "—"}</td>
-                <td className="num px-4 py-3.5 text-right text-ink">{man(total.spent)}</td>
-                <td className="num px-4 py-3.5 text-right text-ink">{man(total.annual)}</td>
+                <td className="num hidden px-4 py-3.5 text-right text-ink sm:table-cell">{man(total.spent)}</td>
+                <td className="num hidden px-4 py-3.5 text-right text-ink sm:table-cell">{man(total.annual)}</td>
                 <td className="num px-5 py-3.5 text-right text-ink">{man(total.annual - total.spent)}</td>
                 {admin && <td aria-hidden />}
               </tr>

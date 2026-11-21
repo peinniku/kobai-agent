@@ -217,15 +217,16 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
         <QuoteTable ev={ev.data} caseNo={c.case_no} canEdit={canEditCase} />
       ) : (
         !ev.data.recommendation.out_of_scope &&
-        !inboxFirst && (
+        !inboxFirst &&
+        (inRfq ? (
+          <RfqFlow sent={(rfq.state?.requests.length ?? 0) > 0} />
+        ) : (
           <Panel title="見積の比較">
             <EmptyState title="見積はまだ届いていません">
-              {inRfq
-                ? "依頼した仕入先から返信が届くと、添付の見積を自動で読み取ってここに並べます。メール以外で届いた見積は、下の「見積の原本」に入れてください。"
-                : "仕入先から見積が届いたら、下の「見積の原本」に入れてください。読み取った値で総調達コストと規程の検査を見比べられます。"}
+              仕入先から見積が届いたら、下の「見積の原本」に入れてください。読み取った値で総調達コストと規程の検査を見比べられます。
             </EmptyState>
           </Panel>
-        )
+        ))
       )}
       {!inboxFirst && <QuoteInbox caseNo={c.case_no} canEdit={canEditQuotes} action={addButton} />}
       {!inboxFirst && addPanel}
@@ -351,6 +352,44 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
         </div>
       </div>
     </HighlightProvider>
+  );
+}
+
+/** 見積依頼の段階：比較に進むまでの流れ（いまどこか）。大きな空の表の代わりに */
+function RfqFlow({ sent }: { sent: boolean }) {
+  const steps = [
+    { label: "依頼メールを送る", sub: "右で本文を確かめてから" },
+    { label: "仕入先が返信", sub: "添付の見積を自動で読み取り" },
+    { label: "読み取りを確かめる", sub: "原本と並べて確定" },
+    { label: "比較・選定", sub: "総額と規程で推薦" },
+  ];
+  const at = sent ? 1 : 0;
+  return (
+    <section aria-label="これからの流れ" className="rounded-xl bg-panel px-5 py-4 shadow-card">
+      <h2 className="text-sm font-semibold text-ink">見積がそろうまで</h2>
+      <ol className="mt-3 grid gap-3 sm:grid-cols-4 sm:gap-2">
+        {steps.map((st, i) => (
+          <li key={st.label} className="flex gap-2.5 sm:block">
+            <div className="flex items-center gap-2">
+              <span
+                className={cx(
+                  "grid size-5 shrink-0 place-items-center rounded-full text-2xs font-semibold transition-colors duration-300",
+                  i < at ? "bg-accent text-on-accent" : i === at ? "bg-accent-soft text-accent-ink ring-1 ring-accent-line" : "bg-sunken text-ink-3",
+                )}
+              >
+                {i + 1}
+              </span>
+              {i < steps.length - 1 && <span aria-hidden className={cx("hidden h-px flex-1 sm:block", i < at ? "bg-accent" : "bg-line-2")} />}
+            </div>
+            <div className="sm:mt-2 sm:pr-3">
+              <div className={cx("text-sm font-medium", i === at ? "text-ink" : "text-ink-2")}>{st.label}</div>
+              <div className="text-xs text-ink-3">{st.sub}</div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-ink-3">メール以外で届いた見積は、下の「見積の原本」に入れると同じように読み取ります。</p>
+    </section>
   );
 }
 

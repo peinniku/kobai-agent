@@ -21,8 +21,10 @@ def test_specs_avoid_base_cases() -> None:
 async def test_background_cases_are_complete(client: AsyncClient) -> None:
     async with get_sessionmaker()() as db:
         bg = (await db.scalars(select(Case).where(Case.is_demo_fixture.is_(False)))).all()
-        assert len(bg) == len(SPECS) == 24
-        assert Counter(c.status for c in bg) == {"approved": 21, "received": 2, "collecting": 1}
+        assert len(bg) == len(SPECS) == 26
+        assert Counter(c.status for c in bg) == {
+            "approved": 21, "pending_approval": 2, "received": 2, "collecting": 1,
+        }  # fmt: skip
         for c in bg:
             if c.status != "approved":
                 continue

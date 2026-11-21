@@ -162,9 +162,9 @@ async def test_draft_revise_submit_and_approve(
     ).status_code == 403
     ishida = await login(client, "ishida")
     inbox = (await client.get("/api/approvals", headers=ishida)).json()
-    assert [i["case_no"] for i in inbox] == [no] and inbox[0][
-        "supplier_name"
-    ] == "アオバ情報システム"
+    # 背景の承認待ち（シード）もあるので、この案件だけを見る
+    mine = [i for i in inbox if i["case_no"] == no]
+    assert len(mine) == 1 and mine[0]["supplier_name"] == "アオバ情報システム"
     r = await client.post(
         f"/api/cases/{no}/application/approve", headers=ishida, json={"comment": "了承"}
     )

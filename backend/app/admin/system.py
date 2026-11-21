@@ -193,7 +193,7 @@ async def status(db: AsyncSession, settings: Settings | None = None) -> list[Sec
     out.append(Section("demo", "デモのデータ", [
         Item("基準日", str(v.get("anchor", "—"))),
         Item("デモの日付へのずらし", f"{v.get('shift_days', 0)} 日"),
-        Item("シードした日時", str(v.get("seeded_at", "—"))[:16].replace("T", " ")),
+        Item("シードした日時", _jst(v.get("seeded_at"))),
     ]))  # fmt: skip
     return out
 
@@ -287,3 +287,13 @@ async def stop() -> None:
         with contextlib.suppress(asyncio.CancelledError):
             await _task
         _task = None
+
+
+def _jst(iso: object) -> str:
+    """保存した時刻（UTC）を日本時間で。"""
+    if not isinstance(iso, str):
+        return "—"
+    from datetime import datetime
+
+    return datetime.fromisoformat(iso).astimezone(clock.TOKYO).strftime("%Y-%m-%d %H:%M")
+
