@@ -29,9 +29,11 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
 
 /** テーマの切り替え。対応ブラウザでは画面全体を溶かすように替える */
 function switchTheme(set: (t: Theme) => void, next: Theme) {
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (doc.startViewTransition) doc.startViewTransition(() => set(next));
-  else set(next);
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+  if (!doc.startViewTransition) return set(next);
+  const root = document.documentElement;
+  root.dataset.vt = "theme"; // この遷移の間だけ、画面全体を溶かす
+  void doc.startViewTransition(() => set(next)).finished.finally(() => delete root.dataset.vt);
 }
 
 /** 現在地の白い面。項目の間を滑って移る（初回と開閉の直後は動かさず、その場に置く） */

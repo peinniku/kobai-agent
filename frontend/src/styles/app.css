@@ -489,9 +489,16 @@
   }
 }
 
-/* テーマの切り替えは画面全体をさっと溶かす（View Transitions 対応ブラウザのみ） */
+/* 画面全体（root）は動かさない。骨組みの遷移で動くのは名前の付いた部分（申請書のパネル・比較・選定の要約）だけ。
+ * 画面全体を溶かすのはテーマの切り替えのときだけ（data-vt="theme" の間）。
+ * こうしないと、骨組みの遷移のたびに画面全体が薄くなり、下の操作バーが一瞬消える */
 ::view-transition-old(root),
 ::view-transition-new(root) {
+  animation: none;
+}
+:root[data-vt="theme"]::view-transition-old(root),
+:root[data-vt="theme"]::view-transition-new(root) {
+  animation: revert;
   animation-duration: 240ms;
   animation-timing-function: var(--ease-out);
 }

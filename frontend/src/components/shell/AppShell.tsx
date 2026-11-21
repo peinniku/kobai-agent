@@ -61,11 +61,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-frame">
-      {/* トースト：知らせの元（右上のベル）のすぐ下に、短く。下には操作バーと確定の操作があるので重ねない */}
+      {/* トースト：右上の、上のバーの高さに。見出し・段階の印・下の操作バーのどれにも重ねない（スマホは上のバーに重ねる） */}
       <Toaster
         position={wide ? "top-right" : "top-center"}
-        offset={{ top: 56, right: 24 }}
-        mobileOffset={{ top: 56, left: 12, right: 12 }}
+        offset={{ top: 8, right: 64 }}
+        mobileOffset={{ top: 4, left: 8, right: 8 }}
         gap={8}
         visibleToasts={3}
         toastOptions={{

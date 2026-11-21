@@ -60,7 +60,7 @@ function CaseAlerts({ ev }: { ev: Evaluation }) {
 }
 
 /** 案件の結論。推薦・保留・対象外のどれかを、根拠の数字と一緒に最初に見せる。 */
-export function Recommendation({ ev, canAct, compact = false }: { ev: Evaluation; canAct: boolean; compact?: boolean }) {
+export function Recommendation({ ev, compact = false }: { ev: Evaluation; compact?: boolean }) {
   const r = ev.recommendation;
   const rec = ev.quotes.find((q) => q.id === r.quote_id);
 
@@ -103,7 +103,6 @@ export function Recommendation({ ev, canAct, compact = false }: { ev: Evaluation
             </ul>
           )}
           <CaseAlerts ev={ev} />
-          {canAct && waiting.length > 0 && <p className="mt-4 text-xs text-ink-3">足りない項目は、下のバーから仕入先に照会できます。</p>}
         </div>
         {canChart(ev) && (
           <div className="border-t border-line p-4 lg:border-t-0 lg:border-l">

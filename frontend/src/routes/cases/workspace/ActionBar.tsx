@@ -234,7 +234,11 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
       text: "足りない情報がそろうと推薦できます。仕入先に照会してください",
     };
   }
-  if (!app.can_edit) return { tone: "neutral", text: app.current ? "購買担当が申請書を作っています" : "購買担当が発注先を選んで申請書を作ります" };
+  if (!app.can_edit) {
+    if (app.is_owner) return { tone: "neutral", text: "照会の回答がそろうと、下書きを作れます" };
+    if (app.status === "returned") return { tone: "neutral", text: "差し戻しを受けて、購買担当が申請書を直しています" };
+    return { tone: "neutral", text: app.current ? "購買担当が申請書を作っています" : "購買担当が発注先を選んで申請書を作ります" };
+  }
 
   if (s.running) return { tone: "accent", text: "エージェントが書いています。Esc で止められます", primary: { label: "止める", icon: <CircleStop className="size-3.5" />, onClick: s.stop, keys: "Escape" } };
   const name = shortName(app.selection.supplier_name ?? "");

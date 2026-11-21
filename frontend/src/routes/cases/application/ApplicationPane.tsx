@@ -536,12 +536,14 @@ function Composer({ s, chart }: { s: Session; chart?: ReactNode }) {
         )}
       </section>
 
+      {!s.canEdit && app.is_owner && (
+        <p className="rounded-md bg-sunken px-3 py-2 text-xs leading-5 text-ink-2">仕入先への照会の回答がそろうと、下書きを作れます。推薦が変わることがあるためです。</p>
+      )}
       {s.canEdit && (
         <section>
           <label htmlFor="draft-note" className="text-sm font-semibold text-ink">
             エージェントに伝える補足 <span className="font-normal text-ink-3">（任意）</span>
           </label>
-          <p className="mt-0.5 text-xs text-ink-3">システムが知らない事情や判断の理由。日本語でなくても構いません。申請書の日本語に直して組み込みます。</p>
           <textarea
             id="draft-note"
             rows={3}
@@ -553,7 +555,7 @@ function Composer({ s, chart }: { s: Session; chart?: ReactNode }) {
             placeholder="例：これまで何度も発注していて品質が安定している／既設の機種とそろえる必要がある"
             className="mt-2 w-full resize-none rounded-lg border border-line-2 bg-panel px-3 py-2 text-sm leading-6 text-ink outline-none placeholder:text-ink-3 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent-line"
           />
-          <p className="mt-1 text-xs text-ink-3">書き終えたら、下のバーの「下書きを作る」で始めます（⌘↵ でも）。</p>
+          <p className="mt-1 text-xs text-ink-3">日本語でなくても構いません・⌘↵ で下書きを作る</p>
         </section>
       )}
     </div>

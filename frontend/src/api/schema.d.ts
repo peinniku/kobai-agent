@@ -1366,6 +1366,11 @@ export interface components {
             /** Versions */
             versions: components["schemas"]["VersionBrief"][];
             last_return: components["schemas"]["ReturnOut"] | null;
+            /**
+             * Is Owner
+             * @default false
+             */
+            is_owner: boolean;
             /** Can Edit */
             can_edit: boolean;
             /** Can Approve */

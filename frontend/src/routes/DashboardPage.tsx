@@ -13,6 +13,7 @@ import { q } from "@/lib/queries";
 import { useToday } from "@/lib/today";
 import { CaseNo, DueDate, isOpen } from "./cases/common";
 import { NextChip, nextStep } from "./cases/next";
+import { formatAgo } from "@/components/shell/Notifications";
 import { DecisionsPanel, KpiPanel, RequestsPanel } from "./home/RolePanels";
 import { TodayPanel } from "./home/TodayPanel";
 import { UnroutedMailPanel } from "./home/UnroutedMailPanel";
@@ -255,6 +256,7 @@ function ApprovalInbox() {
                   <div className="num mt-0.5 text-xs text-ink-2">
                     {a.supplier_name}
                     {a.amount != null && `・${formatNumber(a.amount)}円`}
+                    {a.submitted_at && <span className="text-ink-3">・{formatAgo(a.submitted_at)}に提出</span>}
                   </div>
                 </div>
                 <span className="inline-flex h-8 shrink-0 items-center rounded-lg bg-accent px-3 text-sm font-medium text-on-accent">開いて決裁</span>

@@ -61,7 +61,17 @@ function CellView({ c, big }: { c: Cell; big?: boolean }) {
       {!quiet && c.verdict && <VerdictGlyph verdict={c.verdict} size={15} className={big ? "mt-1.5" : "mt-[3px]"} />}
       <div className="min-w-0">
         <div className={cx("num", big ? "text-lg leading-7 font-semibold tracking-[-0.01em] whitespace-nowrap" : "text-sm font-medium", "text-ink")}>{c.text}</div>
-        {c.sub && <div className="num mt-0.5 text-xs leading-[18px] text-ink-2">{c.sub}</div>}
+        {c.sub && (
+          <div className="num mt-0.5 text-xs leading-[18px] text-ink-2">
+            {/* 総額の内訳は 1 項目 1 行に（文の途中で折り返さない） */}
+            {c.sub.split(" + ").map((part, i) => (
+              <span key={i} className="block">
+                {i > 0 && "＋ "}
+                {part}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -213,9 +223,9 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
             {hasOptional && (
               <tr>
                 <th scope="row" className="border-t border-line px-3 py-3 align-top font-normal">
-                  <span className="inline-flex items-center gap-2 text-sm text-ink-2">
+                  <span className="inline-flex items-center gap-2 text-sm whitespace-nowrap text-ink-2">
                     <PackagePlus className="size-4 shrink-0 text-ink-3" aria-hidden />
-                    任意オプション
+                    オプション
                   </span>
                 </th>
                 {quotes.map((q) => (

@@ -8,8 +8,9 @@ export type NextStep = { label: string; tone: "accent" | "info" | "warn" | "fail
 
 /** 案件の状態と判定から、購買担当が次にやることを 1 語で */
 export function nextStep(c: Summary, o?: Overview): NextStep {
-  if (c.status === "pending_approval") return { label: "承認待ち", tone: "neutral" };
-  if (c.status === "approved") return { label: "承認済み", tone: "neutral" };
+  // 提出の後は、購買担当にやることはない（状態の札と同じ言葉は繰り返さない）
+  if (c.status === "pending_approval") return { label: "決裁を待つ", tone: "neutral" };
+  if (c.status === "approved") return { label: "発注へ", tone: "neutral" };
   if (c.status === "returned") return { label: "差し戻しを直す", tone: "warn" };
   if (c.status === "inquiring") return { label: "照会の回答待ち", tone: "neutral" };
   if (c.status === "drafting") return { label: "申請書を仕上げる", tone: "accent" };

@@ -141,7 +141,8 @@ function PdfPages({ segments, active }: { segments: Segment[]; active: Segment |
   const box = useFocus(active);
   const pages = [...new Set(segments.map((s) => s.page ?? 1))];
   // 紙の幅に合わせると文字が小さいので、拡大して原本の文字そのものを読めるように（拡大中は縦横に送れる）
-  const [zoom, setZoom] = useState<(typeof ZOOMS)[number]>(1);
+  // 見積の PDF は文字が小さいので、1.5 倍から始める（横に送れる）
+  const [zoom, setZoom] = useState<(typeof ZOOMS)[number]>(1.5);
   return (
     <div>
       <div className="sticky top-0 z-[2] mb-2 flex justify-end">

@@ -135,8 +135,8 @@ export function LoginPage() {
             <h2 className="text-xs font-medium text-ink-3">評価で確かめたこと</h2>
             <ul className="mt-2 space-y-1.5">
               {PROOF.map((t) => (
-                <li key={t} className="flex items-start gap-2 text-sm text-ink-2">
-                  <VerdictGlyph verdict="pass" size={14} className="mt-[3px] shrink-0" />
+                <li key={t} className="flex items-start gap-2.5 text-sm text-ink-2">
+                  <span aria-hidden className="mt-[9px] h-px w-2.5 shrink-0 bg-ink-3" />
                   {t}
                 </li>
               ))}

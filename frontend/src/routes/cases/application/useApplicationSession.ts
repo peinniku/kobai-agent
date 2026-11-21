@@ -112,7 +112,8 @@ export function useApplicationSession(caseNo: string) {
   const sections: Section[] = useMemo(() => (app ? sectionsOf(app, app.current?.body ?? null) : []), [app]);
   const facts = useMemo(() => new Map((app?.facts ?? []).map((f) => [f.id, f])), [app?.facts]);
 
-  const viewer = !app?.can_edit; // 決裁者・依頼者など
+  // 書かない人（決裁者・依頼者など）。担当の購買担当は、照会中などで今は直せなくても書く人として見せる
+  const viewer = !app?.can_edit && !app?.is_owner;
   const shown: Body | null = !app ? null : viewer ? (app.submitted?.body ?? app.current?.body ?? null) : (app.current?.body ?? null);
   const version = !app ? null : viewer ? (app.submitted ?? app.current) : app.current;
   const blocks = (version?.open_blocks ?? []) as Issue[];

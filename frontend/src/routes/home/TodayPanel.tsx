@@ -49,12 +49,13 @@ export function TodayPanel() {
                     <k.icon className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 text-xs text-ink-3">
-                      <span className="font-medium">{k.label}</span>
+                    <div className="flex min-w-0 items-baseline gap-2">
+                      <span className="truncate text-sm font-medium text-ink">{t.title}</span>
                       <CaseNo value={t.case_no} />
                     </div>
-                    <div className="truncate text-sm font-medium text-ink">{t.title}</div>
-                    <div className="truncate text-xs text-ink-2">{t.text}</div>
+                    <div className="truncate text-xs text-ink-2">
+                      <span className="font-medium text-ink">{k.label}</span>：{t.text}
+                    </div>
                   </div>
                   <ChevronRight className="size-4 shrink-0 text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
                 </Link>

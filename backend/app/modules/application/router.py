@@ -115,6 +115,7 @@ class ApplicationOut(BaseModel):
     submitted: VersionOut | None
     versions: list[VersionBrief]
     last_return: ReturnOut | None
+    is_owner: bool = False  # 担当の購買担当（照会中などで今は直せなくても、書く人）
     can_edit: bool
     can_approve: bool
     lock_holder: str | None
@@ -292,6 +293,7 @@ async def build_out(db: Db, case: Case, user: User) -> ApplicationOut:
         if ret and app and app.status == "returned"
         else None,
         can_edit=service.can_edit(user, case) and case.status in service.EDITABLE_CASE,
+        is_owner=service.can_edit(user, case),
         can_approve=bool(app and service.current_approver(app) == user.id),
         lock_holder=await service.lock_holder(db, case, user),
         presets=preset.instructions if preset else [],

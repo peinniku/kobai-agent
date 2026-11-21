@@ -33,12 +33,18 @@ export function RfqCandidates({ r, onClose }: { r: Rfq; onClose?: () => void }) 
         (!st.requests.length || r.selection.length > 0) && (
           <label className="flex items-center gap-2 text-xs text-ink-2">
             回答期限
-            <input
-              type="date"
-              value={r.due}
-              onChange={(e) => e.target.value && r.setDue(e.target.value)}
-              className="num h-8 rounded-md border border-line-2 bg-panel px-2 text-sm text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent-line"
-            />
+            {/* 端末の言語に左右されないよう、日付は日本語の表記で見せる。押すと日付を選べる（下に透明の日付欄） */}
+            <span className="relative inline-flex h-8 items-center rounded-md border border-line-2 bg-panel px-2.5 text-sm text-ink focus-within:border-accent focus-within:ring-2 focus-within:ring-accent-line">
+              <span className="num">{formatDateShort(r.due)}</span>
+              <input
+                type="date"
+                aria-label="回答期限"
+                value={r.due}
+                onChange={(e) => e.target.value && r.setDue(e.target.value)}
+                onClick={(e) => (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.()}
+                className="absolute inset-0 cursor-pointer opacity-0"
+              />
+            </span>
           </label>
         )
       }

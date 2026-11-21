@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, ChevronRight, Clock3, type LucideIcon, MailPlus, Package, Wallet } from "lucide-react";
+import { CalendarClock, ChevronRight, FileSearch, Clock3, type LucideIcon, MailPlus, Package, Wallet } from "lucide-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { startTransition, useDeferredValue, useEffect, useRef, useState, ViewTransition } from "react";
 import type { Schemas } from "@/api/client";
@@ -219,7 +219,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
       {(ev.data.quotes.length > 0 || ev.data.recommendation.out_of_scope) && (
         // 推薦が替わった（保留から推薦へ・別の会社へ）ときは、結論のカードを入れ直して替わったことを見せる
         <div key={`${ev.data.recommendation.out_of_scope}|${ev.data.recommendation.hold}|${ev.data.recommendation.quote_id}`} className="reveal">
-          <Recommendation ev={ev.data} canAct={canAct} compact={hasPane} />
+          <Recommendation ev={ev.data} compact={hasPane} />
         </div>
       )}
       {ev.data.quotes.length > 0 ? (
@@ -373,46 +373,21 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
   );
 }
 
-/** 見積依頼の段階：比較に進むまでの流れ（いまどこか）。大きな空の表の代わりに */
+/** 見積依頼の段階：比較の表の代わりに、ここに何が来るかを 1 枚で（段階の印は上にあるので、ここでは繰り返さない） */
 function RfqFlow({ sent, late }: { sent: boolean; late: boolean }) {
-  const steps = [
-    { label: "依頼メールを送る", sub: "右で本文を確かめてから" },
-    { label: "仕入先が返信", sub: late ? "回答期限を過ぎています。下のバーから催促できます" : "添付の見積を自動で読み取り" },
-    { label: "読み取りを確かめる", sub: "原本と並べて確定" },
-    { label: "比較・選定", sub: "総額と規程で推薦" },
-  ];
-  const at = sent ? 1 : 0;
   return (
-    <section aria-label="これからの流れ" className="rounded-xl bg-panel px-5 py-4 shadow-card">
-      <h2 className="text-sm font-semibold text-ink">見積がそろうまで</h2>
-      <ol className="mt-3 grid gap-3 sm:grid-cols-4 sm:gap-2">
-        {steps.map((st, i) => (
-          <li key={st.label} className="flex gap-2.5 sm:block">
-            <div className="flex items-center gap-2">
-              {/* 上の段階の印（1〜4）と混ざらないよう、番号ではなく点で */}
-              <span
-                aria-hidden
-                className={cx(
-                  "grid size-3 shrink-0 place-items-center rounded-full transition-colors duration-300",
-                  i < at
-                    ? "bg-accent text-on-accent"
-                    : i === at
-                      ? late && i === 1
-                        ? "bg-warn-soft text-warn-ink ring-1 ring-warn"
-                        : "bg-accent-soft text-accent-ink ring-1 ring-accent-line"
-                      : "bg-sunken text-ink-3",
-                )}
-              />
-              {i < steps.length - 1 && <span aria-hidden className={cx("hidden h-px flex-1 sm:block", i < at ? "bg-accent" : "bg-line-2")} />}
-            </div>
-            <div className="sm:mt-2 sm:pr-3">
-              <div className={cx("text-sm font-medium", i === at ? "text-ink" : "text-ink-2")}>{st.label}</div>
-              <div className={cx("text-xs", late && i === 1 ? "text-warn-ink" : "text-ink-3")}>{st.sub}</div>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3 text-xs text-ink-3">メール以外で届いた見積は、下の「見積の原本」に入れると同じように読み取ります。</p>
+    <section aria-label="見積の比較" className="flex items-start gap-3 rounded-xl bg-panel px-5 py-4 shadow-card">
+      <FileSearch className={cx("mt-0.5 size-5 shrink-0", late ? "text-warn" : "text-ink-3")} aria-hidden />
+      <div className="min-w-0">
+        <h2 className="text-sm font-semibold text-ink">見積の比較</h2>
+        <p className={cx("mt-0.5 text-sm", late ? "text-warn-ink" : "text-ink-2")}>
+          {late
+            ? "回答期限を過ぎた依頼があります。催促するか、ほかの仕入先にも依頼してください。"
+            : sent
+              ? "返信が届くと添付の見積を自動で読み取ります。値を確かめて確定すると、ここに総額と規程の比較が並びます。"
+              : "依頼メールを送ると、返信の見積を読み取って、ここに総額と規程の比較が並びます。"}
+        </p>
+      </div>
     </section>
   );
 }
