@@ -438,6 +438,17 @@
 /* ---- 画面の骨組みが変わるとき（React の ViewTransition） ---------------------------------
  * 申請書のパネル（ws-pane）は今の位置・大きさから新しい位置へ形を変えて移り、比較（ws-main）は退く。
  * 中身は引き伸ばさず、左上に合わせて切り抜いたまま溶け合わせる。 */
+/* 操作バーは動かさず、そのまま一番上に描く */
+::view-transition-group(ws-bar) {
+  animation: none;
+  z-index: 10;
+}
+::view-transition-old(ws-bar) {
+  display: none;
+}
+::view-transition-new(ws-bar) {
+  animation: none;
+}
 ::view-transition-group(ws-pane),
 ::view-transition-group(ws-main),
 ::view-transition-group(selection-card) {

@@ -64,7 +64,7 @@ function CellView({ c, big }: { c: Cell; big?: boolean }) {
         {c.sub && (
           <div className="num mt-0.5 text-xs leading-[18px] text-ink-2">
             {/* 総額の内訳は 1 項目 1 行に（文の途中で折り返さない） */}
-            {c.sub.split(" + ").map((part, i) => (
+            {c.sub.split(/ [+＋] /).map((part, i) => (
               <span key={i} className="block">
                 {i > 0 && "＋ "}
                 {part}

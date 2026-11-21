@@ -14,7 +14,7 @@ from app.core.config import get_settings
 from app.ingest import service, storage
 from app.ingest.normalize import QuoteDraft
 from app.ingest.preprocess import MAX_BYTES, UnsupportedDocument, preprocess
-from app.models import Case, CaseQuote, QuoteDocument, QuoteExtraction, Supplier, User
+from app.models import Case, CaseQuote, MailMessage, QuoteDocument, QuoteExtraction, Supplier, User
 from app.modules.auth.deps import CurrentUser, Db
 from app.modules.cases.router import visible_cases
 
@@ -222,12 +222,22 @@ async def list_quotes(case_no: str, db: Db, user: CurrentUser) -> list[QuoteRowO
             .order_by(CaseQuote.received_at, CaseQuote.id)
         )
     ).all()
+    # 読み取りの前でも、メールで届いた見積は送り主の仕入先が分かる（一覧で「読み取り中…」だけにしない）
+    sender: dict[str, str] = {}
+    for m in (await db.scalars(
+        select(MailMessage).where(MailMessage.case_id == case.id, MailMessage.direction == "in",
+                                  MailMessage.supplier_code.is_not(None))
+    )).all():  # fmt: skip
+        for a in m.attachments or []:
+            if a.get("quote") and m.supplier_code:
+                sender[a["quote"]] = m.supplier_code
+    names = dict((await db.execute(select(Supplier.code, Supplier.name))).all()) if sender else {}
     return [
         QuoteRowOut(
             key=q.key,
             status=q.status,  # type: ignore[arg-type]
             supplier_code=q.supplier_code,
-            supplier_name=name,
+            supplier_name=name or names.get(sender.get(q.key, "")),
             document_id=doc.id if doc else None,
             filename=doc.filename if doc else None,
             format=doc.format if doc else None,

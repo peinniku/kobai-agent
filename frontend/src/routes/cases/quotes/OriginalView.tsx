@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { ErrorState, Skeleton } from "@/components/ui/States";
 import { cx } from "@/lib/cx";
 import { q } from "@/lib/queries";
+import { FADE_RIGHT, useMoreToRight } from "@/lib/overflow";
 import { openOriginal, usePageImage } from "./actions";
 import { type DocView, type Extraction, type Segment, formatLabel } from "./model";
 
@@ -143,6 +144,7 @@ function PdfPages({ segments, active }: { segments: Segment[]; active: Segment |
   // 紙の幅に合わせると文字が小さいので、拡大して原本の文字そのものを読めるように（拡大中は縦横に送れる）
   // 見積の PDF は文字が小さいので、1.5 倍から始める（横に送れる）
   const [zoom, setZoom] = useState<(typeof ZOOMS)[number]>(1.5);
+  const pdfMore = useMoreToRight(box, [zoom]);
   return (
     <div>
       <div className="sticky top-0 z-[2] mb-2 flex justify-end">
@@ -160,7 +162,7 @@ function PdfPages({ segments, active }: { segments: Segment[]; active: Segment |
           ))}
         </div>
       </div>
-    <div ref={box} className="space-y-4 overflow-x-auto pb-1">
+    <div ref={box} className={cx("space-y-4 overflow-x-auto pb-1", pdfMore && FADE_RIGHT)}>
       {pages.map((p) => (
         <div
           key={p}
@@ -223,13 +225,16 @@ function Grid({ caption, cells, active, headerless }: {
   active: Segment | undefined;
   headerless?: boolean;
 }) {
+  // 列が収まらないときは右端を薄くして、横に送れると示す
+  const scroll = useRef<HTMLDivElement>(null);
+  const more = useMoreToRight(scroll, [cells.length]);
   const maxCol = Math.max(...cells.map((c) => c.col));
   const rows = [...new Set(cells.map((c) => c.row))].sort((a, b) => a - b);
   const at = new Map(cells.map((c) => [`${c.row}:${c.col}`, c]));
   return (
     <div>
       {caption && <div className="mb-1.5 text-xs font-medium text-ink-2">シート「{caption}」</div>}
-      <div className="overflow-x-auto rounded-md bg-white text-[#1b1b1b] shadow-[0_1px_3px_rgb(20_24_36/0.12)]">
+      <div ref={scroll} className={cx("overflow-x-auto rounded-md bg-white text-[#1b1b1b] shadow-[0_1px_3px_rgb(20_24_36/0.12)]", more && FADE_RIGHT)}>
         {/* Excel と同じく列幅は固定で、長い文字は右の空いたセルへはみ出して見せる */}
         <table className="num table-fixed border-collapse text-[12.5px] leading-5" style={{ width: `${2.25 + maxCol * 6.5}rem` }}>
           <colgroup>

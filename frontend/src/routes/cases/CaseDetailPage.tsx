@@ -342,7 +342,8 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
           )}
         </div>
 
-        <div className="action-dock sticky z-20 mt-auto">
+        {/* 操作バーにも遷移の名前を付ける：骨組みの遷移の間、比較や申請書の列（名前付き）が上に描かれてバーを覆わないように */}
+        <div className="action-dock sticky z-20 mt-auto [view-transition-name:ws-bar]">
           <ActionBar
             ev={ev.data}
             s={session}

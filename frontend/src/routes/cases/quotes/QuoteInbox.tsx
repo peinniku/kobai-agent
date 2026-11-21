@@ -161,6 +161,7 @@ function QuoteRowItem({ caseNo, row: r }: { caseNo: string; row: QuoteRow }) {
       <span className="min-w-0 flex-1">
         <span className={cx("block truncate text-sm font-medium", r.status === "cancelled" ? "text-ink-3 line-through" : "text-ink")}>
           {r.supplier_name ?? (reading ? "読み取り中…" : "仕入先を確認してください")}
+          {r.supplier_name && reading && <span className="ml-2 text-xs font-normal text-ink-3">読み取り中…</span>}
         </span>
         <span className="num block truncate text-xs text-ink-3">
           {formatLabel(r.format, r.filename)}・{r.filename}・{formatDateTime(r.received_at)}
