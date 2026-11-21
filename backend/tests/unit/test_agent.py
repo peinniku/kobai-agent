@@ -64,6 +64,8 @@ def test_dates_are_shifted_with_weekdays_and_ignored_in_keys() -> None:
         == "着荷 10/19（月）、希望納期 10/26"
     )
     assert shift_dates("10月16日に着く", shift, 2026) == "10月19日に着く"
+    # 「月日（曜日）」の曜日も写した日付に合わせる（以前は日付だけ変わり、曜日が古いまま残った）
+    assert shift_dates("10月16日（金）に着く", shift, 2026) == "10月19日（月）に着く"
     assert strip_dates("着荷 10/16（金）") == strip_dates("着荷 10/19（月）")
 
 

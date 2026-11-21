@@ -296,4 +296,3 @@ def _jst(iso: object) -> str:
     from datetime import datetime
 
     return datetime.fromisoformat(iso).astimezone(clock.TOKYO).strftime("%Y-%m-%d %H:%M")
-

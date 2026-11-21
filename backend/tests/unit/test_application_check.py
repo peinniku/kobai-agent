@@ -181,3 +181,23 @@ def test_the_compared_supplier_is_not_the_owner_of_an_item() -> None:
     body = template_draft(sheet, req)
     body.selection_reason += "テクノリンクは見積書の金額こそ選定先より安いが、必須の保証延長と送料を加えると高い[[F17]]。"
     assert not [i for i in check(body, sheet, req, NAMES).issues if i.kind == "attribution"]
+
+
+def test_a_wrong_weekday_is_blocked() -> None:
+    """日付は事実どおりでも、曜日が違えば止める（事実の一覧の曜日と照らす）。"""
+    import re
+
+    sheet, req = _setup("REQ-2026-0512")
+    fact = next(f for f in sheet.facts if re.search(r"\d{1,2}/\d{1,2}（[月火水木金土日]）", f.text))
+    m = re.search(r"(\d{1,2})/(\d{1,2})（([月火水木金土日])）", fact.text)
+    assert m
+    wrong = "月火水木金土日"[("月火水木金土日".index(m.group(3)) + 1) % 7]
+    body = _good()
+    body.selection_reason += f"着荷は {m.group(1)}月{m.group(2)}日（{wrong}）である[[{fact.id}]]。"
+    issues = check(body, sheet, req, NAMES).issues
+    assert any(i.kind == "date" and "曜日" in i.message for i in issues)
+    body = _good()
+    body.selection_reason += (
+        f"着荷は {m.group(1)}月{m.group(2)}日（{m.group(3)}）である[[{fact.id}]]。"
+    )
+    assert not any("曜日" in i.message for i in check(body, sheet, req, NAMES).issues)

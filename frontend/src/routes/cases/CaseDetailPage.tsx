@@ -27,6 +27,7 @@ import { MailPane } from "./mail/MailPane";
 import { RfqCandidates } from "./mail/RfqCandidates";
 import { useRfq } from "./mail/useRfq";
 import { useWorkTimer } from "@/lib/worktime";
+import { useMedia, WIDE_QUERY } from "@/lib/media";
 import { useInquiry } from "./mail/useInquiry";
 import { InquiryResults } from "./mail/InquiryResults";
 import type { Composer } from "./mail/MailPane";
@@ -119,12 +120,14 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
 
   // 画面の骨組み（右がメールか申請書か・広げているか）は、データが替わった後に遷移として切り替える。
   // こうすると、見積が届いた・送ったなどで骨組みが変わるときも、パネルが飛ばずに形を変えて移る
+  // 広げた申請書（3 列）は広い画面だけ。スマホ・タブレットでは、いつもの 1 列で見せる
+  const isWideScreen = useMedia(WIDE_QUERY);
   const hasQuotesNow = Boolean(ev.data?.quotes.length);
   const paneNow = !(ev.data && !ev.data.recommendation.out_of_scope && (inRfq || hasQuotesNow || rfq.mails.length > 0))
     ? "none"
     : inRfq || !hasQuotesNow || (rfqMode && rfq.drafts) || inq.drafts || (paneTab === "mail" && rfq.mails.length > 0)
       ? "mail"
-      : expanded
+      : expanded && isWideScreen
         ? "wide"
         : "app";
   const paneMode = useDeferredValue(paneNow);
@@ -183,8 +186,13 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
       </button>
     ) : undefined;
   const toReview = (quotes.data ?? []).filter((r) => r.status === "review");
-  const review = canEditQuotes && toReview.length
-    ? { count: toReview.length, open: () => void navigate({ to: "/cases/$caseNo/quotes/$key", params: { caseNo: c.case_no, key: toReview[0]!.key } }) }
+  const reading = (quotes.data ?? []).filter((r) => r.status === "reading").length;
+  const review = canEditQuotes && (toReview.length || reading)
+    ? {
+        count: toReview.length,
+        reading,
+        open: () => toReview[0] && void navigate({ to: "/cases/$caseNo/quotes/$key", params: { caseNo: c.case_no, key: toReview[0].key } }),
+      }
     : null;
   const wide = paneMode === "wide";
   const mailPane = paneMode === "none" ? showMail : paneMode === "mail";

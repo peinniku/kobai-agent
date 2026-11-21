@@ -182,6 +182,17 @@ def _clean(s: str) -> str:
     return _CODE.sub(" ", s)
 
 
+# 曜日の付いた日付（「12/15（火）」「12月15日（火）」）
+_WEEKDAY_DATE = re.compile(r"(?:(\d{1,2})月(\d{1,2})日|(\d{1,2})/(\d{1,2}))（([月火水木金土日])）")
+
+
+def _weekdays(text: str) -> list[tuple[int, int, str, str]]:
+    return [
+        (int(m.group(1) or m.group(3)), int(m.group(2) or m.group(4)), m.group(5), m.group(0))
+        for m in _WEEKDAY_DATE.finditer(text)
+    ]
+
+
 def dates_of(s: str) -> list[tuple[int, int, str]]:
     out = []
     for m in _DATE.finditer(_clean(s)):
@@ -250,6 +261,8 @@ def check(
     others = {short_name(n) for n in all_supplier_names} - case_names
     counted_numbers = counted_names = 0
     attrs = _attributes(sheet)
+    # 事実の一覧に書かれた日付の曜日（本文の曜日はこれと合っていなければならない）
+    fact_weekday = {(m, d): w for f in sheet.facts for m, d, w, _ in _weekdays(f.text)}
 
     for section, text in _sections(body):
         for sentence in [x for x in re.split(r"(?<=[。！？\n])", text) if x.strip()]:
@@ -277,6 +290,11 @@ def check(
                 elif cited and (m, d) not in c_days:
                     issues.append(CheckIssue(section=section, kind="mismatch", severity="note",
                                              message=f"「{raw}」は引用した事実にない日付です", span=raw))  # fmt: skip
+            for m, d, w, raw in _weekdays(sentence):
+                if (m, d) in fact_weekday and w != fact_weekday[(m, d)]:
+                    issues.append(CheckIssue(section=section, kind="date", severity="block",
+                                             message=f"「{raw}」の曜日が違います（{m}月{d}日は{fact_weekday[(m, d)]}曜日）",
+                                             span=raw))  # fmt: skip
             if (nums or days) and not cited_ids:
                 issues.append(CheckIssue(section=section, kind="uncited", severity="note",
                                          message="数字のある文に根拠の番号がありません",

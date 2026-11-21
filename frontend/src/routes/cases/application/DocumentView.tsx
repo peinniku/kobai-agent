@@ -70,7 +70,10 @@ export function RichText({ text, issues, facts, activeFact, onCite, caret, tail 
     pushPlain(text.slice(last, m.index).replace(/\s+$/, ""));
     const id = m[1]!;
     const f = facts.get(id);
-    nodes.push(
+    const end = (m.index ?? 0) + m[0].length;
+    // 番号のすぐ後の句読点は、番号と同じ行に置く（「。」だけが次の行に落ちないように）
+    const glue = /^[。、．，）」]/.test(text.slice(end)) ? text[end]! : "";
+    const cite = (
       <Tip key={`c${n++}`} content={f ? f.text : "事実の一覧にない番号"}>
         <button
           type="button"
@@ -83,9 +86,19 @@ export function RichText({ text, issues, facts, activeFact, onCite, caret, tail 
         >
           {id.slice(1)}
         </button>
-      </Tip>,
+      </Tip>
     );
-    last = (m.index ?? 0) + m[0].length;
+    nodes.push(
+      glue ? (
+        <span key={`g${n++}`} className="whitespace-nowrap">
+          {cite}
+          {glue}
+        </span>
+      ) : (
+        cite
+      ),
+    );
+    last = end + glue.length;
   }
   pushPlain(text.slice(last));
   return (

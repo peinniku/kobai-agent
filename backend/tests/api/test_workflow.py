@@ -263,3 +263,22 @@ async def test_only_the_assigned_buyer_can_write(client: AsyncClient) -> None:
     approver = await login(client, "ishida")
     app = (await client.get("/api/cases/REQ-2026-0512/application", headers=approver)).json()
     assert app["can_edit"] is False
+
+
+async def test_lock_survives_overlapping_take_and_release(client: AsyncClient) -> None:
+    """開き直しで占有の取る・離すが重なっても、失敗しない（以前は行の取り合いで 500 になった）。"""
+    import asyncio
+
+    h = await login(client, "mizuno")
+    url = "/api/cases/REQ-2026-0521/lock"
+    rs = await asyncio.gather(
+        *[
+            client.post(url, headers=h) if i % 2 == 0 else client.delete(url, headers=h)
+            for i in range(12)
+        ]
+    )
+    assert {r.status_code for r in rs} == {204}
+    assert (await client.post(url, headers=h)).status_code == 204
+    other = await login(client, "kitamura")  # 担当ではないので占有できない
+    assert (await client.post(url, headers=other)).status_code == 403
+    await client.delete(url, headers=h)

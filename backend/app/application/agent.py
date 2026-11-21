@@ -321,7 +321,13 @@ _REASON_KEYS = {
 
 # ---- デモの日付 ----------------------------------------------------------------------
 
-_DATE_TOKEN = re.compile(r"(\d{1,2})/(\d{1,2})(?:（[月火水木金土日]）)?|(\d{1,2})月(\d{1,2})日")
+_DATE_TOKEN = re.compile(
+    r"(\d{1,2})/(\d{1,2})(?:（[月火水木金土日]）)?|(\d{1,2})月(\d{1,2})日(?:（[月火水木金土日]）)?"
+)
+# 流れの途中で切れた日付（「12月1」「12/15（」など）。続きが届くまで写さずに待つ
+_DATE_TAIL = re.compile(
+    r"\d{1,2}(?:/\d{0,2}(?:（[月火水木金土日]?)?|月(?:\d{0,2}(?:日(?:（[月火水木金土日]?)?)?)?)?$"
+)
 
 
 def strip_dates(text: str) -> str:
@@ -347,7 +353,11 @@ def shift_dates(text: str, shift: Callable[[date], date], year: int) -> str:
                 if "（" in m.group(0)
                 else f"{s.month}/{s.day}"
             )
-        return f"{s.month}月{s.day}日"
+        return (
+            f"{s.month}月{s.day}日（{WEEKDAY[s.weekday()]}）"
+            if "（" in m.group(0)
+            else f"{s.month}月{s.day}日"
+        )
 
     return _DATE_TOKEN.sub(one, text)
 
@@ -400,11 +410,20 @@ async def _stream_text(
     ctx: DraftContext, *, emit_deltas: bool,
 ) -> AsyncIterator[Event | LLMResponse]:  # fmt: skip
     parser = SectionStream()
+    pending = ""  # 日付の途中で切れた末尾（写すのは続きが届いてから）
     async for x in llm.stream(req, mode=mode, record=record):
         if isinstance(x, LLMResponse):
+            if emit_deltas and pending:
+                for section, text in parser.feed(_translate(ctx, pending)):
+                    yield {"type": "delta", "section": section, "text": text}
+                pending = ""
             yield x
         elif emit_deltas:
-            for section, text in parser.feed(_translate(ctx, x)):
+            pending += x
+            tail = _DATE_TAIL.search(pending)
+            cut = tail.start() if tail else len(pending)
+            ready, pending = pending[:cut], pending[cut:]
+            for section, text in parser.feed(_translate(ctx, ready)):
                 yield {"type": "delta", "section": section, "text": text}
 
 

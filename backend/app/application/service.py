@@ -319,25 +319,33 @@ async def pending_for(db: AsyncSession, user: User) -> list[Case]:
 
 
 async def lock(db: AsyncSession, case: Case, user: User) -> tuple[bool, str | None]:
-    """占有を取る（または延ばす）。ほかの人が持っていれば (False, その人の名前)。"""
+    """占有を取る（または延ばす）。ほかの人が持っていれば (False, その人の名前)。
+
+    1 文の upsert で取る（開き直しなどで取る・離すが重なっても、行の取り合いで失敗しない）。"""
+    from sqlalchemy.dialects.postgresql import insert
+
     now = datetime.now(UTC)
-    row = await db.get(CaseLock, case.id)
-    if row and row.user_id != user.id and row.expires_at > now:
-        holder = await db.get(User, row.user_id)
-        return False, holder.name if holder else None
-    if row is None:
-        db.add(CaseLock(case_id=case.id, user_id=user.id, expires_at=now + LOCK_TTL))
-    else:
-        row.user_id, row.expires_at = user.id, now + LOCK_TTL
-    await db.flush()
-    return True, None
+    stmt = insert(CaseLock).values(case_id=case.id, user_id=user.id, expires_at=now + LOCK_TTL)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=[CaseLock.case_id],
+        set_={"user_id": stmt.excluded.user_id, "expires_at": stmt.excluded.expires_at},
+        where=(CaseLock.user_id == user.id) | (CaseLock.expires_at <= now),
+    ).returning(CaseLock.user_id)
+    if (await db.execute(stmt)).scalar_one_or_none() is not None:
+        return True, None
+    holder = await db.scalar(
+        select(User).join(CaseLock, CaseLock.user_id == User.id).where(CaseLock.case_id == case.id)
+    )
+    return False, holder.name if holder else None
 
 
 async def unlock(db: AsyncSession, case: Case, user: User) -> None:
-    row = await db.get(CaseLock, case.id)
-    if row and (row.user_id == user.id or user.role == "admin"):
-        await db.delete(row)
-        await db.flush()
+    from sqlalchemy import delete
+
+    cond = CaseLock.case_id == case.id
+    if user.role != "admin":
+        cond = cond & (CaseLock.user_id == user.id)
+    await db.execute(delete(CaseLock).where(cond))
 
 
 async def lock_holder(db: AsyncSession, case: Case, user: User) -> str | None:

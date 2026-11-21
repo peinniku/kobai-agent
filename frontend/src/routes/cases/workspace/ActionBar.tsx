@@ -152,7 +152,7 @@ function rfqGuide(r: Rfq, today: string, close?: () => void): Guide | null {
 }
 
 /** いまの状態から、次にやることを 1 文と 1 つの主な操作に。 */
-export type Review = { count: number; open: () => void } | null;
+export type Review = { count: number; reading: number; open: () => void } | null;
 
 /** 推薦が保留のとき：足りない項目を照会する → 回答を待つ。 */
 function inquiryGuide(inq: InquirySession, fetchNow: Rfq["fetchNow"] | undefined, isBuyer: boolean): Guide | null {
@@ -208,12 +208,19 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
       secondary: app.can_edit ? [{ label: "取り下げて直す", icon: <Undo2 className="size-3.5" />, onClick: () => s.actions.withdraw.mutate() }] : undefined,
     };
   }
-  if (review && review.count && (!ev.quotes.length || !app.selection.quote_id)) {
-    return {
-      tone: "accent",
-      text: `届いた見積が ${review.count} 件、確認を待っています。読み取った値を原本と見比べて確定すると、比較に入ります`,
-      primary: isBuyer ? { label: "見積を確かめる", icon: <Check className="size-3.5" />, onClick: review.open } : undefined,
-    };
+  // 申請書を書く前は、届いた見積をすべて比較に入れてから進める（推薦が変わりうるため）
+  if (review && !app.current && (review.count || review.reading)) {
+    const more = review.reading ? `（ほかに読み取り中 ${review.reading} 件）` : "";
+    if (review.count) {
+      return {
+        tone: "accent",
+        text: ev.quotes.length
+          ? `届いた見積があと ${review.count} 件、確認を待っています${more}。すべて比較に入れると、推薦が変わることがあります`
+          : `届いた見積が ${review.count} 件、確認を待っています${more}。読み取った値を原本と見比べて確定すると、比較に入ります`,
+        primary: isBuyer ? { label: "見積を確かめる", icon: <Check className="size-3.5" />, onClick: review.open } : undefined,
+      };
+    }
+    return { tone: "neutral", text: `届いた見積を読み取っています（${review.reading} 件）。読み終わると、ここで確かめられます` };
   }
   if (!ev.quotes.length) return { tone: "neutral", text: "見積の到着を待っています。届いたら「見積の原本」に入れてください" };
   if (inq && (inq.drafts || !app.selection.quote_id)) {
