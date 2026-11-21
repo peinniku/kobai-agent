@@ -24,12 +24,6 @@ const STAGES = [
   { label: "申請書", text: "エージェントが事実の一覧だけを使って書き、数字はすべて照合" },
   { label: "決裁", text: "金額で決まる決裁者が、スマホで承認・差し戻し" },
 ];
-// 評価で確かめたこと（docs/eval/summary.md）
-const PROOF = [
-  "生成した見積 100 通を読み、気づけない誤りは 0 件",
-  "過去に発注後まで気づけなかった失敗 9 件を、すべて発注前に検出",
-  "申請書の数字・日付・社名は、すべて事実の一覧と照合してから提出",
-];
 
 type Account = { login: string; name: string; title: string; role: Role };
 
@@ -100,7 +94,7 @@ export function LoginPage() {
   return (
     <div className="min-h-dvh bg-frame">
       <div className="mx-auto grid min-h-dvh max-w-[1180px] items-center gap-10 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-16 lg:py-14">
-        {/* 何の道具か：段階と、評価で確かめた数字 */}
+        {/* 何の道具か：4 つの段階で（はじめての人に意味の分からない数字は出さない） */}
         <section className="login-in max-w-[560px]">
           <div className="flex items-center gap-2.5">
             <Logo size={30} />
@@ -131,17 +125,6 @@ export function LoginPage() {
             ))}
           </ol>
 
-          <section aria-label="評価で確かめたこと" className="mt-4 hidden sm:block">
-            <h2 className="text-xs font-medium text-ink-3">評価で確かめたこと</h2>
-            <ul className="mt-2 space-y-1.5">
-              {PROOF.map((t) => (
-                <li key={t} className="flex items-start gap-2.5 text-sm text-ink-2">
-                  <span aria-hidden className="mt-[9px] h-px w-2.5 shrink-0 bg-ink-3" />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </section>
         </section>
 
         {/* 入口 */}
