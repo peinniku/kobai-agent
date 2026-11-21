@@ -207,6 +207,21 @@ async def seed(session: AsyncSession, world: World, on: date | None = None) -> D
     return d
 
 
+async def clear_mailbox() -> None:
+    """手元のメールサーバ（Mailpit）も空にする。前の世界のメールが新しいデータに取り込まれないように。
+    仕入先シミュレータは、シードし直したことを API から知って自分の記録を捨てる。"""
+    import contextlib
+
+    import httpx
+
+    settings = get_settings()
+    if settings.env == "test":
+        return
+    async with httpx.AsyncClient(timeout=5) as c:
+        with contextlib.suppress(httpx.HTTPError):
+            await c.delete(f"{settings.mailpit_url}/api/v1/messages")
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--reset", action="store_true", help="既存データを消してから投入する")
@@ -216,6 +231,7 @@ async def main() -> None:
         if args.reset:
             await reset(session)
             await session.commit()
+            await clear_mailbox()
         elif (await session.scalar(select(func.count()).select_from(User))) or 0:
             print("データが既にあるため投入しません（--reset で作り直せます）")
             return

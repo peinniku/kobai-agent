@@ -207,7 +207,7 @@ export function useNoticeToast() {
             )}
           </div>
         ),
-        { id, duration: n.tone === "action" || n.tone === "warn" ? 8000 : 5000 },
+        { id, duration: n.tone === "action" || n.tone === "warn" ? 6000 : 4000 },
       );
       if (n.case_no) byCase.current.set(n.case_no, (byCase.current.get(n.case_no) ?? new Set()).add(id));
     },
