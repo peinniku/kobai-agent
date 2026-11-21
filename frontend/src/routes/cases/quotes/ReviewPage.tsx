@@ -149,11 +149,14 @@ export function ReviewPage() {
       )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="order-2 min-w-0 lg:sticky lg:top-16 lg:order-1 lg:h-[calc(100dvh-5.5rem)]">
+        <div id="original" className="order-2 min-w-0 scroll-mt-16 lg:sticky lg:top-16 lg:order-1 lg:h-[calc(100dvh-5.5rem)]">
           <OriginalView doc={x.document} active={active} />
         </div>
 
         <div className="order-1 min-w-0 space-y-4 lg:order-2">
+          <a href="#original" className="flex items-center justify-center gap-1.5 rounded-lg bg-panel py-2 text-sm font-medium text-accent-ink shadow-card lg:hidden">
+            原本を見る（この下）
+          </a>
           {x.issues.length > 0 && <IssueList ctx={ctx} />}
 
           <Section title="仕入先と見積">

@@ -32,3 +32,4 @@ frontend/scripts-wide.mjs
 frontend/scripts-flow.mjs
 frontend/scripts-demo.mjs
 frontend/scripts-contrast.mjs
+frontend/scripts-fp.mjs

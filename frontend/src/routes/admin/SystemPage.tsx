@@ -129,6 +129,12 @@ export function SystemPage() {
               >
                 {sec.meter && (
                   <div className="px-5 pb-3">
+                    <div className="num mb-1.5 flex justify-between text-xs text-ink-3">
+                      <span>今日の AI の費用（上限に対して）</span>
+                      <span>
+                        {Math.round(((sec.meter[0] ?? 0) / (sec.meter[1] || 1)) * 100)}%
+                      </span>
+                    </div>
                     <Meter
                       value={sec.meter[0] ?? 0}
                       max={sec.meter[1] || 1}
