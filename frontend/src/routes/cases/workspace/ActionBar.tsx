@@ -174,7 +174,7 @@ function inquiryGuide(inq: InquirySession, fetchNow: Rfq["fetchNow"] | undefined
       tone: "neutral",
       text: (
         <>
-          照会の回答を待っています（<b className="num font-semibold">{total - sent.length}/{total}</b> 社）。回答は自動で読み取って補います
+          照会の回答を待っています（<b className="num font-semibold">{total - sent.length}/{total}</b> 社）。回答は自動で読み取って補い、推薦を出し直します
         </>
       ),
       primary: fetchNow && isBuyer ? { label: "今すぐ受信", icon: <Inbox className="size-3.5" />, onClick: () => fetchNow.mutate(), busy: fetchNow.isPending } : undefined,
@@ -223,7 +223,8 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
     return { tone: "neutral", text: `届いた見積を読み取っています（${review.reading} 件）。読み終わると、ここで確かめられます` };
   }
   if (!ev.quotes.length) return { tone: "neutral", text: "見積の到着を待っています。届いたら「見積の原本」に入れてください" };
-  if (inq && (inq.drafts || !app.selection.quote_id)) {
+  // 照会の下書き中・回答待ちのあいだは、推薦が出ていても照会の状況を示す（回答で推薦が変わりうる）
+  if (inq && (inq.drafts || !app.selection.quote_id || inq.state?.inquiries.some((i) => i.status === "sent"))) {
     const g = inquiryGuide(inq, fetchNow, isBuyer);
     if (g) return g;
   }

@@ -279,7 +279,8 @@ export function ApplicationPane({ s, variant, expanded, onToggleExpand, compare 
         </div>
       )}
       {!s.viewer && <ReturnBanner app={app} disabled={!s.canEdit || s.running} onApply={(c) => void s.run("revise", `${RETURN_PREFIX}${c}`, null)} />}
-      {s.steps.length > 0 && (
+      {/* 手順は、書いている間と、案を確かめている間・止めたときだけ（済んだら結果そのものを見せる） */}
+      {s.steps.length > 0 && (s.running || Boolean(s.proposal) || s.steps.some((x) => x.id === "stopped")) && (
         <section aria-label="エージェントの手順" className="reveal rounded-lg bg-panel-2 px-3.5 py-2.5">
           <AgentSteps steps={s.steps} />
         </section>

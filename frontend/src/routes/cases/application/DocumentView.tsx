@@ -119,12 +119,13 @@ export function RichText({ text, issues, facts, activeFact, onCite, caret, tail 
 export function SelectionSummary({ app }: { app: App }) {
   const s = app.selection;
   return (
-    <section className="rounded-lg bg-panel-2 px-4 py-3.5">
+    <section className="@container rounded-lg bg-panel-2 px-4 py-3.5">
       <div className="text-xs font-medium text-ink-3">一　選定の内容</div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
+      {/* 並べる数は画面ではなくパネルの幅で決める（右の細いパネルでも社名・金額が切れないように） */}
+      <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-2 @lg:grid-cols-4">
         <div className="col-span-2 min-w-0">
           <dt className="text-xs text-ink-3">取引先</dt>
-          <dd className="truncate text-sm font-semibold text-ink">
+          <dd className="text-sm font-semibold text-ink">
             {s.supplier_name ?? "—"}
             {!s.recommended && <span className="ml-1.5 text-xs font-normal text-accent-ink">推薦と異なる選択</span>}
           </dd>
