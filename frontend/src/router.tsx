@@ -2,6 +2,7 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Link,
   Outlet,
   redirect,
@@ -9,21 +10,24 @@ import {
 import { AppShell } from "@/components/shell/AppShell";
 import { CrumbsProvider } from "@/components/shell/crumbs";
 import type { useAuth } from "@/lib/auth";
-import { UsersPage } from "@/routes/admin/UsersPage";
-import { ReviewPage } from "./routes/cases/quotes/ReviewPage";
 import { CaseDetailPage } from "@/routes/cases/CaseDetailPage";
 import { CasesPage } from "@/routes/cases/CasesPage";
 import { DashboardPage } from "@/routes/DashboardPage";
 import { LoginPage } from "@/routes/LoginPage";
-import { BudgetsPage } from "@/routes/masters/BudgetsPage";
-import { SimulatorPage } from "@/routes/simulator/SimulatorPage";
-import { ProductsPage } from "@/routes/masters/ProductsPage";
-import { ApprovalTiersPage } from "@/routes/masters/ApprovalTiersPage";
-import { AuditPage } from "@/routes/admin/AuditPage";
-import { SystemPage } from "@/routes/admin/SystemPage";
-import { SupplierDetailPage } from "@/routes/masters/SupplierDetailPage";
-import { SuppliersPage } from "@/routes/masters/SuppliersPage";
 import { Logo } from "@/components/ui/Logo";
+
+
+// よく使う画面（ホーム・案件）以外は、開くときに読み込む（最初の読み込みを軽く。リンクに触れた時点で先読み）
+const UsersPage = lazyRouteComponent(() => import("@/routes/admin/UsersPage"), "UsersPage");
+const ReviewPage = lazyRouteComponent(() => import("./routes/cases/quotes/ReviewPage"), "ReviewPage");
+const BudgetsPage = lazyRouteComponent(() => import("@/routes/masters/BudgetsPage"), "BudgetsPage");
+const SimulatorPage = lazyRouteComponent(() => import("@/routes/simulator/SimulatorPage"), "SimulatorPage");
+const ProductsPage = lazyRouteComponent(() => import("@/routes/masters/ProductsPage"), "ProductsPage");
+const ApprovalTiersPage = lazyRouteComponent(() => import("@/routes/masters/ApprovalTiersPage"), "ApprovalTiersPage");
+const AuditPage = lazyRouteComponent(() => import("@/routes/admin/AuditPage"), "AuditPage");
+const SystemPage = lazyRouteComponent(() => import("@/routes/admin/SystemPage"), "SystemPage");
+const SupplierDetailPage = lazyRouteComponent(() => import("@/routes/masters/SupplierDetailPage"), "SupplierDetailPage");
+const SuppliersPage = lazyRouteComponent(() => import("@/routes/masters/SuppliersPage"), "SuppliersPage");
 
 type RouterContext = { auth: ReturnType<typeof useAuth> };
 
@@ -88,7 +92,8 @@ const app = createRoute({
   ),
 });
 
-const page = <P extends string>(path: P, component: () => React.ReactNode) =>
+type RouteComponent = NonNullable<Parameters<typeof createRoute>[0]["component"]>;
+const page = <P extends string>(path: P, component: RouteComponent) =>
   createRoute({ getParentRoute: () => app, path, component });
 
 const dashboard = page("/", DashboardPage);

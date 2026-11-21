@@ -227,7 +227,10 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
         !ev.data.recommendation.out_of_scope &&
         !inboxFirst &&
         (inRfq ? (
-          <RfqFlow sent={(rfq.state?.requests.length ?? 0) > 0} />
+          <RfqFlow
+            sent={(rfq.state?.requests.length ?? 0) > 0}
+            late={(rfq.state?.requests ?? []).some((x) => !x.answered_at && !x.declined && x.due_on < today)}
+          />
         ) : (
           <Panel title="見積の比較">
             <EmptyState title="見積はまだ届いていません">
@@ -364,10 +367,10 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
 }
 
 /** 見積依頼の段階：比較に進むまでの流れ（いまどこか）。大きな空の表の代わりに */
-function RfqFlow({ sent }: { sent: boolean }) {
+function RfqFlow({ sent, late }: { sent: boolean; late: boolean }) {
   const steps = [
     { label: "依頼メールを送る", sub: "右で本文を確かめてから" },
-    { label: "仕入先が返信", sub: "添付の見積を自動で読み取り" },
+    { label: "仕入先が返信", sub: late ? "回答期限を過ぎています。下のバーから催促できます" : "添付の見積を自動で読み取り" },
     { label: "読み取りを確かめる", sub: "原本と並べて確定" },
     { label: "比較・選定", sub: "総額と規程で推薦" },
   ];
@@ -382,7 +385,13 @@ function RfqFlow({ sent }: { sent: boolean }) {
               <span
                 className={cx(
                   "grid size-5 shrink-0 place-items-center rounded-full text-2xs font-semibold transition-colors duration-300",
-                  i < at ? "bg-accent text-on-accent" : i === at ? "bg-accent-soft text-accent-ink ring-1 ring-accent-line" : "bg-sunken text-ink-3",
+                  i < at
+                    ? "bg-accent text-on-accent"
+                    : i === at
+                      ? late && i === 1
+                        ? "bg-warn-soft text-warn-ink ring-1 ring-warn"
+                        : "bg-accent-soft text-accent-ink ring-1 ring-accent-line"
+                      : "bg-sunken text-ink-3",
                 )}
               >
                 {i + 1}
@@ -391,7 +400,7 @@ function RfqFlow({ sent }: { sent: boolean }) {
             </div>
             <div className="sm:mt-2 sm:pr-3">
               <div className={cx("text-sm font-medium", i === at ? "text-ink" : "text-ink-2")}>{st.label}</div>
-              <div className="text-xs text-ink-3">{st.sub}</div>
+              <div className={cx("text-xs", late && i === 1 ? "text-warn-ink" : "text-ink-3")}>{st.sub}</div>
             </div>
           </li>
         ))}

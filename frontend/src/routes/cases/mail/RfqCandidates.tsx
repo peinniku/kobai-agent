@@ -2,10 +2,13 @@ import { Check, Clock3, Languages, X } from "lucide-react";
 import { Panel } from "@/components/ui/Panel";
 import { cx } from "@/lib/cx";
 import { formatDateShort, formatNumber } from "@/lib/format";
+import { useToday } from "@/lib/today";
 import type { Rfq } from "./useRfq";
 
 /** 見積の依頼先：第 6 条で絞った候補から選ぶ。第 7 条の必要社数と、第 10 条の注記を添える。 */
 export function RfqCandidates({ r, onClose }: { r: Rfq; onClose?: () => void }) {
+  const today = useToday();
+  const late = (x: { due_on: string; answered_at?: string | null; declined: boolean }) => !x.answered_at && !x.declined && x.due_on < today;
   const st = r.state;
   if (!st) return null;
   const canPick = st.can_send;
@@ -109,10 +112,10 @@ export function RfqCandidates({ r, onClose }: { r: Rfq; onClose?: () => void }) 
                 {isQuoted && <span className="shrink-0 text-xs font-medium text-pass-ink">見積あり</span>}
                 {req && (
                   <span className="num shrink-0 text-right text-xs">
-                    <span className={cx("block font-medium", req.declined ? "text-ink-3" : req.answered_at ? "text-pass-ink" : "text-ink-2")}>
-                      {req.declined ? "辞退" : req.answered_at ? "見積が届きました" : "回答待ち"}
+                    <span className={cx("block font-medium", req.declined ? "text-ink-3" : req.answered_at ? "text-pass-ink" : late(req) ? "text-warn-ink" : "text-ink-2")}>
+                      {req.declined ? "辞退" : req.answered_at ? "見積が届きました" : late(req) ? "期限切れ" : "回答待ち"}
                     </span>
-                    <span className="text-ink-3">
+                    <span className={late(req) ? "text-warn-ink" : "text-ink-3"}>
                       {req.answered_at ? formatDateShort(req.answered_at.slice(0, 10)) : `期限 ${formatDateShort(req.due_on)}`}
                     </span>
                   </span>
