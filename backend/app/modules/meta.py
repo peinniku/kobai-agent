@@ -16,6 +16,7 @@ class DemoMeta:
     shift_days: int
     fiscal_year: int
     fiscal_year_start: date
+    seeded_at: str | None = None
 
 
 async def demo_meta(db: AsyncSession) -> DemoMeta:
@@ -28,4 +29,5 @@ async def demo_meta(db: AsyncSession) -> DemoMeta:
         shift_days=int(v["shift_days"]),
         fiscal_year=int(v["fiscal_year"]),
         fiscal_year_start=date.fromisoformat(v["fiscal_year_start"]),
+        seeded_at=v.get("seeded_at"),
     )

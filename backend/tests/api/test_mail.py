@@ -17,7 +17,7 @@ from app.core.config import get_settings
 from app.core.db import get_sessionmaker
 from app.mail import intake, transport
 from app.mail.mailpit import Mailpit
-from app.models import Case, CaseQuote, MailMessage, Rfq, Supplier
+from app.models import Case, CaseEvent, CaseQuote, MailMessage, Rfq, Supplier
 from tests.api.conftest import login
 
 CASE = "REQ-2026-0525"  # 担当：北村
@@ -343,3 +343,74 @@ async def test_routing_never_guesses() -> None:
             ).all():
                 q.status = "cancelled"
         await db.commit()
+
+
+async def test_overdue_requests_can_be_reminded(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """回答期限を過ぎた依頼に催促を送ると、元の依頼への返信として届き、期限が延びる。"""
+    from datetime import date
+
+    from app.core import clock
+
+    monkeypatch.setattr(clock, "today", lambda: date(2026, 12, 1))
+    async with get_sessionmaker()() as db:  # ほかのテストが見るシードは、終わったら元に戻す
+        case = await db.scalar(select(Case).where(Case.case_no == "REQ-2026-0538"))
+        assert case is not None
+        rows = (await db.scalars(select(Rfq).where(Rfq.case_id == case.id))).all()
+        before = {r.id: (r.due_on, r.overdue_at) for r in rows}
+    sent: list[EmailMessage] = []
+    transport.use_sender(lambda _s, m: sent.append(m))
+    h = await login(client, "kitamura")
+    try:
+        early = await client.post(
+            "/api/cases/REQ-2026-0538/rfq/remind", json={"due_on": "2026-12-01"}, headers=h
+        )
+        r = await client.post(
+            "/api/cases/REQ-2026-0538/rfq/remind", json={"due_on": "2026-12-04"}, headers=h
+        )
+        again = await client.post(
+            "/api/cases/REQ-2026-0538/rfq/remind", json={"due_on": "2026-12-04"}, headers=h
+        )
+    finally:
+        transport.use_sender(transport._send_sync)  # pyright: ignore[reportPrivateUsage]
+    assert early.status_code == 422  # 新しい期限は明日以降
+    assert r.status_code == 200, r.text
+    open_ = [q for q in r.json()["requests"] if not q["answered_at"]]
+    assert open_ and all(q["due_on"] == "2026-12-04" for q in open_)
+    assert len(sent) == len(open_)
+    assert all(
+        m["Subject"].startswith("【再送】") and m["In-Reply-To"] and m["X-Kobai-Kind"] == "rfq"
+        for m in sent
+    )
+    assert again.status_code == 409  # もう期限切れの依頼はない
+    other = await login(client, "mizuno")
+    assert (
+        await client.post(
+            "/api/cases/REQ-2026-0538/rfq/remind", json={"due_on": "2026-12-04"}, headers=other
+        )
+    ).status_code == 403
+    async with get_sessionmaker()() as db:
+        for r in (await db.scalars(select(Rfq).where(Rfq.id.in_(before)))).all():
+            r.due_on, r.overdue_at = before[r.id]
+        await db.execute(delete(MailMessage).where(MailMessage.subject.startswith("【再送】")))
+        await db.execute(delete(CaseEvent).where(CaseEvent.type == "rfq.reminded"))
+        await db.commit()
+
+
+async def test_all_declined_keeps_collecting(client: AsyncClient) -> None:
+    """依頼した全社が辞退したら、比較へ進めず回収中のまま（ほかの仕入先に依頼できる）。"""
+    from app.mail import rfq
+
+    async with get_sessionmaker()() as db:
+        case = await db.scalar(select(Case).where(Case.case_no == "REQ-2026-0538"))
+        assert case is not None and case.status == "collecting"
+        rows = (await db.scalars(select(Rfq).where(Rfq.case_id == case.id))).all()
+        mail = MailMessage(direction="in", kind="other", status="noted", case_id=case.id,
+                           from_addr="x@example.jp", to_addr="y@example.jp", subject="辞退", body="辞退します")  # fmt: skip
+        db.add(mail)
+        await db.flush()
+        for r in rows:
+            await rfq.mark_answered(db, case, r.supplier_code, mail, declined=True)
+        assert case.status == "collecting"
+        await db.rollback()

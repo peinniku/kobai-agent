@@ -29,6 +29,8 @@ export function describeEvent(e: EventLike): string {
       return d.quote ? `発注先を ${String(d.quote)} にしました` : "発注先を推薦に戻しました";
     case "rfq.sent":
       return `${(d.suppliers as string[] | undefined)?.length ?? 0} 社に見積を依頼しました`;
+    case "rfq.reminded":
+      return `${(d.suppliers as string[] | undefined)?.length ?? 0} 社に見積を催促しました（新しい期限 ${String(d.due_on ?? "").slice(5).replace("-", "/")}）`;
     case "rfq.overdue":
       return `見積の回答期限を過ぎました（${String(d.supplier_name ?? "")}）`;
     case "mail.received":

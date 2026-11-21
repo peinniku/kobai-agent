@@ -425,6 +425,38 @@ async def rfq_send(case_no: str, body: SendIn, db: Db, user: CurrentUser) -> Rfq
     return await _rfq_state(db, user, case)
 
 
+class RemindIn(BaseModel):
+    due_on: date
+
+
+@router.post("/cases/{case_no}/rfq/remind", response_model=RfqStateOut)
+async def rfq_remind(case_no: str, body: RemindIn, db: Db, user: CurrentUser) -> RfqStateOut:
+    """回答期限を過ぎて回答のない仕入先に、催促を送る。"""
+    case = await _visible(db, user, case_no)
+    if not _may_request(user, case):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "この案件の担当者だけが催促できます")
+    if body.due_on <= clock.today():
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "新しい回答期限は明日以降にしてください"
+        )
+    rows = list((await db.scalars(
+        select(Rfq).where(Rfq.case_id == case.id, Rfq.answered_at.is_(None), Rfq.declined.is_(False),
+                          Rfq.due_on < clock.today())
+    )).all())  # fmt: skip
+    if not rows:
+        raise HTTPException(status.HTTP_409_CONFLICT, "期限を過ぎた依頼はありません")
+    try:
+        await rfq.remind(db, case, user, rows, body.due_on, settings=get_settings(),
+                         company=_names(case, user).company)  # fmt: skip
+    except OSError as e:
+        await db.commit()
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "メールサーバにつながらず、送れませんでした"
+        ) from e
+    await db.commit()
+    return await _rfq_state(db, user, case)
+
+
 # ---- 照会（§5） ---------------------------------------------------------------------
 
 

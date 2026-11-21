@@ -93,7 +93,11 @@ def case_of(case_no: str | None) -> CaseFile | None:
     if case_no and (m := re.fullmatch(r"REQ-2026-77(\d)\d", case_no)):
         tpl = measure_template(int(m.group(1)))
         return tpl.model_copy(update={"case_no": case_no}) if tpl else None
-    return next((c for c in world().cases if c.case_no == case_no), None)
+    from app.seed.background import background_case
+
+    return next((c for c in world().cases if c.case_no == case_no), None) or background_case(
+        world(), case_no
+    )
 
 
 def english(s: Supplier) -> bool:

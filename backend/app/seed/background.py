@@ -15,6 +15,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from email.utils import make_msgid
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,9 +25,10 @@ from app.application.argument import build_argument
 from app.application.facts import build_facts
 from app.application.template import template_draft
 from app.application.verify import check
+from app.core.config import get_settings
 from app.domain.calendar import add_business_days
 from app.domain.loader import World
-from app.domain.schema import Quote
+from app.domain.schema import CaseFile, Quote
 from app.models import (
     Application,
     ApplicationVersion,
@@ -181,7 +183,7 @@ async def seed_background(
                     from_addr=users[buyer].email, to_addr=sup.contact_email,
                     subject=f"[{case_no}] お見積りのお願い（{p.name} {s.quantity} {p.unit}）",
                     body="（過去の案件のため本文は省略）", sent_at=at(d(rfq_day), 10),
-                    created_by=users[buyer].id,
+                    created_by=users[buyer].id, message_id=make_msgid(domain=get_settings().mail_domain),
                 )  # fmt: skip
                 session.add(mail)
                 await session.flush()
@@ -289,3 +291,35 @@ async def seed_background(
         app.snapshot = (await evaluation_out(session, case, d(day))).model_dump(mode="json")
     await session.flush()
     return len(SPECS)
+
+
+def background_case(world: World, case_no: str | None) -> CaseFile | None:
+    """背景案件の依頼の中身（仕入先シミュレータが、用意のない依頼にも見積を返すため）。基準日の世界の日付で。"""
+    order = sorted(SPECS, key=lambda s: -s.days_ago)
+    numbers = _case_numbers(order, {c.case_no for c in world.cases})
+    hit = next(
+        ((i, s) for i, (s, no) in enumerate(zip(order, numbers, strict=True)) if no == case_no),
+        None,
+    )
+    if hit is None:
+        return None
+    i, s = hit
+    requester = {u.department: u.login for u in world.company.users if u.role == "requester"}
+    p = next(p for p in world.catalog.products if p.code == s.product)
+    cat = next(c for c in world.catalog.categories if c.code == p.category)
+    std = p.standard_unit_price or 10_000
+    created = add_business_days(world.company.anchor - timedelta(days=s.days_ago), 0)
+    return CaseFile.model_validate({
+        "case_no": case_no, "title": s.title, "department": s.department, "requester": requester[s.department],
+        "buyer": ("mizuno", "kitamura")[i % 2],
+        "created_on": created, "status": "collecting",
+        "request": {"product": p.code, "category": p.category, "quantity": s.quantity, "unit": p.unit,
+                    "desired_date": add_business_days(created, 25),
+                    "delivery_location": "本社" if s.department != "D-PC" else "静岡工場",
+                    "budget_account": cat.budget_account, "budget_amount": round(std * s.quantity * 1.15, -3),
+                    "estimated_unit_price": std, "requirements": [{"id": "req1", "text": REQUIREMENT[p.category]}],
+                    "priorities": []},
+        "quotes": [],
+        "expected": {"judge_date": world.company.anchor, "quotes": {}, "case_findings": {}, "recommendation": {},
+                     "tier": None},
+    })  # fmt: skip

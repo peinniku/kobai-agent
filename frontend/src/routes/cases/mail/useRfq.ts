@@ -117,6 +117,22 @@ export function useRfq(caseNo: string, active: boolean) {
     onError: (e) => setError(e.message),
   });
 
+  // 回答期限を過ぎた依頼に催促を送る（新しい期限は、いま依頼するときの既定の期限）
+  const remind = useMutation({
+    mutationFn: async () =>
+      unwrap(
+        await api.POST("/api/cases/{case_no}/rfq/remind", {
+          params: { path: { case_no: caseNo } },
+          body: { due_on: st!.due_on },
+        }),
+      ),
+    onSuccess: (data) => {
+      qc.setQueryData(mailQ.rfq(caseNo).queryKey, data);
+      void qc.invalidateQueries({ queryKey: ["case", caseNo] });
+    },
+    onError: (e) => setError(e.message),
+  });
+
   const fetchNow = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/mail/fetch")),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["case", caseNo] }),
@@ -146,6 +162,7 @@ export function useRfq(caseNo: string, active: boolean) {
     dueChanged,
     send,
     fetchNow,
+    remind,
     answered,
     error,
     setError,

@@ -24,6 +24,9 @@ class HealthOut(BaseModel):
     db_ms: float
     demo_anchor: date | None
     demo_shift_days: int | None
+    demo_seeded_at: str | None = (
+        None  # シードし直すと変わる（仕入先シミュレータが古い記録を消す目印）
+    )
 
 
 @router.get("/health", response_model=HealthOut)
@@ -33,10 +36,10 @@ async def health(db: Db) -> HealthOut:
     db_ms = round((time.perf_counter() - t0) * 1000, 2)
     try:
         meta = await demo_meta(db)
-        anchor, shift = meta.anchor, meta.shift_days
+        anchor, shift, seeded = meta.anchor, meta.shift_days, meta.seeded_at
     except RuntimeError:
-        anchor, shift = None, None
+        anchor, shift, seeded = None, None, None
     return HealthOut(
         status="ok", version=__version__, env=get_settings().env, today=clock.today(),
-        db_ms=db_ms, demo_anchor=anchor, demo_shift_days=shift,
+        db_ms=db_ms, demo_anchor=anchor, demo_shift_days=shift, demo_seeded_at=seeded,
     )  # fmt: skip

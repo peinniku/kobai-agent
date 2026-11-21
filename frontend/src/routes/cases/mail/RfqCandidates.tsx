@@ -109,8 +109,8 @@ export function RfqCandidates({ r, onClose }: { r: Rfq; onClose?: () => void }) 
                 {isQuoted && <span className="shrink-0 text-xs font-medium text-pass-ink">見積あり</span>}
                 {req && (
                   <span className="num shrink-0 text-right text-xs">
-                    <span className={cx("block font-medium", req.answered_at ? "text-pass-ink" : req.declined ? "text-ink-3" : "text-ink-2")}>
-                      {req.answered_at ? "見積が届きました" : req.declined ? "辞退" : "回答待ち"}
+                    <span className={cx("block font-medium", req.declined ? "text-ink-3" : req.answered_at ? "text-pass-ink" : "text-ink-2")}>
+                      {req.declined ? "辞退" : req.answered_at ? "見積が届きました" : "回答待ち"}
                     </span>
                     <span className="text-ink-3">
                       {req.answered_at ? formatDateShort(req.answered_at.slice(0, 10)) : `期限 ${formatDateShort(req.due_on)}`}

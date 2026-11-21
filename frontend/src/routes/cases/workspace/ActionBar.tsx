@@ -8,6 +8,7 @@ import type { Evaluation } from "../compare/model";
 import type { InquirySession } from "../mail/useInquiry";
 import type { Rfq } from "../mail/useRfq";
 import { formatDateShort } from "@/lib/format";
+import { useToday } from "@/lib/today";
 
 export type Stage = 1 | 2 | 3 | 4;
 const STAGES: { n: Stage; label: string }[] = [
@@ -70,7 +71,7 @@ type Guide = { tone: "neutral" | "accent" | "warn" | "pass"; text: ReactNode; pr
 const shortName = (n: string) => n.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
 
 /** 見積依頼の段階（受付・見積回収中）：依頼先を選ぶ → 依頼メールを確かめる → 送る → 回答を待つ。 */
-function rfqGuide(r: Rfq, close?: () => void): Guide | null {
+function rfqGuide(r: Rfq, today: string, close?: () => void): Guide | null {
   const st = r.state;
   if (!st) return null;
   // 比較・選定に進んだ後の追加の依頼：選ぶ → 確かめる → 送る。送ったら閉じて比較に戻る
@@ -125,6 +126,20 @@ function rfqGuide(r: Rfq, close?: () => void): Guide | null {
     };
   }
   const due = open.length ? open.map((x) => x.due_on).sort()[0] : null;
+  const late = open.filter((x) => x.due_on < today);
+  if (late.length) {
+    return {
+      tone: "warn",
+      text: (
+        <>
+          回答期限（{formatDateShort(late[0]!.due_on)}）を過ぎても、{late.map((x) => shortName(x.supplier_name)).join("・")}から見積が届いていません。
+          催促すると、新しい期限<span className="num">（{formatDateShort(st.due_on)}）</span>でもう一度お願いします
+        </>
+      ),
+      primary: { label: "催促メールを送る", icon: <Send className="size-3.5" />, onClick: () => r.remind.mutate(), busy: r.remind.isPending },
+      secondary: [{ label: "今すぐ受信", icon: <Inbox className="size-3.5" />, onClick: () => r.fetchNow.mutate() }],
+    };
+  }
   return {
     tone: "neutral",
     text: (
@@ -254,6 +269,7 @@ const TONE = { neutral: "bg-line-2", accent: "bg-accent", warn: "bg-warn", pass:
 /** 画面の下に常駐する操作バー：いまやることを 1 文で、主な操作を右に。 */
 export function ActionBar({ ev, s, isBuyer, rfq, adding, inq, fetchNow, review = null, extra }: { ev: Evaluation | undefined; s: Session; isBuyer: boolean; rfq?: Rfq | null; adding?: () => void; inq?: InquirySession | null; fetchNow?: Rfq["fetchNow"]; review?: Review; extra?: ReactNode }) {
   const app = s.app;
+  const today = useToday();
   if (app?.can_approve && app.status === "pending") {
     return (
       <div className="action-bar">
@@ -267,7 +283,7 @@ export function ActionBar({ ev, s, isBuyer, rfq, adding, inq, fetchNow, review =
       </div>
     );
   }
-  const g = rfq ? rfqGuide(rfq, adding) : guide(ev, s, isBuyer, review, inq, fetchNow);
+  const g = rfq ? rfqGuide(rfq, today, adding) : guide(ev, s, isBuyer, review, inq, fetchNow);
   if (!g) return null;
   // 次にやることが替わったら、文と主な操作が入れ替わったと分かるように入れ直す
   const textKey = typeof g.text === "string" ? g.text : `${g.tone}|${g.primary?.label ?? ""}`;

@@ -821,6 +821,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{case_no}/rfq/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rfq Remind
+         * @description 回答期限を過ぎて回答のない仕入先に、催促を送る。
+         */
+        post: operations["rfq_remind_api_cases__case_no__rfq_remind_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cases/{case_no}/inquiries": {
         parameters: {
             query?: never;
@@ -2021,6 +2041,8 @@ export interface components {
             demo_anchor: string | null;
             /** Demo Shift Days */
             demo_shift_days: number | null;
+            /** Demo Seeded At */
+            demo_seeded_at?: string | null;
         };
         /** ImpactOut */
         ImpactOut: {
@@ -2604,6 +2626,14 @@ export interface components {
             cheapest_quote_id: string | null;
             /** Premium */
             premium: number;
+        };
+        /** RemindIn */
+        RemindIn: {
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
         };
         /** RequestOut */
         RequestOut: {
@@ -4470,6 +4500,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqStateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rfq_remind_api_cases__case_no__rfq_remind_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemindIn"];
             };
         };
         responses: {

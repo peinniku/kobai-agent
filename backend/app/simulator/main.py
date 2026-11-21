@@ -133,9 +133,31 @@ class Engine:
                     item.reply_at = None
         return n
 
+    async def follow_seed(self) -> bool:
+        """購買のデモデータがシードし直されていたら、前の世界の記録と日付のずらし幅を捨てる。"""
+        try:
+            async with httpx.AsyncClient(timeout=5) as c:
+                seeded = (
+                    (await c.get(f"{self.settings.api_url}/api/health"))
+                    .json()
+                    .get("demo_seeded_at")
+                )
+        except (httpx.HTTPError, ValueError):
+            return False
+        st = self.store.state
+        if not seeded or seeded == st.seeded_at:
+            return False
+        if st.items:
+            log.info("デモデータがシードし直されたので、仕入先シミュレータの記録を消します")
+            st.items = []
+        st.seeded_at = seeded
+        self._shift = None
+        return True
+
     async def tick(self) -> None:
         async with self.lock:
-            changed = await self.poll()
+            changed = int(await self.follow_seed())
+            changed += await self.poll()
             changed += await self.due()
             if changed:
                 self.store.save()

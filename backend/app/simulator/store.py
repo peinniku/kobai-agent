@@ -41,6 +41,7 @@ class State:
     items: list[Item] = field(default_factory=list)
     seen: list[str] = field(default_factory=list)  # 取り込んだ Mailpit の ID
     next_id: int = 1
+    seeded_at: str | None = None  # 購買のデモデータをシードした時刻（変わったら記録を消す）
 
     def mode(self, supplier: str) -> str:
         return self.modes.get(supplier, "auto")

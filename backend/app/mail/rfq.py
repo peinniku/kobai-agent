@@ -230,5 +230,90 @@ async def mark_answered(
         select(Rfq.id).where(Rfq.case_id == case.id, Rfq.answered_at.is_(None),
                              Rfq.declined.is_(False))
     )  # fmt: skip
-    if open_ is None and case.status == "collecting":
+    quoted = await db.scalar(
+        select(Rfq.id).where(Rfq.case_id == case.id, Rfq.answered_at.is_not(None),
+                             Rfq.declined.is_(False))
+    )  # fmt: skip
+    # 全社から返り、見積が 1 通でもあれば比較へ。全社が辞退したなら、ほかの仕入先に依頼できるよう回収中のまま
+    if open_ is None and quoted is not None and case.status == "collecting":
         case.status = "comparing"
+
+
+def reminder(
+    case: Case, supplier: Supplier, original_subject: str, due_on: date, buyer: User, company: str
+) -> tuple[str, str]:
+    """回答期限を過ぎた依頼の催促（件名と本文）。元の依頼への返信として送る。"""
+    if _is_english(supplier):
+        subject = f"Reminder: {original_subject}"
+        body = f"""Dear {supplier.contact_name},
+
+We have not yet received your quotation for our request {case.case_no}, sent earlier.
+If you are still able to quote, we would appreciate your reply by {_en_date(due_on)}.
+If you are unable to quote this time, please let us know.
+
+Please reply to this email and keep [{case.case_no}] in the subject.
+
+Best regards,
+
+{buyer.name}
+{company}
+{buyer.email}"""
+        return subject, body
+    subject = f"【再送】{original_subject}"
+    body = f"""{supplier.name}
+{supplier.contact_name} 様
+
+いつもお世話になっております。{company}の{buyer.name.split()[0]}です。
+
+先日お送りした見積依頼（依頼番号 {case.case_no}）につきまして、
+まだお見積りをいただいていないため、あらためてご連絡いたしました。
+
+お手数ですが、{_ja_date(due_on)}までにご回答いただけますと幸いです。
+今回のお見積りが難しい場合も、その旨をお知らせください。
+
+ご返信の際は、件名の [{case.case_no}] を残したまま、このメールにご返信ください。
+
+どうぞよろしくお願いいたします。
+
+{buyer.name}
+{buyer.email}"""
+    return subject, body
+
+
+async def remind(
+    db: AsyncSession,
+    case: Case,
+    buyer: User,
+    rows: list[Rfq],
+    due_on: date,
+    *,
+    settings: Settings,
+    company: str,
+) -> None:
+    """回答のない依頼に催促を送り、回答期限を延ばす（期限切れの知らせも取り消す）。"""
+    sups = {s.code: s for s in (await db.scalars(select(Supplier))).all()}
+    for r in rows:
+        s = sups[r.supplier_code]
+        original = await db.get(MailMessage, r.mail_id)
+        subject, body = reminder(
+            case, s, original.subject if original else f"[{case.case_no}]", due_on, buyer, company
+        )
+        msg = transport.build(
+            transport.Outgoing(
+                from_name=f"{buyer.name}（{company}）", from_addr=buyer.email,
+                to_name=s.contact_name, to_addr=s.contact_email, subject=subject, body=body,
+                case_no=case.case_no, kind="rfq", in_reply_to=original.message_id if original else None,
+            ),
+            settings.mail_domain,
+        )  # fmt: skip
+        await transport.send(settings, msg)
+        db.add(MailMessage(
+            direction="out", kind="rfq", status="sent", case_id=case.id, supplier_code=s.code,
+            from_addr=buyer.email, to_addr=s.contact_email, subject=subject, body=body,
+            message_id=str(msg["Message-ID"]), created_by=buyer.id, sent_at=now(),
+        ))  # fmt: skip
+        r.due_on = due_on
+        r.overdue_at = None
+    db.add(CaseEvent(case_id=case.id, actor_id=buyer.id, type="rfq.reminded",
+                     data={"suppliers": [r.supplier_code for r in rows], "due_on": due_on.isoformat()}))  # fmt: skip
+    await db.flush()
