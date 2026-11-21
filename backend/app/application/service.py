@@ -43,10 +43,10 @@ class Forbidden(Exception):
 
 
 async def evaluation_for(db: AsyncSession, case: Case) -> tuple[CaseInput, CaseEvaluation]:
-    from app.modules.cases.evaluation import build_input, safe_evaluate
+    from app.modules.cases.evaluation import build_input, judge_date_for, safe_evaluate
 
     c, _ = await build_input(db, case)
-    return c, safe_evaluate(c, today())
+    return c, safe_evaluate(c, await judge_date_for(db, case))
 
 
 async def context_for(db: AsyncSession, case: Case) -> tuple[DraftContext, CaseEvaluation]:

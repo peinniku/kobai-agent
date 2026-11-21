@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Award, CalendarClock, CircleCheck, FileText, ListChecks, MailCheck, PackagePlus, TriangleAlert, type LucideIcon, Wallet, Wallet2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Tip } from "@/components/ui/Tooltip";
 import { type Verdict, VerdictGlyph } from "@/components/ui/Verdict";
 import { cx } from "@/lib/cx";
@@ -97,6 +97,22 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
       optional: { ...optional, [qid]: optional[qid]?.includes(oid) ? optional[qid]!.filter((x) => x !== oid) : [...(optional[qid] ?? []), oid] },
     });
   const hasOptional = ev.quotes.some((q) => q.options.some((o) => !o.required_for));
+  // 列が収まらないときだけ横に送れる。送れる先があるあいだは、右端を薄くして続きがあると示す
+  const scroller = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const update = () => setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", update);
+    };
+  }, [quotes.length]);
   const cheapest = ev.recommendation.cheapest_quote_id;
   const earliest = quotes
     .filter((q) => q.status === "recommended" || q.status === "candidate")
@@ -130,11 +146,15 @@ export function QuoteTable({ ev, caseNo, canEdit = false }: { ev: Evaluation; ca
       </header>
 
       {/* デスクトップ：表 */}
-      <div className="relative hidden overflow-x-auto px-2 pb-2 md:block">
-        <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left">
+      <div
+        ref={scroller}
+        className={cx("relative hidden overflow-x-auto px-2 pb-2 md:block", more && "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]")}
+      >
+        {/* 会社の列は同じ幅。1 列あたり 10rem を下回るときだけ横に送る */}
+        <table className="w-full table-fixed border-separate border-spacing-0 text-left" style={{ minWidth: `${8.5 + quotes.length * 10}rem` }}>
           <thead>
             <tr>
-              <th className="w-36 px-3 pb-3"><span className="sr-only">項目</span></th>
+              <th className="w-[8.5rem] px-3 pb-3"><span className="sr-only">項目</span></th>
               {quotes.map((q) => (
                 <th key={q.id} scope="col" className={cx("px-3 pt-3 pb-3 align-top font-normal", on(q) && "rounded-t-lg bg-accent-soft")}>
                   <span className={cx("inline-flex h-5 items-center rounded-full px-2 text-2xs font-semibold", STATUS_PILL[q.status])}>{STATUS_LABEL[q.status]}</span>

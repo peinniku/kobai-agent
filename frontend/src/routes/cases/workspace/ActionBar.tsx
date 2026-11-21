@@ -181,6 +181,18 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
   if (!ev || !app) return null;
   const r = ev.recommendation;
   if (r.out_of_scope) return { tone: "warn", text: "この購買は規程の対象外です。設備投資の手続きへ案内し、案件を取り下げます" };
+  const route = app.route.map((x) => x.title).join(" → ");
+  const who = app.route.find((x) => x.state === "current");
+  // 提出した後は、見積や推薦の状態に関係なく決裁の状況だけを示す
+  if (app.status === "approved") return { tone: "pass", text: `承認されました。${route}の決裁が済んでいます` };
+  if (app.status === "pending") {
+    if (app.can_approve) return null; // 決裁者の操作は ApprovalBar
+    return {
+      tone: "neutral",
+      text: `${who ? `${who.title}（${who.approver_name}）` : "決裁者"}の承認待ちです`,
+      secondary: app.can_edit ? [{ label: "取り下げて直す", icon: <Undo2 className="size-3.5" />, onClick: () => s.actions.withdraw.mutate() }] : undefined,
+    };
+  }
   if (review && review.count && (!ev.quotes.length || !app.selection.quote_id)) {
     return {
       tone: "accent",
@@ -197,18 +209,6 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
     return {
       tone: "neutral",
       text: "足りない情報がそろうと推薦できます。仕入先に照会してください",
-    };
-  }
-  const route = app.route.map((x) => x.title).join(" → ");
-  const who = app.route.find((x) => x.state === "current");
-
-  if (app.status === "approved") return { tone: "pass", text: `承認されました。${route}の決裁が済んでいます` };
-  if (app.status === "pending") {
-    if (app.can_approve) return null; // 決裁者の操作は ApprovalBar
-    return {
-      tone: "neutral",
-      text: `${who ? `${who.title}（${who.approver_name}）` : "決裁者"}の承認待ちです`,
-      secondary: app.can_edit ? [{ label: "取り下げて直す", icon: <Undo2 className="size-3.5" />, onClick: () => s.actions.withdraw.mutate() }] : undefined,
     };
   }
   if (!app.can_edit) return { tone: "neutral", text: app.current ? "購買担当が申請書を作っています" : "購買担当が発注先を選んで申請書を作ります" };

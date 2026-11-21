@@ -364,13 +364,22 @@ def safe_evaluate(c: CaseInput, judge_date: date) -> CaseEvaluation:
 
 
 async def judge_date_for(db: AsyncSession, case: Case) -> date:
-    """決裁済みの案件は決裁した日の判定を見せる（その後の有効期限切れなどで結果が変わらないように）。"""
-    approved_at = await db.scalar(
-        select(CaseEvent.at).where(
-            CaseEvent.case_id == case.id, CaseEvent.type == "approval.approved"
-        )
+    """決裁済みの案件は決裁した日、承認待ちの案件は提出した日の判定を見せる
+    （その後の有効期限切れなどで、出した申請書と判定が食い違わないように）。それ以外は今日。"""
+    kind = {"approved": "approval.approved", "pending_approval": "application.submitted"}.get(
+        case.status
     )
-    return approved_at.astimezone(clock.TOKYO).date() if approved_at else clock.today()
+    at = (
+        await db.scalar(
+            select(CaseEvent.at)
+            .where(CaseEvent.case_id == case.id, CaseEvent.type == kind)
+            .order_by(CaseEvent.at.desc())
+            .limit(1)
+        )
+        if kind
+        else None
+    )
+    return at.astimezone(clock.TOKYO).date() if at else clock.today()
 
 
 async def evaluation_out(
@@ -457,7 +466,10 @@ async def cases_overview(db: Db, user: CurrentUser) -> list[CaseOverviewOut]:
     for case in (await db.scalars(visible_cases(user).order_by(Case.case_no))).unique():
         c, _ = await build_input(db, case)
         ev = safe_evaluate(
-            c, await judge_date_for(db, case) if case.status == "approved" else today
+            c,
+            await judge_date_for(db, case)
+            if case.status in ("approved", "pending_approval")
+            else today,
         )
         r = ev.recommendation
         out.append(

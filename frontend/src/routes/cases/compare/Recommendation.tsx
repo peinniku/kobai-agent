@@ -1,6 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { Truck, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
-import { VerdictGlyph } from "@/components/ui/Verdict";
+import { type Verdict, VerdictGlyph } from "@/components/ui/Verdict";
 import { cx } from "@/lib/cx";
 import { formatDateShort, formatNumber } from "@/lib/format";
 import { arrivalCell, budgetCell, type Evaluation, headlineReason } from "./model";
@@ -15,6 +16,46 @@ function Metric({ label, value, sub, tone }: { label: string; value: ReactNode; 
       <div className="num mt-0.5 text-lg font-semibold whitespace-nowrap text-ink">{value}</div>
       {sub && <div className={cx("num text-xs", tone === "fail" ? "text-fail-ink" : "text-ink-2")}>{sub}</div>}
     </div>
+  );
+}
+
+const ALERT_TONE: Partial<Record<Verdict, { box: string; title: string }>> = {
+  warn: { box: "bg-warn-soft", title: "text-warn-ink" },
+  fail: { box: "bg-fail-soft", title: "text-fail-ink" },
+  missing: { box: "bg-info-soft", title: "text-info-ink" },
+};
+
+/** 案件全体にかかる規程の指摘（分割発注・予算など）。過去に発注後まで気づけなかった種類なので、結論のすぐ下に出す。
+ *  文中の案件番号は、その案件へのリンクにする。 */
+function CaseAlerts({ ev }: { ev: Evaluation }) {
+  const alerts = ev.case_findings.filter((f) => ALERT_TONE[f.result as Verdict]);
+  if (!alerts.length) return null;
+  return (
+    <ul className="mt-5 space-y-2">
+      {alerts.map((f) => {
+        const tone = ALERT_TONE[f.result as Verdict]!;
+        const parts = f.message.split(/(REQ-\d{4}-\d{4})/);
+        return (
+          <li key={f.rule_id} className={cx("flex gap-2.5 rounded-lg px-3.5 py-2.5 text-sm", tone.box)}>
+            <VerdictGlyph verdict={f.result as Verdict} size={15} className="mt-[3px] shrink-0" />
+            <div className="min-w-0">
+              <span className={cx("mr-2 font-semibold", tone.title)}>{f.title}</span>
+              <span className="text-ink">
+                {parts.map((p, i) =>
+                  /^REQ-\d{4}-\d{4}$/.test(p) ? (
+                    <Link key={i} to="/cases/$caseNo" params={{ caseNo: p }} className="font-mono text-xs font-medium text-accent-ink underline-offset-2 hover:underline">
+                      {p}
+                    </Link>
+                  ) : (
+                    <span key={i}>{p}</span>
+                  ),
+                )}
+              </span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -61,6 +102,7 @@ export function Recommendation({ ev, canAct, compact = false }: { ev: Evaluation
               ))}
             </ul>
           )}
+          <CaseAlerts ev={ev} />
           {canAct && waiting.length > 0 && <p className="mt-4 text-xs text-ink-3">足りない項目は、下のバーから仕入先に照会できます。</p>}
         </div>
         {canChart(ev) && (
@@ -95,9 +137,10 @@ export function Recommendation({ ev, canAct, compact = false }: { ev: Evaluation
           <Metric
             label="決裁"
             value={ev.approval_route.map((s) => s.title).join(" → ") || ev.tier_title || "—"}
-            sub={ev.approval_route.map((s) => s.approver_name).join(" → ") || ev.approver_name}
+            sub={ev.aggregation ? `合算 ${formatNumber(ev.aggregation.combined_total)}円で判定` : ev.approval_route.map((s) => s.approver_name).join(" → ") || ev.approver_name}
           />
         </div>
+        <CaseAlerts ev={ev} />
 
       </div>
       {chart && (

@@ -53,3 +53,22 @@ async def test_background_cases_are_complete(client: AsyncClient) -> None:
     one = next(c for c in bg if c.status == "approved")
     ev = (await client.get(f"/api/cases/{one.case_no}/evaluation", headers=h)).json()
     assert ev["recommendation"]["quote_id"] == one.selected_quote_key
+
+
+async def test_approved_cases_keep_their_selection_months_later(
+    client: AsyncClient, monkeypatch
+) -> None:  # type: ignore[no-untyped-def]
+    """決裁済みの案件は、何か月たっても決裁した日の判定で見せる（有効期限切れで選定が消えない）。"""
+    from datetime import date
+
+    from app.core import clock
+
+    monkeypatch.setattr(clock, "today", lambda: date(2027, 4, 1))
+    h = await login(client, "mori")
+    async with get_sessionmaker()() as db:
+        nos = (await db.scalars(select(Case.case_no).where(Case.status == "approved"))).all()
+    for no in nos:
+        a = (await client.get(f"/api/cases/{no}/application", headers=h)).json()
+        assert a["selection"]["quote_id"], no
+        version = a["submitted"] or a["current"]  # 基準案件の決裁済み（0533）は申請書の版を持たない
+        assert version is None or not version["open_blocks"], no

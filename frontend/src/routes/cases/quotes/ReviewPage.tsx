@@ -148,8 +148,8 @@ export function ReviewPage() {
         </div>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="order-2 lg:sticky lg:top-16 lg:order-1 lg:h-[calc(100dvh-5.5rem)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="order-2 min-w-0 lg:sticky lg:top-16 lg:order-1 lg:h-[calc(100dvh-5.5rem)]">
           <OriginalView doc={x.document} active={active} />
         </div>
 

@@ -272,7 +272,7 @@ export function ApplicationPane({ s, variant, expanded, onToggleExpand, compare 
 
   const top = (
     <>
-      {app.lock_holder && (
+      {app.lock_holder && !s.viewer && (
         <div className="flex items-center gap-2 rounded-lg bg-sunken px-3 py-2 text-sm text-ink-2">
           <Lock className="size-4" aria-hidden />
           {app.lock_holder}さんが編集中です。いまは読むだけです
