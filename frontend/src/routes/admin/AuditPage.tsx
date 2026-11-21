@@ -142,7 +142,7 @@ function Events() {
             value={caseInput}
             onChange={(e) => setCaseInput(e.target.value)}
             onBlur={() => setF({ ...f, case_no: caseInput.trim().toUpperCase() })}
-            placeholder="案件番号（REQ-2026-0525）"
+            placeholder="案件番号"
             className={cx(select, "w-56")}
           />
         </form>

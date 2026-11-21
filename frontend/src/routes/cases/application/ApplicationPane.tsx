@@ -10,7 +10,7 @@ import { type Body, type Issue, sectionText } from "./api";
 import { type Section, SectionBlock, SelectionSummary } from "./DocumentView";
 import { AgentSteps, FactsPanel, InstructionBar, IssuesList, ReturnBanner, RoutePanel, savePreset, VersionsMenu } from "./Panels";
 import { useLiveCursor } from "./stream";
-import { proposalLabel, RETURN_PREFIX, type Session } from "./useApplicationSession";
+import { proposalLabel, type Session } from "./useApplicationSession";
 
 export const APP_STATUS = {
   none: { label: "未作成", tone: "bg-sunken text-ink-2" },
@@ -35,12 +35,13 @@ function citedIn(body: Body | null, sections: Section[]): Set<string> {
  *  docked：ワークスペースの右。本文と、その下に事実の一覧（開閉）。
  *  wide：机のように広げる。左に欄の目次と決裁ルート、中央に本文、右に根拠（事実の一覧）と比較を並べ、
  *        本文の数字を根拠と見比べながら書く・直す。 */
-export function ApplicationPane({ s, variant, expanded, onToggleExpand, compare }: {
+export function ApplicationPane({ s, variant, expanded, onToggleExpand, compare, chart }: {
   s: Session;
   variant: "docked" | "wide";
   expanded: boolean;
   onToggleExpand: () => void;
   compare?: ReactNode; // 広げたときの右の「比較」
+  chart?: ReactNode; // 下書きの前に見せる「コストと納期」の図
 }) {
   const { app } = s;
   const { point } = useHighlight();
@@ -142,13 +143,14 @@ export function ApplicationPane({ s, variant, expanded, onToggleExpand, compare 
     window.setTimeout(() => setSettled([]), 1300);
   };
   const hasDraft = Boolean(app.current);
-  const st = APP_STATUS[app.status];
+  // 初めての下書きを書いている間は「作成中」（保存される前でも、いま何が起きているかを示す）
+  const st = APP_STATUS[s.streaming && app.status === "none" ? "drafting" : app.status];
   const v = s.version;
   const showDoc = hasDraft || s.streaming || (s.viewer && app.submitted);
   const editableCase = !s.viewer && app.status !== "pending" && app.status !== "approved";
 
   const doc = !showDoc ? (
-    <Composer s={s} />
+    <Composer s={s} chart={chart} />
   ) : (
     <article ref={docRef} aria-label="購買申請書の本文" className="appear space-y-5">
       <ViewTransition name="selection-card">
@@ -278,7 +280,7 @@ export function ApplicationPane({ s, variant, expanded, onToggleExpand, compare 
           {app.lock_holder}さんが編集中です。いまは読むだけです
         </div>
       )}
-      {!s.viewer && <ReturnBanner app={app} disabled={!s.canEdit || s.running} onApply={(c) => void s.run("revise", `${RETURN_PREFIX}${c}`, null)} />}
+      {!s.viewer && <ReturnBanner app={app} />}
       {/* 手順は、書いている間と、案を確かめている間・止めたときだけ（済んだら結果そのものを見せる） */}
       {s.steps.length > 0 && (s.running || Boolean(s.proposal) || s.steps.some((x) => x.id === "stopped")) && (
         <section aria-label="エージェントの手順" className="reveal rounded-lg bg-panel-2 px-3.5 py-2.5">
@@ -296,7 +298,7 @@ export function ApplicationPane({ s, variant, expanded, onToggleExpand, compare 
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => {
         const sec = s.sections.find((x) => x.key === floating.section);
-        s.setScope({ section: floating.section, text: floating.text, label: sec ? `${sec.no} ${sec.title}` : floating.section });
+        s.setScope({ section: floating.section, text: floating.text, label: sec ? sec.title : floating.section });
         setFloating(null);
         window.getSelection()?.removeAllRanges();
       }}
@@ -440,7 +442,6 @@ function Outline({ s, inView, onJump }: { s: Session; inView: string | null; onJ
                 )}
               </span>
               <span className="min-w-0">
-                <span className="mr-1 text-ink-3">{sec.no}</span>
                 {sec.title}
               </span>
             </button>
@@ -452,9 +453,25 @@ function Outline({ s, inView, onJump }: { s: Session; inView: string | null; onJ
 }
 
 /** 下書きの前：選んだ会社の要約、申請書に要る理由、エージェントに伝える補足。 */
-function Composer({ s }: { s: Session }) {
+function Composer({ s, chart }: { s: Session; chart?: ReactNode }) {
   const app = s.app!;
   const sel = app.selection;
+  // 依頼者・決裁者など書かない人には、購買担当の作業の案内は見せない
+  if (s.viewer && sel.quote_id) {
+    return (
+      <div className="space-y-3">
+        <section className="rounded-lg bg-panel-2 px-4 py-3.5">
+          <div className="text-xs text-ink-3">推薦</div>
+          <div className="mt-0.5 text-base font-semibold text-ink">{sel.supplier_name}</div>
+          <div className="num mt-1 text-sm text-ink-2">
+            {sel.total != null && `${formatNumber(sel.total)}円`}
+            {sel.arrival && `・着荷 ${formatDateShort(sel.arrival)}`}
+          </div>
+        </section>
+        <p className="text-sm text-ink-2">購買担当が申請書を作ると、ここに表示されます。</p>
+      </div>
+    );
+  }
   if (!sel.quote_id) {
     return (
       <p className="py-6 text-center text-sm text-ink-2">
@@ -490,6 +507,14 @@ function Composer({ s }: { s: Session }) {
         </section>
       </ViewTransition>
 
+      {/* 推薦が、予算と希望納期に対してどこにあるか。書く前に位置関係を見る */}
+      {chart && (
+        <section aria-label="コストと納期" className="rounded-lg bg-panel-2 px-3 pt-3 pb-1">
+          <h3 className="px-1 text-xs font-medium text-ink-2">コストと納期</h3>
+          {chart}
+        </section>
+      )}
+
       <section>
         <h3 className="text-sm font-semibold text-ink">申請書に書くこと</h3>
         <ul className="mt-2 space-y-1.5 text-sm text-ink-2">
@@ -500,15 +525,13 @@ function Composer({ s }: { s: Session }) {
           {app.required_reasons.map((r) => (
             <li key={r.code} className="flex gap-2">
               <VerdictGlyph verdict="warn" size={14} className="mt-[3px]" />
-              <span>
-                {r.article}：{r.label}
-              </span>
+              <span title={r.article}>{r.label}</span>
             </li>
           ))}
         </ul>
         {judgment.length > 0 && (
           <p className="mt-2 rounded-md bg-warn-soft px-3 py-2 text-xs leading-5 text-warn-ink">
-            {judgment.map((r) => r.article).join("・")}の「それでもこの発注でよい理由」は、システムには分かりません。下の補足に書いておくと、エージェントが申請書の文章にします。
+            {judgment.map((r) => `「${r.label}」`).join("")}は、それでもこの発注でよいという人の判断なので、システムには書けません。下の補足に書いておくと、エージェントが申請書の文章にします。
           </p>
         )}
       </section>

@@ -19,6 +19,7 @@ import { useApplicationSession } from "./application/useApplicationSession";
 import { CaseNo, DueText, isOpen } from "./common";
 import { QuoteTable } from "./compare/QuoteTable";
 import { Recommendation } from "./compare/Recommendation";
+import { canChart, TradeoffChart } from "./compare/TradeoffChart";
 import { QuoteInbox } from "./quotes/QuoteInbox";
 import { ActionBar, stageOf, Stepper } from "./workspace/ActionBar";
 import { CompactCompare } from "./workspace/CompactCompare";
@@ -316,7 +317,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
               )}
             >
               {mailPane ? (
-                <MailPane mails={rfq.mails} composer={composer} header={inRfq || !hasQuotes || composer ? undefined : <PaneTabs value="mail" onChange={setPaneTab} mails={rfq.mails.length} />} />
+                <MailPane mails={rfq.mails} composer={composer} canSend={Boolean(rfq.state?.can_send)} header={inRfq || !hasQuotes || composer ? undefined : <PaneTabs value="mail" onChange={setPaneTab} mails={rfq.mails.length} />} />
               ) : (
                 <div className="flex h-full min-h-0 flex-col">
                   {rfq.mails.length > 0 && (
@@ -331,6 +332,7 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
                       expanded={wide}
                       onToggleExpand={toggle}
                       compare={ev.data && ev.data.quotes.length > 0 ? <CompactCompare ev={ev.data} /> : undefined}
+                      chart={ev.data && canChart(ev.data) ? <TradeoffChart ev={ev.data} /> : undefined}
                     />
                   </div>
                 </div>
@@ -351,10 +353,15 @@ export function CaseDetailPage({ openApplication = false }: { openApplication?: 
             fetchNow={rfq.fetchNow}
             review={review}
             extra={
-              // 決裁者：自分の番が済んだら、次の承認待ちへ戻れるように
+              // 決裁者：自分の番が済んだら、次の承認待ちへ。購買担当：提出した後は、次にやることへ
               user?.role === "approver" && session.app && !session.app.can_approve && session.app.status !== "drafting" ? (
                 <Link to="/" className="press inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium text-accent-ink hover:bg-accent-soft">
                   承認待ちの一覧へ
+                  <ChevronRight className="size-4" aria-hidden />
+                </Link>
+              ) : canAct && (session.app?.status === "pending" || session.app?.status === "approved") ? (
+                <Link to="/" className="press inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium text-accent-ink hover:bg-accent-soft">
+                  ホームへ（次にやること）
                   <ChevronRight className="size-4" aria-hidden />
                 </Link>
               ) : undefined
@@ -382,9 +389,11 @@ function RfqFlow({ sent, late }: { sent: boolean; late: boolean }) {
         {steps.map((st, i) => (
           <li key={st.label} className="flex gap-2.5 sm:block">
             <div className="flex items-center gap-2">
+              {/* 上の段階の印（1〜4）と混ざらないよう、番号ではなく点で */}
               <span
+                aria-hidden
                 className={cx(
-                  "grid size-5 shrink-0 place-items-center rounded-full text-2xs font-semibold transition-colors duration-300",
+                  "grid size-3 shrink-0 place-items-center rounded-full transition-colors duration-300",
                   i < at
                     ? "bg-accent text-on-accent"
                     : i === at
@@ -393,9 +402,7 @@ function RfqFlow({ sent, late }: { sent: boolean; late: boolean }) {
                         : "bg-accent-soft text-accent-ink ring-1 ring-accent-line"
                       : "bg-sunken text-ink-3",
                 )}
-              >
-                {i + 1}
-              </span>
+              />
               {i < steps.length - 1 && <span aria-hidden className={cx("hidden h-px flex-1 sm:block", i < at ? "bg-accent" : "bg-line-2")} />}
             </div>
             <div className="sm:mt-2 sm:pr-3">

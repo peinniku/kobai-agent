@@ -87,12 +87,12 @@ describe("placeLabels", () => {
 });
 
 describe("selectNote", () => {
-  it("選べない会社には理由を、理由が要る会社には条文を出す", () => {
+  it("選べない会社には理由を、理由が要る会社には何の理由かを言葉で出す（条文番号は出さない）", () => {
     expect(selectNote(q({ id: "a", selectable: true }))).toBeNull();
     expect(selectNote(q({ id: "b", status: "excluded", selectable: false, findings: [f("R-A5", "fail")] }))).toEqual({ selectable: false, text: "予算超過のため選べません" });
     expect(selectNote(q({ id: "c", status: "needs_reason", selectable: true, findings: [f("R-B2", "fail")] }))).toEqual({
       selectable: true,
-      text: "選べます。申請書に第10条の理由が要ります",
+      text: "選べます。申請書に、評価が基準に届かないのに選ぶ理由が要ります",
     });
     expect(selectNote(q({ id: "d", status: "waiting", selectable: false, missing_fields: ["shipping"] }))?.text).toBe("送料の記載がないため、照会してから選べます");
   });

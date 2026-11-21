@@ -24,10 +24,11 @@ const STAGES = [
   { label: "申請書", text: "エージェントが事実の一覧だけを使って書き、数字はすべて照合" },
   { label: "決裁", text: "金額で決まる決裁者が、スマホで承認・差し戻し" },
 ];
+// 評価で確かめたこと（docs/eval/summary.md）
 const PROOF = [
-  { figure: "0", unit: "件", text: "見積 100 通を読んで、気づけない誤り" },
-  { figure: "9/9", unit: "", text: "過去の失敗を、発注の前に検出" },
-  { figure: "全数", unit: "", text: "申請書の数字を、事実と照合" },
+  "生成した見積 100 通を読み、気づけない誤りは 0 件",
+  "過去に発注後まで気づけなかった失敗 9 件を、すべて発注前に検出",
+  "申請書の数字・日付・社名は、すべて事実の一覧と照合してから提出",
 ];
 
 type Account = { login: string; name: string; title: string; role: Role };
@@ -130,18 +131,17 @@ export function LoginPage() {
             ))}
           </ol>
 
-          <dl className="mt-6 hidden grid-cols-3 gap-3 sm:grid">
-            {PROOF.map((p) => (
-              <div key={p.text} className="rounded-xl bg-panel/70 px-4 py-3.5 ring-1 ring-line">
-                <dt className="sr-only">{p.text}</dt>
-                <dd className="num text-2xl font-semibold tracking-[-0.01em] text-ink">
-                  {p.figure}
-                  <span className="ml-0.5 text-sm font-medium text-ink-2">{p.unit}</span>
-                </dd>
-                <dd className="mt-1 text-xs leading-5 text-pretty text-ink-2 [word-break:auto-phrase]">{p.text}</dd>
-              </div>
-            ))}
-          </dl>
+          <section aria-label="評価で確かめたこと" className="mt-4 hidden sm:block">
+            <h2 className="text-xs font-medium text-ink-3">評価で確かめたこと</h2>
+            <ul className="mt-2 space-y-1.5">
+              {PROOF.map((t) => (
+                <li key={t} className="flex items-start gap-2 text-sm text-ink-2">
+                  <VerdictGlyph verdict="pass" size={14} className="mt-[3px] shrink-0" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </section>
         </section>
 
         {/* 入口 */}

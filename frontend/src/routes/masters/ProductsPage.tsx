@@ -26,7 +26,7 @@ export function ProductsPage() {
 
   return (
     <div className="space-y-5">
-      <PageTitle title="品目" meta="標準単価は、見積単価が 120% を超えていないかの判定（第14条）に使います" />
+      <PageTitle title="品目" meta="標準単価は、見積の単価が 120% を超えていないかの判定に使います" />
       {saved && <SavedNote p={saved} onClose={() => setSaved(null)} />}
       <div className="overflow-x-auto rounded-xl bg-panel shadow-card">
         {products.isPending || cats.isPending ? (

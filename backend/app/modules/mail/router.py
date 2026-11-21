@@ -32,7 +32,17 @@ from app.ingest import service as ingest
 from app.ingest.service import load_case
 from app.mail import inquiry, intake, rfq
 from app.mail.mailpit import Mailpit, summary_of
-from app.models import Case, CaseQuote, Category, Inquiry, MailMessage, Rfq, Supplier, User
+from app.models import (
+    Case,
+    CaseEvent,
+    CaseQuote,
+    Category,
+    Inquiry,
+    MailMessage,
+    Rfq,
+    Supplier,
+    User,
+)
 from app.modules.auth.deps import CurrentUser, Db
 from app.modules.cases.router import visible_cases
 
@@ -278,6 +288,7 @@ class RfqRowOut(BaseModel):
     due_on: date
     answered_at: datetime | None
     declined: bool
+    reminded: bool = False  # 期限切れで催促した
 
 
 class RfqStateOut(BaseModel):
@@ -331,6 +342,13 @@ def _may_request(user: User, case: Case) -> bool:
 async def _rfq_state(db: Db, user: User, case: Case) -> RfqStateOut:
     sups = {s.code: s for s in (await db.scalars(select(Supplier))).all()}
     rows = (await db.scalars(select(Rfq).where(Rfq.case_id == case.id).order_by(Rfq.id))).all()
+    reminded = {
+        code
+        for ev in (await db.scalars(
+            select(CaseEvent).where(CaseEvent.case_id == case.id, CaseEvent.type == "rfq.reminded")
+        )).all()
+        for code in ev.data.get("suppliers", [])
+    }  # fmt: skip
     category = await db.get(Category, case.category_code)
     quoted = set(
         (
@@ -359,7 +377,7 @@ async def _rfq_state(db: Db, user: User, case: Case) -> RfqStateOut:
             RfqRowOut(
                 supplier_code=r.supplier_code, supplier_name=sups[r.supplier_code].name,
                 mail_id=r.mail_id, sent_at=r.sent_at, due_on=r.due_on,
-                answered_at=r.answered_at, declined=r.declined,
+                answered_at=r.answered_at, declined=r.declined, reminded=r.supplier_code in reminded,
             )
             for r in rows
         ],

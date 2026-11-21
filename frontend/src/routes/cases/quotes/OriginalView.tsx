@@ -135,15 +135,36 @@ function Mark({ seg, active, className, children, style }: {
 
 // ---- PDF：行を元の位置に置いたページ ----------------------------------------------------
 
+const ZOOMS = [1, 1.5, 2] as const;
+
 function PdfPages({ segments, active }: { segments: Segment[]; active: Segment | undefined }) {
   const box = useFocus(active);
   const pages = [...new Set(segments.map((s) => s.page ?? 1))];
+  // 紙の幅に合わせると文字が小さいので、拡大して原本の文字そのものを読めるように（拡大中は縦横に送れる）
+  const [zoom, setZoom] = useState<(typeof ZOOMS)[number]>(1);
   return (
-    <div ref={box} className="space-y-4">
+    <div>
+      <div className="sticky top-0 z-[2] mb-2 flex justify-end">
+        <div role="group" aria-label="原本の拡大" className="inline-flex rounded-lg bg-panel p-0.5 text-xs shadow-card ring-1 ring-line">
+          {ZOOMS.map((z) => (
+            <button
+              key={z}
+              type="button"
+              aria-pressed={zoom === z}
+              onClick={() => setZoom(z)}
+              className={cx("num h-6 rounded-md px-2 transition-colors duration-150", zoom === z ? "bg-sunken font-medium text-ink" : "text-ink-3 hover:text-ink")}
+            >
+              {z * 100}%
+            </button>
+          ))}
+        </div>
+      </div>
+    <div ref={box} className="space-y-4 overflow-x-auto pb-1">
       {pages.map((p) => (
         <div
           key={p}
-          className="relative mx-auto aspect-[210/297] w-full max-w-[640px] overflow-hidden rounded-sm bg-white text-[#1b1b1b] shadow-[0_1px_3px_rgb(20_24_36/0.12),0_8px_24px_-12px_rgb(20_24_36/0.18)] [container-type:inline-size]"
+          className="relative mx-auto aspect-[210/297] overflow-hidden rounded-sm bg-white text-[#1b1b1b] shadow-[0_1px_3px_rgb(20_24_36/0.12),0_8px_24px_-12px_rgb(20_24_36/0.18)] [container-type:inline-size]"
+          style={zoom === 1 ? { width: "100%", maxWidth: 640 } : { width: 640 * zoom }}
           aria-label={`${p} ページ`}
         >
           {segments
@@ -166,6 +187,7 @@ function PdfPages({ segments, active }: { segments: Segment[]; active: Segment |
             })}
         </div>
       ))}
+    </div>
     </div>
   );
 }

@@ -108,15 +108,15 @@ export function otherNotes(q: QuoteEval): { verdict: Verdict; text: string }[] {
   return out;
 }
 
-/** 理由を書けば選べる不適合（第 10 条・第 11 条）の条文 */
+/** 理由を書けば選べる不適合（仕入先の評価・納期）を、平易な言葉で */
 function overridden(q: QuoteEval): string[] {
-  const art = { "R-B2": "第10条", "R-B3": "第11条" } as Record<string, string>;
-  return q.findings.filter((f) => f.result === "fail" && art[f.rule_id]).map((f) => art[f.rule_id]!);
+  const what = { "R-B2": "評価が基準に届かない", "R-B3": "希望納期に間に合わない" } as Record<string, string>;
+  return q.findings.filter((f) => f.result === "fail" && what[f.rule_id]).map((f) => what[f.rule_id]!);
 }
 
 /** 発注先に選べるか、選べないならなぜかを 1 行で（選択の行に出す）。選べて何も要らなければ null */
 export function selectNote(q: QuoteEval): { selectable: boolean; text: string } | null {
-  if (q.status === "needs_reason") return { selectable: true, text: `選べます。申請書に${overridden(q).join("・")}の理由が要ります` };
+  if (q.status === "needs_reason") return { selectable: true, text: `選べます。申請書に、${overridden(q).join("・")}のに選ぶ理由が要ります` };
   if (q.selectable) return null;
   if (q.status === "waiting") return { selectable: false, text: `${headlineReason(q)}ため、照会してから選べます` };
   return { selectable: false, text: `${headlineReason(q)}のため選べません` };

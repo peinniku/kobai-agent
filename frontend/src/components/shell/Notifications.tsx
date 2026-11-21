@@ -150,10 +150,18 @@ export function useNoticeToast() {
   const where = useRef(pathname);
   const read = useMarkRead();
   const readRef = useRef(read);
+  const byCase = useRef(new Map<string, Set<string | number>>()); // 案件 → その案件のトースト
   useEffect(() => {
     where.current = pathname;
     readRef.current = read;
   });
+  // その案件の画面を開いたら、その案件のトーストは役目を終えたので消す
+  useEffect(() => {
+    const no = pathname.match(/^\/cases\/(REQ-[\d-]+)/)?.[1];
+    if (!no) return;
+    byCase.current.get(no)?.forEach((t) => toast.dismiss(t));
+    byCase.current.delete(no);
+  }, [pathname]);
 
   const groups = useRef(new Map<string, { count: number; at: number }>());
 
@@ -177,7 +185,12 @@ export function useNoticeToast() {
             <span aria-hidden className={cx("mt-1.5 size-2 shrink-0 rounded-full", TONE_DOT[n.tone] ?? "bg-accent")} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-ink">{text}</p>
-              {n.case_title && <p className="mt-0.5 truncate text-xs text-ink-3">{n.case_title}</p>}
+              {n.case_no && (
+                <p className="mt-0.5 truncate text-xs text-ink-3">
+                  <span className="font-mono">{n.case_no}</span>
+                  {n.case_title && `・${n.case_title}`}
+                </p>
+              )}
             </div>
             {n.case_no && !here && (
               <button
@@ -196,6 +209,7 @@ export function useNoticeToast() {
         ),
         { id, duration: n.tone === "action" || n.tone === "warn" ? 8000 : 5000 },
       );
+      if (n.case_no) byCase.current.set(n.case_no, (byCase.current.get(n.case_no) ?? new Set()).add(id));
     },
     [navigate],
   );

@@ -1,5 +1,6 @@
 import { ArrowDownLeft, ArrowUpRight, ChevronDown, Inbox, Languages, Paperclip } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { FADE_RIGHT, useMoreToRight } from "@/lib/overflow";
 import { cx } from "@/lib/cx";
 import { formatDateTime } from "@/lib/format";
 import type { Mail } from "./useRfq";
@@ -20,7 +21,7 @@ export type Composer = {
 };
 
 /** 右のパネル（メール）：送る前のメール（宛先ごと、直せる）か、送ったメールと返信の流れ。 */
-export function MailPane({ mails, composer, header }: { mails: Mail[]; composer: Composer | null; header?: React.ReactNode }) {
+export function MailPane({ mails, composer, header, canSend = false }: { mails: Mail[]; composer: Composer | null; header?: React.ReactNode; canSend?: boolean }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex min-h-11 items-center gap-2 border-b border-line px-4 py-2">
@@ -29,7 +30,7 @@ export function MailPane({ mails, composer, header }: { mails: Mail[]; composer:
       </header>
       {/* 下書きの確認と、送ったメールの流れを入れ替えるときは、ふわりと差し替える */}
       <div key={composer ? "compose" : "thread"} className="reveal flex min-h-0 flex-1 flex-col">
-        {composer ? <Drafts c={composer} /> : <Thread mails={mails} />}
+        {composer ? <Drafts c={composer} /> : <Thread mails={mails} canSend={canSend} />}
       </div>
     </div>
   );
@@ -39,12 +40,14 @@ function Drafts({ c }: { c: Composer }) {
   const drafts = c.drafts;
   const [picked, setPicked] = useState<string | null>(null);
   const cur = drafts.find((d) => d.key === picked) ?? drafts[0];
+  const tabs = useRef<HTMLDivElement>(null);
+  const more = useMoreToRight(tabs, [drafts.length]);
   if (c.reviewing && !drafts.length) return <p className="flex items-center gap-2 p-6 text-sm text-ink-2"><span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden />下書きを作っています…</p>;
   if (!cur) return <p className="p-6 text-sm text-ink-2">左で宛先を選んでください。</p>;
   const warning = c.warning?.(cur);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div role="tablist" aria-label="宛先" className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-2">
+      <div ref={tabs} role="tablist" aria-label="宛先" className={cx("flex gap-1 overflow-x-auto border-b border-line px-3 pt-2", more && FADE_RIGHT)}>
         {drafts.map((d) => {
           const on = d.key === cur.key;
           return (
@@ -97,14 +100,16 @@ function Drafts({ c }: { c: Composer }) {
   );
 }
 
-function Thread({ mails }: { mails: Mail[] }) {
+function Thread({ mails, canSend }: { mails: Mail[]; canSend: boolean }) {
   if (!mails.length) {
     return (
       <div className="grid flex-1 place-items-center px-8 text-center">
         <div>
           <Inbox className="mx-auto size-6 text-ink-3" aria-hidden />
           <p className="mt-3 text-sm text-ink-2">まだメールはありません。</p>
-          <p className="mt-1 text-xs leading-5 text-ink-3">左で依頼先を選び、下のバーの「依頼メールを確かめる」で下書きを作ります。</p>
+          <p className="mt-1 text-xs leading-5 text-ink-3">
+            {canSend ? "依頼先を選んで、下のバーの「依頼メールを確かめる」を押すと、ここに下書きが出ます。" : "購買担当が見積を依頼すると、送ったメールと仕入先の返信がここに並びます。"}
+          </p>
         </div>
       </div>
     );

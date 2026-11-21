@@ -2718,6 +2718,11 @@ export interface components {
             answered_at: string | null;
             /** Declined */
             declined: boolean;
+            /**
+             * Reminded
+             * @default false
+             */
+            reminded: boolean;
         };
         /** RfqStateOut */
         RfqStateOut: {

@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { cx } from "@/lib/cx";
 import { useLiveStream } from "@/lib/live";
+import { useMedia, WIDE_QUERY } from "@/lib/media";
 import { useNoticeToast } from "./Notifications";
 import { useCrumbsValue } from "./crumbs";
 import { Sidebar } from "./Sidebar";
@@ -26,6 +27,7 @@ const WORKSPACE = /^\/cases\/[^/]+(\/application)?\/?$/;
 export function AppShell({ children }: { children: ReactNode }) {
   const crumbs = useCrumbsValue();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const wide = useMedia(WIDE_QUERY);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   // キーボードで開閉したときは動かさない（何度も押す操作に動きは邪魔）
   const [instant, setInstant] = useState(false);
@@ -59,11 +61,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-frame">
-      {/* トーストは上に出す（下には案件の操作バーがあるので重ねない） */}
+      {/* トースト：広い画面では右下（操作バーの上）に出し、見出しや段階の印を隠さない。スマホは上のバーの下に */}
       <Toaster
-        position="top-right"
-        offset={{ top: 68, right: 24 }}
-        mobileOffset={{ top: 12, left: 12, right: 12 }}
+        position={wide ? "bottom-right" : "top-center"}
+        offset={{ bottom: 96, right: 24 }}
+        mobileOffset={{ top: 56, left: 12, right: 12 }}
         gap={8}
         visibleToasts={3}
         toastOptions={{

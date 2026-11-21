@@ -329,9 +329,9 @@ function ChooseCell({ q, name, canEdit, busy, onChoose }: { q: QuoteEval; name: 
       />
       <span className="min-w-0">
         <span className={cx("block text-sm", q.chosen ? "font-semibold text-accent-ink" : disabled ? "text-ink-3" : "font-medium text-ink group-hover/choose:text-accent-ink")}>
-          {q.chosen ? "発注先に選んでいます" : disabled ? "選べません" : "この会社にする"}
+          {q.chosen ? "発注先に選んでいます" : disabled ? (note?.text ?? "選べません") : "この会社にする"}
         </span>
-        {note && <span className={cx("mt-0.5 block text-xs leading-[18px]", note.selectable ? "text-warn-ink" : "text-ink-3")}>{note.text}</span>}
+        {note && !(disabled && !q.chosen) && <span className={cx("mt-0.5 block text-xs leading-[18px]", note.selectable ? "text-warn-ink" : "text-ink-3")}>{note.text}</span>}
       </span>
     </label>
   );

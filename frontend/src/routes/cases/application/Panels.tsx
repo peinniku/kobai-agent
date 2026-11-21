@@ -210,6 +210,13 @@ export async function savePreset(current: string[], text: string): Promise<strin
 
 // ---- 提出の前に ------------------------------------------------------------------------
 
+/** 検証の指摘を、条文番号なしの言葉で見せる（検証の文面は AI への直しの指示にも使うので、元は変えない） */
+export function plainMessage(m: string): string {
+  return m
+    .replace(/^第\d+条(?:\d+項)?の理由がありません（(.+)）$/, "$1がありません")
+    .replace(/^第\d+条(?:\d+項)?の理由に、/, "この理由に、");
+}
+
 /** 提出の前に確かめる箇所（検証で止まったもの）。提出そのものは下の操作バーで。 */
 export function IssuesList({ app, blocks, onJump, onAck, stale, onRedraft }: {
   app: App;
@@ -219,7 +226,8 @@ export function IssuesList({ app, blocks, onJump, onAck, stale, onRedraft }: {
   stale: boolean;
   onRedraft: () => void;
 }) {
-  if (!app.current) return null;
+  // 止める箇所がなければ、ここでは何も言わない（「すべて一致」は下の操作バーが伝える）
+  if (!app.current || (!blocks.length && !stale && !app.current.acknowledged.length)) return null;
   return (
     <section aria-label="提出の前に" className="rounded-lg bg-panel-2 px-3.5 py-3">
       {stale && (
@@ -240,7 +248,7 @@ export function IssuesList({ app, blocks, onJump, onAck, stale, onRedraft }: {
                 <button type="button" onClick={() => onJump(i)} className="flex min-w-0 flex-1 basis-48 items-start gap-1.5 text-left text-warn-ink hover:underline">
                   <VerdictGlyph verdict="warn" size={13} className="mt-[3px]" />
                   <span>
-                    {i.message}
+                    {plainMessage(i.message)}
                     {i.hint && <span className="block text-xs text-ink-3">近い事実：{i.hint}</span>}
                     {i.kind === "reason" && i.span?.startsWith("【") && (
                       <span className="block text-xs text-ink-3">本文を直接直すか、下の欄に理由を書くとエージェントが文章に整えます（日本語でなくても可）</span>
@@ -277,9 +285,10 @@ export function IssuesList({ app, blocks, onJump, onAck, stale, onRedraft }: {
 
 // ---- 差し戻し・決裁 ----------------------------------------------------------------------
 
-export function ReturnBanner({ app, onApply, disabled }: { app: App; onApply: (comment: string) => void; disabled: boolean }) {
+/** 差し戻しのコメント。直す操作は下の操作バーにまとめる（同じ操作のボタンを 2 つ置かない） */
+export function ReturnBanner({ app }: { app: App }) {
   const r = app.last_return;
-  if (!r) return null;
+  if (!r || app.status !== "returned") return null;
   return (
     <section className="rounded-xl bg-warn-soft px-4 py-3">
       <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-warn-ink">
@@ -288,10 +297,6 @@ export function ReturnBanner({ app, onApply, disabled }: { app: App; onApply: (c
         <span className="text-xs font-normal">{formatDateTime(r.at)}</span>
       </div>
       <p className="mt-1 text-sm text-ink">「{r.comment}」</p>
-      <Button size="sm" variant="primary" className="mt-2" onClick={() => onApply(r.comment)} disabled={disabled}>
-        <Sparkles className="size-3.5" />
-        コメントを反映して直す
-      </Button>
     </section>
   );
 }

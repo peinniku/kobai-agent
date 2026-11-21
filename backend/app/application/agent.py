@@ -462,7 +462,7 @@ async def draft(
         "status": "done",
         "label": f"事実を集めました（{len(ctx.sheet.facts)} 件）",
     }
-    reasons = "、".join(f"{r.article}（{r.label}）" for r in ctx.required)
+    reasons = "、".join(r.label for r in ctx.required)  # 画面の手順に出す（条文番号は出さない）
     yield {"type": "step", "id": "reasons", "status": "done",
            "label": f"必要な理由：{reasons}" if reasons else "規程が求める特別な理由はありません"}  # fmt: skip
     user = ctx.context_text()
@@ -521,7 +521,7 @@ async def draft(
             body.special_reasons[r.code] = body.special_reasons[r.code].rstrip() + PLACEHOLDER
         if added:
             yield {"type": "step", "id": "judgment", "status": "done",
-                   "label": "判断の要る理由（" + "・".join(r.article for r in added) + "）に記入欄を加えました"}  # fmt: skip
+                   "label": "判断の要る理由（" + "・".join(r.label for r in added) + "）に記入欄を加えました"}  # fmt: skip
     result = _check(ctx, body)
     yield {"type": "check", "result": result.model_dump()}
 

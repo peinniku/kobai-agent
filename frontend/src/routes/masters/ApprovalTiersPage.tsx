@@ -13,7 +13,7 @@ export function ApprovalTiersPage() {
   const t = useQuery(q.approvalTiers());
   return (
     <div className="max-w-3xl">
-      <PageTitle title="決裁区分" meta="申請の金額で、承認する人が決まります（第18条）。規程の値なので、ここでは変えられません" />
+      <PageTitle title="決裁区分" meta="申請の金額で、承認する人が決まります。規程の値なので、ここでは変えられません" />
       <Panel flush>
         {t.isPending ? (
           <RowsSkeleton rows={4} />
@@ -37,8 +37,8 @@ export function ApprovalTiersPage() {
         )}
       </Panel>
       <p className="mt-3 text-xs leading-5 text-ink-3">
-        決裁はその区分の決裁者が 1 人で行います。第10条の基準に届かない取引先を選ぶときは、区分に関わらず調達部長の承認が加わります。
-        同じ部門・同じ品類で 30 日以内に起票された案件は、合算した額で区分を決めます（第16条）。
+        決裁はその区分の決裁者が 1 人で行います。仕入先評価の基準に届かない取引先を選ぶときは、区分に関わらず調達部長の承認が加わります。
+        同じ部門・同じ品類で 30 日以内に起票された案件は、合算した額で区分を決めます。
       </p>
     </div>
   );

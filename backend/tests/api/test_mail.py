@@ -218,7 +218,7 @@ async def test_rfq_candidates_follow_articles_6_7_and_10(client: AsyncClient) ->
     codes = [c["code"] for c in st["candidates"]]
     assert set(codes) == {"SUP-101", "SUP-102", "SUP-103", "SUP-110"}  # 取引中・IT-PER を扱う
     notes = {c["code"]: c["note"] for c in st["candidates"]}
-    assert notes["SUP-103"] and "第10条" in notes["SUP-103"] and codes[-1] == "SUP-103"
+    assert notes["SUP-103"] and "基準未満" in notes["SUP-103"] and codes[-1] == "SUP-103"
     assert {c["code"]: c["language"] for c in st["candidates"]}["SUP-110"] == "en"
 
     approver = await login(client, "okada")

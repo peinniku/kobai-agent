@@ -106,7 +106,8 @@ export function useApplicationActions(caseNo: string) {
     onSuccess: (data) => {
       put(data);
       void qc.invalidateQueries({ queryKey: ["approvals"] });
-      toast.success(data.status === "approved" ? "承認しました。決裁が済みました" : "承認しました。次の決裁者へ回しました");
+      // 決裁が済んだことは操作バーが示す。次の決裁者へ回ったときだけ知らせる
+      if (data.status !== "approved") toast.success("承認しました。次の決裁者へ回しました");
     },
   });
   const giveBack = useMutation({

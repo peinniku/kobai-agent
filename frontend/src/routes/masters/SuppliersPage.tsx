@@ -17,7 +17,7 @@ export function OnTime({ s }: { s: Schemas["SupplierOut"] }) {
   if (!ev) return <span className="text-ink-3">—</span>;
   return (
     <div className="flex items-center gap-3">
-      <span className={cx("num inline-flex w-14 items-center justify-end gap-1 text-sm", ev.meets_threshold ? "text-ink" : "font-semibold text-fail-ink")}>
+      <span className={cx("num inline-flex w-16 shrink-0 items-center justify-end gap-1 text-sm whitespace-nowrap", ev.meets_threshold ? "text-ink" : "font-semibold text-fail-ink")}>
         {!ev.meets_threshold && <VerdictGlyph verdict="fail" size={12} title="基準未満" />}
         {ev.on_time_rate}%
       </span>

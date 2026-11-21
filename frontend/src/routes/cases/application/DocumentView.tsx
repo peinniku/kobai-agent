@@ -10,20 +10,21 @@ import { type LiveText, useLiveSection } from "./stream";
 const CITE = /\[\[(F\d+)\]\]/g;
 const shortName = (n: string) => n.replace(/(株式会社|合同会社|有限会社)/g, "").trim();
 
-export type Section = { key: string; no: string; title: string; hint?: string };
+export type Section = { key: string; title: string; hint?: string };
 
-/** 申請書の欄の並び（第 17 条）。二 選定理由 → 三 非選定理由（見積ごと）→ 四 規程が求める理由 */
+/** 申請書の欄の並び（規程の様式の順）：選定理由 → 選ばなかった理由（見積ごと）→ 規程が求める理由。
+ *  画面では様式の番号（二・三・四）や条文番号を出さず、何の欄かを言葉で示す（条文は title に） */
 export function sectionsOf(app: App, body: Body | null): Section[] {
   const chosen = app.selection.quote_id;
-  const out: Section[] = [{ key: "selection_reason", no: "二", title: "選定理由" }];
+  const out: Section[] = [{ key: "selection_reason", title: "選定理由" }];
   for (const [q, name] of Object.entries(app.suppliers)) {
-    if (q !== chosen) out.push({ key: `non_selection.${q}`, no: "三", title: `非選定理由：${shortName(name)}` });
+    if (q !== chosen) out.push({ key: `non_selection.${q}`, title: `選ばなかった理由：${shortName(name)}` });
   }
-  for (const r of app.required_reasons) out.push({ key: `special_reasons.${r.code}`, no: "四", title: `${r.article}の理由`, hint: r.label });
+  for (const r of app.required_reasons) out.push({ key: `special_reasons.${r.code}`, title: r.label, hint: r.article });
   // 本文にあって一覧にない欄（選択を変えた後の古い欄など）も落とさずに見せる
   if (body) {
     for (const k of Object.keys(body.special_reasons ?? {}))
-      if (!out.some((s) => s.key === `special_reasons.${k}`)) out.push({ key: `special_reasons.${k}`, no: "四", title: `理由（${k}）` });
+      if (!out.some((s) => s.key === `special_reasons.${k}`)) out.push({ key: `special_reasons.${k}`, title: `理由（${k}）` });
   }
   return out;
 }
@@ -120,7 +121,7 @@ export function SelectionSummary({ app }: { app: App }) {
   const s = app.selection;
   return (
     <section className="@container rounded-lg bg-panel-2 px-4 py-3.5">
-      <div className="text-xs font-medium text-ink-3">一　選定の内容</div>
+      <div className="text-xs font-medium text-ink-3">選定の内容</div>
       {/* 並べる数は画面ではなくパネルの幅で決める（右の細いパネルでも社名・金額が切れないように） */}
       <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-2 @lg:grid-cols-4">
         <div className="col-span-2 min-w-0">
@@ -187,11 +188,9 @@ export function SectionBlock({ section, text: settled, previous, issues, facts, 
   return (
     <section data-section={section.key} className="group relative scroll-mt-24">
       <header className="flex items-baseline gap-2">
-        <h3 className="text-sm font-semibold text-ink">
-          <span className="mr-1.5 text-ink-3">{section.no}</span>
+        <h3 className="text-sm font-semibold text-ink" title={section.hint}>
           {section.title}
         </h3>
-        {section.hint && <span className="text-xs text-ink-3">{section.hint}</span>}
         {editable && !editing && !changed && (
           <button
             type="button"

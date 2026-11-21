@@ -21,7 +21,7 @@ export function RfqCandidates({ r, onClose }: { r: Rfq; onClose?: () => void }) 
   return (
     <Panel
       title={onClose ? "仕入先を追加して依頼" : "見積の依頼先"}
-      meta={`取引中で「${st.category_name}」を扱う ${st.candidates.length} 社（第6条）`}
+      meta={`取引中で「${st.category_name}」を扱う ${st.candidates.length} 社`}
       flush
       action={
         onClose ? (
@@ -46,7 +46,7 @@ export function RfqCandidates({ r, onClose }: { r: Rfq; onClose?: () => void }) 
       <p className="mx-5 mb-3 flex flex-wrap items-baseline gap-x-2 text-sm text-ink-2">
         <span>
           見込額 <span className="num font-semibold text-ink">{formatNumber(st.estimate)}円</span>
-          ：第7条で <b className="font-semibold text-ink">{st.needed} 社以上</b>の見積が要ります
+          ：規程では <b className="font-semibold text-ink">{st.needed} 社以上</b>の見積が要ります
         </span>
         <span className={cx("num ml-auto text-xs font-medium", short ? "text-warn-ink" : "text-pass-ink")}>
           {quotedOnly ? `見積あり ${quotedOnly} 社` : ""}
@@ -113,7 +113,7 @@ export function RfqCandidates({ r, onClose }: { r: Rfq; onClose?: () => void }) 
                 {req && (
                   <span className="num shrink-0 text-right text-xs">
                     <span className={cx("block font-medium", req.declined ? "text-ink-3" : req.answered_at ? "text-pass-ink" : late(req) ? "text-warn-ink" : "text-ink-2")}>
-                      {req.declined ? "辞退" : req.answered_at ? "見積が届きました" : late(req) ? "期限切れ" : "回答待ち"}
+                      {req.declined ? "辞退" : req.answered_at ? "見積が届きました" : late(req) ? "期限切れ" : req.reminded ? "催促済み・回答待ち" : "回答待ち"}
                     </span>
                     <span className={late(req) ? "text-warn-ink" : "text-ink-3"}>
                       {req.answered_at ? formatDateShort(req.answered_at.slice(0, 10)) : `期限 ${formatDateShort(req.due_on)}`}

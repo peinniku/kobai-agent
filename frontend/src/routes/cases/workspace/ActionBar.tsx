@@ -3,7 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
 import { ApprovalBar } from "../application/Panels";
-import type { Session } from "../application/useApplicationSession";
+import { RETURN_PREFIX, type Session } from "../application/useApplicationSession";
 import type { Evaluation } from "../compare/model";
 import type { InquirySession } from "../mail/useInquiry";
 import type { Rfq } from "../mail/useRfq";
@@ -98,7 +98,7 @@ function rfqGuide(r: Rfq, today: string, close?: () => void): Guide | null {
       tone: short ? "warn" : "accent",
       text: short ? (
         <>
-          {n} 社に依頼します。第7条では {st.needed} 社以上の見積が要るため、このままだと申請書に<b className="font-semibold">特命理由</b>が要ります
+          {n} 社に依頼します。規程では {st.needed} 社以上の見積が要るため、このままだと申請書に<b className="font-semibold">特命理由</b>が要ります
         </>
       ) : (
         `${n} 社に依頼メールを送ります。右で本文を確かめて、必要なら直してください`
@@ -120,7 +120,7 @@ function rfqGuide(r: Rfq, today: string, close?: () => void): Guide | null {
       text: sent
         ? `追加で ${k} 社に依頼します`
         : k
-          ? `${k} 社を選んでいます（第7条で ${st.needed} 社以上）。依頼メールの下書きを作ります`
+          ? `${k} 社を選んでいます（規程では ${st.needed} 社以上）。依頼メールの下書きを作ります`
           : `見積を依頼する仕入先を選んでください（${st.needed} 社以上）`,
       primary: { label: "依頼メールを確かめる", icon: <MailPlus className="size-3.5" />, onClick: () => void r.review(), busy: r.reviewing, disabled: !k },
     };
@@ -132,8 +132,8 @@ function rfqGuide(r: Rfq, today: string, close?: () => void): Guide | null {
       tone: "warn",
       text: (
         <>
-          回答期限（{formatDateShort(late[0]!.due_on)}）を過ぎても、{late.map((x) => shortName(x.supplier_name)).join("・")}から見積が届いていません。
-          催促すると、新しい期限<span className="num">（{formatDateShort(st.due_on)}）</span>でもう一度お願いします
+          回答期限の <span className="num">{formatDateShort(late[0]!.due_on)}</span> を過ぎても、{late.map((x) => shortName(x.supplier_name)).join("・")}から見積が届いていません。
+          催促すると、新しい期限 <span className="num">{formatDateShort(st.due_on)}</span> でもう一度お願いします
         </>
       ),
       primary: { label: "催促メールを送る", icon: <Send className="size-3.5" />, onClick: () => r.remind.mutate(), busy: r.remind.isPending },
@@ -250,7 +250,15 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
   if (app.current.stale) {
     return { tone: "warn", text: "書いた後に、見積や発注先の選択が変わりました", primary: { label: "いまの事実で書き直す", icon: <RefreshCw className="size-3.5" />, onClick: () => void s.run("draft", "") } };
   }
-  const submitLabel = app.status === "returned" ? "直して再提出する" : `${route}に提出する`;
+  const ret = app.last_return;
+  if (app.status === "returned" && ret && new Date(app.current.created_at) < new Date(ret.at)) {
+    return {
+      tone: "warn",
+      text: `${ret.by}さんの差し戻しコメントを反映した案を作ります。欄ごとに採用を選べます`,
+      primary: { label: "コメントを反映して直す", icon: <Sparkles className="size-3.5" />, onClick: () => void s.run("revise", `${RETURN_PREFIX}${ret.comment}`, null) },
+    };
+  }
+  const submitLabel = app.status === "returned" ? "再提出する" : `${route}に提出する`;
   const submit: Action = {
     label: submitLabel,
     icon: <Send className="size-3.5" />,
@@ -267,7 +275,7 @@ function guide(ev: Evaluation | undefined, s: Session, isBuyer: boolean, review:
   }
   return {
     tone: "pass",
-    text: app.status === "returned" ? "差し戻しのコメントを反映したら、再提出できます" : `数字と社名はすべて事実と一致しています。提出すると${route}の承認に回ります`,
+    text: app.status === "returned" ? `直した申請書は、数字と社名がすべて事実と一致しています。再提出すると${route}の承認に回ります` : `数字と社名はすべて事実と一致しています。提出すると${route}の承認に回ります`,
     primary: submit,
   };
 }
@@ -282,7 +290,7 @@ export function ActionBar({ ev, s, isBuyer, rfq, adding, inq, fetchNow, review =
     return (
       <div className="action-bar">
         <ApprovalBar
-          sections={s.sections.map((x) => ({ key: x.key, title: `${x.no} ${x.title}` }))}
+          sections={s.sections.map((x) => ({ key: x.key, title: x.title }))}
           busy={s.actions.approve.isPending || s.actions.giveBack.isPending}
           error={(s.actions.approve.error ?? s.actions.giveBack.error)?.message ?? null}
           onApprove={() => s.actions.approve.mutate(null)}

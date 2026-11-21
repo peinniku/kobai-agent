@@ -436,7 +436,7 @@ def rfq_candidates(category: str, suppliers: dict[str, SupplierFacts]) -> list[C
         if s.status != "active" or category not in s.categories:
             continue
         note = (
-            f"第10条の基準未満（納期遵守率 {s.on_time_rate}%・評価 {s.rank}）。"
+            f"仕入先評価の基準未満（納期遵守率 {s.on_time_rate}%・評価 {s.rank}）。"
             "選ぶには調達部長の承認が要ります"
             if s.on_time_rate < ON_TIME_THRESHOLD or s.rank == "D"
             else None

@@ -34,7 +34,8 @@ export function describeEvent(e: EventLike): string {
     case "rfq.overdue":
       return `見積の回答期限を過ぎました（${String(d.supplier_name ?? "")}）`;
     case "mail.received":
-      return `メールが届きました（${String(d.subject ?? "")}）`;
+      // 件名をそのまま並べず、何のメールかを短く
+      return d.kind === "quote" ? "見積のメールが届きました" : d.kind === "answer" ? "照会の回答が届きました" : d.kind === "decline" ? "辞退のメールが届きました" : "メールが届きました";
     case "mail.assigned":
       return "振り分け待ちのメールをこの案件に入れました";
     case "inquiry.sent":
