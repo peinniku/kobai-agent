@@ -15,6 +15,12 @@ export default defineConfig({
     port: 5173,
     proxy: { "/api": { target: api, changeOrigin: true }, "/sim/api": { target: sim, changeOrigin: true } },
   },
+  // 本番の束を手元で配る（vite preview）。Cloudflare のトンネル（*.trycloudflare.com）から開けるように
+  preview: {
+    port: 4173,
+    allowedHosts: [".trycloudflare.com"],
+    proxy: { "/api": { target: api, changeOrigin: true }, "/sim/api": { target: sim, changeOrigin: true } },
+  },
   test: {
     environment: "jsdom",
     globals: true,

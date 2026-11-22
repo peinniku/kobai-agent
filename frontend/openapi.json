@@ -2213,6 +2213,64 @@
         }
       }
     },
+    "/api/cases/{case_no}/rfq/remind": {
+      "post": {
+        "tags": [
+          "mail"
+        ],
+        "summary": "Rfq Remind",
+        "description": "回答期限を過ぎて回答のない仕入先に、催促を送る。",
+        "operationId": "rfq_remind_api_cases__case_no__rfq_remind_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case No"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemindIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RfqStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cases/{case_no}/inquiries": {
       "get": {
         "tags": [
@@ -3616,6 +3674,11 @@
                 "type": "null"
               }
             ]
+          },
+          "is_owner": {
+            "type": "boolean",
+            "title": "Is Owner",
+            "default": false
           },
           "can_edit": {
             "type": "boolean",
@@ -5615,6 +5678,17 @@
               }
             ],
             "title": "Demo Shift Days"
+          },
+          "demo_seeded_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Seeded At"
           }
         },
         "type": "object",
@@ -7300,6 +7374,20 @@
         ],
         "title": "RecommendationOut"
       },
+      "RemindIn": {
+        "properties": {
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "due_on"
+        ],
+        "title": "RemindIn"
+      },
       "RequestOut": {
         "properties": {
           "case_no": {
@@ -7492,6 +7580,11 @@
           "declined": {
             "type": "boolean",
             "title": "Declined"
+          },
+          "reminded": {
+            "type": "boolean",
+            "title": "Reminded",
+            "default": false
           }
         },
         "type": "object",
