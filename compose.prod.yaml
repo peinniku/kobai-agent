@@ -1,0 +1,36 @@
+# 公開用（Oracle Cloud などの 1 台のサーバ）。compose.yaml に重ねて使う：
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+# 値は同じ場所の .env から読む（scripts/deploy-server.sh が作る）。
+services:
+  api:
+    environment:
+      KOBAI_ENV: prod
+    restart: always
+
+  simulator:
+    environment:
+      KOBAI_ENV: prod
+    restart: always
+
+  # 80/443 で受け、SITE_ADDRESS（例：140-238-1-2.sslip.io）の証明書を Caddy が自動で取る
+  web:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: always
+
+  db:
+    restart: always
+
+  mailpit:
+    restart: always
+
+volumes:
+  caddy-data:
+  caddy-config:
