@@ -8,6 +8,8 @@
 
 > **English summary.** A procurement-approval assistant for indirect materials. An LLM reads supplier quotes in nine formats (Excel, PDF, scans, e-mail, Word, CSV, web) and attaches a verbatim citation to every value. Deterministic code then computes the total cost of acquisition, checks 14 rules from the purchasing regulation and recommends a supplier. An agent drafts the approval request from a numbered list of facts only, and code checks every number in it before it can be submitted. On 100 generated quotes, the default pipeline read every key field correctly with **zero silent errors**. It also caught **9 of 9** past incidents before the order was placed, including hidden shipping fees, a missing warranty, split orders and a shipping date misread as the arrival date. The company, the regulation and the suppliers are fictional, and the UI is in Japanese.
 
+**デモ：https://54-252-8-95.sslip.io** （ログイン画面で役割を選ぶだけ。データは毎朝 4 時に作り直します）
+
 > 業務の設定（企業・規程・取引先・案件）はすべて架空です。実在の組織とは関係ありません。
 
 ![案件の比較画面：見かけの最安ではなく、総調達コストと優先条件でアオバを推薦](docs/images/compare.png)
