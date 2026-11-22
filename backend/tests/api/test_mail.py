@@ -461,3 +461,13 @@ async def test_simulator_reply_is_read_from_the_recording_without_a_key(
         assert ext.status == "review" and ext.source == "replay"
     h = await login(client, "kitamura")
     await client.post(f"/api/cases/REQ-2026-0541/quotes/{r.quote_keys[0]}/cancel", headers=h)
+
+
+def test_mail_body_match_ignores_line_endings() -> None:
+    """本文で届いた見積は、改行が CRLF になっていても同じ原本とみなす。"""
+    from app.ingest.demo_link import _body  # pyright: ignore[reportPrivateUsage]
+
+    m = EmailMessage()
+    m.set_content("Dear Kitamura-san,\n\nQuotation No.: X\n")
+    crlf = m.as_bytes().replace(b"\n", b"\r\n")
+    assert _body(crlf) == _body(m.as_bytes()) == "Dear Kitamura-san,\n\nQuotation No.: X"

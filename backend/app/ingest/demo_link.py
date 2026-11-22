@@ -28,7 +28,10 @@ def _body(raw: bytes) -> str | None:
     if not isinstance(m, EmailMessage):
         return None
     part = m.get_body(preferencelist=("plain",))
-    return str(part.get_content()).strip() if part is not None else None
+    if part is None:
+        return None
+    # 送るときに改行が CRLF になるので、比べる前にそろえる
+    return str(part.get_content()).replace("\r\n", "\n").strip()
 
 
 async def demo_fixture(
