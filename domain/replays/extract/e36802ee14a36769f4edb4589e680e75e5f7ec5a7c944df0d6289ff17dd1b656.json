@@ -1,0 +1,162 @@
+{
+  "key": "e36802ee14a36769f4edb4589e680e75e5f7ec5a7c944df0d6289ff17dd1b656",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-11-22T13:39:01+00:00",
+  "meta": {
+    "case": "REQ-2026-7730",
+    "quote": "Q-T3-02",
+    "source": "simulator"
+  },
+  "usage": {
+    "input_tokens": 1682,
+    "output_tokens": 1161
+  },
+  "latency_ms": 3605,
+  "cost_jpy": 0.5111,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ユニ保安用品株式会社",
+      "quote": "ユニ保安用品株式会社",
+      "where": "御見積書!F6"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "UNI-1001-T3",
+      "quote": "UNI-1001-T3",
+      "where": "御見積書!H3"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-01",
+      "quote": "2026年10月1日",
+      "where": "御見積書!H4"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-31",
+      "quote": "2026年10月31日",
+      "where": "御見積書!B11"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "184,800",
+      "where": "御見積書!C13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜）",
+      "where": "御見積書!E15"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "保護メガネ（曇り止め加工）",
+          "quote": "保護メガネ（曇り止め加工）",
+          "where": "御見積書!B16"
+        },
+        "quantity": {
+          "found": true,
+          "value": "150",
+          "quote": "150",
+          "where": "御見積書!C16"
+        },
+        "unit": {
+          "found": true,
+          "value": "個",
+          "quote": "個",
+          "where": "御見積書!D16"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "1120",
+          "quote": "1,120",
+          "where": "御見積書!E16"
+        },
+        "amount": {
+          "found": true,
+          "value": "168000",
+          "quote": "168,000",
+          "where": "御見積書!F16"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "168000",
+      "quote": "168,000",
+      "where": "御見積書!F17"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "unspecified",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-09",
+        "quote": "2026年10月9日 貴社着",
+        "where": "御見積書!B10"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月9日 貴社着",
+        "quote": "2026年10月9日 貴社着",
+        "where": "御見積書!B10"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "fog",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "保護メガネ（曇り止め加工）",
+          "quote": "保護メガネ（曇り止め加工）",
+          "where": "御見積書!B16"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

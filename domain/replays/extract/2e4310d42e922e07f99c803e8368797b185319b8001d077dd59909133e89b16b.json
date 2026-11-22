@@ -1,0 +1,173 @@
+{
+  "key": "2e4310d42e922e07f99c803e8368797b185319b8001d077dd59909133e89b16b",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-11-22T13:37:58+00:00",
+  "meta": {
+    "case": "REQ-2026-0541",
+    "quote": "Q-0541-D",
+    "source": "simulator"
+  },
+  "usage": {
+    "input_tokens": 2129,
+    "output_tokens": 1205
+  },
+  "latency_ms": 4704,
+  "cost_jpy": 0.5477,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "ミナト電機商事株式会社",
+      "quote": "ミナト電機商事株式会社",
+      "where": ""
+    },
+    "quote_no": {
+      "found": true,
+      "value": "MD-2610-055",
+      "quote": "MD-2610-055",
+      "where": ""
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-02",
+      "quote": "2026年10月2日",
+      "where": ""
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-11-01",
+      "quote": "2026年11月1日",
+      "where": ""
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": ""
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価(税抜)",
+      "where": ""
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24インチ液晶モニター(USB-C給電65W・3年保証)",
+          "quote": "24インチ液晶モニター(USB-C給電65W・3年保証)",
+          "where": ""
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": ""
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": ""
+        },
+        "unit_price": {
+          "found": true,
+          "value": "26800",
+          "quote": "26,800",
+          "where": ""
+        },
+        "amount": {
+          "found": true,
+          "value": "536000",
+          "quote": "536,000",
+          "where": ""
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "536000",
+      "quote": "536,000",
+      "where": ""
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "2000",
+        "quote": "送料 2,000円(税抜)",
+        "where": ""
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 2,000円(税抜)",
+        "quote": "送料 2,000円(税抜)",
+        "where": ""
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-27",
+        "quote": "2026年10月27日 貴社着",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月27日 貴社着",
+        "quote": "2026年10月27日 貴社着",
+        "where": ""
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [],
+    "requirements": [
+      {
+        "id": "usbc",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24インチ液晶モニター(USB-C給電65W・3年保証)",
+          "quote": "USB-C給電65W",
+          "where": ""
+        }
+      },
+      {
+        "id": "warranty",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24インチ液晶モニター(USB-C給電65W・3年保証)",
+          "quote": "3年保証",
+          "where": ""
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

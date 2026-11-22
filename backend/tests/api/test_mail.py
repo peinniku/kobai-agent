@@ -414,3 +414,50 @@ async def test_all_declined_keeps_collecting(client: AsyncClient) -> None:
             await rfq.mark_answered(db, case, r.supplier_code, mail, declined=True)
         assert case.status == "collecting"
         await db.rollback()
+
+
+async def test_simulator_reply_is_read_from_the_recording_without_a_key(
+    client: AsyncClient,
+) -> None:
+    """シミュレータが返したデモの原本は、基準日の原本に結びつけて記録済みの読み取りを引く（キーなしで流れる）。"""
+    from datetime import date, timedelta
+
+    from app.docgen import render
+    from app.ingest import service as ingest
+    from app.models import AppMeta
+    from app.seed.dates import DateMapper
+    from app.simulator.replies import case_of, quote_for, world
+
+    async with get_sessionmaker()() as db:
+        meta = await db.get(AppMeta, "demo")
+        assert meta is not None
+        anchor = date.fromisoformat(meta.value["anchor"])
+        mapper = DateMapper(anchor, anchor + timedelta(days=int(meta.value["shift_days"])))
+    cf = case_of("REQ-2026-0541")
+    assert cf is not None
+    s = world().supplier("SUP-101")
+    doc = render(world(), cf, quote_for(cf, s), mapper)
+
+    msg = EmailMessage()
+    msg["From"] = s.contact.email
+    msg["To"] = "kitamura@asanagi-seimitsu.example.jp"
+    msg["Subject"] = "Re: [REQ-2026-0541] お見積りのお願い"
+    msg["Message-ID"] = make_msgid(domain="aoba-is.example.jp")
+    msg.set_content("見積書を添付いたします。")
+    msg.add_attachment(
+        doc.content, maintype="application", subtype="octet-stream", filename=doc.filename
+    )
+    r = await _take(msg.as_bytes())
+    assert r is not None and len(r.quote_keys) == 1
+    async with get_sessionmaker()() as db:
+        case = await db.scalar(select(Case).where(Case.case_no == "REQ-2026-0541"))
+        assert case is not None
+        _, d, _ = await ingest.rows_for(db, case, r.quote_keys[0])
+        assert (
+            d.fixture and d.fixture["anchor_sha256"] == render(world(), cf, quote_for(cf, s)).sha256
+        )
+        ext = await ingest.read(db, case, r.quote_keys[0], settings=get_settings(), mode="replay")
+        await db.commit()
+        assert ext.status == "review" and ext.source == "replay"
+    h = await login(client, "kitamura")
+    await client.post(f"/api/cases/REQ-2026-0541/quotes/{r.quote_keys[0]}/cancel", headers=h)

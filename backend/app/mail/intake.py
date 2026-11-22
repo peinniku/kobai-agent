@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.ingest import service as ingest
 from app.ingest import storage
+from app.ingest.demo_link import demo_fixture
 from app.mail import rfq
 from app.models import Case, CaseEvent, MailMessage, Notification, Supplier, User
 
@@ -147,7 +148,11 @@ async def intake(
             mail.status = "noted"
             await db.flush()
             return out
-        quotes = await ingest.receive(db, case, files, user=None, source="mail")
+        quotes = []
+        for n, d in files:
+            # シミュレータが返したデモの原本なら、記録済みの読み取りを引けるように結びつける
+            fx = await demo_fixture(db, case.case_no, supplier_code, n, d)
+            quotes += await ingest.receive(db, case, [(n, d)], user=None, source="mail", fixture=fx)
         mail.attachments = [
             {"filename": n, "size": len(d), "quote": q.key}
             for (n, d), q in zip(files, quotes, strict=True)

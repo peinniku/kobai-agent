@@ -1,0 +1,194 @@
+{
+  "key": "f542ec24213c836d1ac9034cb0be127a26cdb0341a7361cf198133258ad0c3f3",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-11-22T13:38:02+00:00",
+  "meta": {
+    "case": "REQ-2026-0541",
+    "quote": "Q-0541-C",
+    "source": "simulator"
+  },
+  "usage": {
+    "input_tokens": 1532,
+    "output_tokens": 1495
+  },
+  "latency_ms": 3789,
+  "cost_jpy": 0.6296,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "Global Tech Supply G.K.",
+      "quote": "Global Tech Supply G.K.",
+      "where": "L25"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "GTS-QT-26-1187",
+      "quote": "GTS-QT-26-1187",
+      "where": "L5"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-02",
+      "quote": "Oct 2, 2026",
+      "where": "L6"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-10-16",
+      "quote": "Oct 16, 2026",
+      "where": "L13"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "JPY",
+      "where": "L9"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "Prices exclude consumption tax.",
+      "where": "L18"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24\" LCD Monitor, USB-C input (65W PD)",
+          "quote": "24\" LCD Monitor, USB-C input (65W PD)",
+          "where": "L8"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "L9"
+        },
+        "unit": {
+          "found": true,
+          "value": "units",
+          "quote": "Unit price",
+          "where": "L9"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "25900",
+          "quote": "25,900",
+          "where": "L9"
+        },
+        "amount": {
+          "found": true,
+          "value": "518000",
+          "quote": "518,000",
+          "where": "L9"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "518000",
+      "quote": "JPY 518,000",
+      "where": "L11"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "free_over",
+      "amount": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "threshold": {
+        "found": true,
+        "value": "300000",
+        "quote": "JPY 300,000",
+        "where": "L19"
+      },
+      "evidence": {
+        "found": true,
+        "value": "Free shipping on orders of JPY 300,000 or more",
+        "quote": "Free shipping on orders of JPY 300,000 or more",
+        "where": "L19"
+      }
+    },
+    "delivery": {
+      "kind": "arrival",
+      "date": {
+        "found": true,
+        "value": "2026-10-23",
+        "quote": "Oct 23, 2026",
+        "where": "L12"
+      },
+      "evidence": {
+        "found": true,
+        "value": "Delivered by Oct 23, 2026",
+        "quote": "Delivered by Oct 23, 2026",
+        "where": "L12"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [
+      {
+        "name": {
+          "found": true,
+          "value": "Extended warranty (1 to 3 years)",
+          "quote": "Extended warranty (1 to 3 years)",
+          "where": "L17"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "2500",
+          "quote": "JPY 2,500",
+          "where": "L17"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "L17"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "usbc",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24\" LCD Monitor, USB-C input (65W PD)",
+          "quote": "24\" LCD Monitor, USB-C input (65W PD)",
+          "where": "L8"
+        }
+      },
+      {
+        "id": "warranty",
+        "status": "option",
+        "option_name": "Extended warranty (1 to 3 years)",
+        "evidence": {
+          "found": true,
+          "value": "Option: Extended warranty (1 to 3 years), JPY 2,500 per unit x 20 = JPY 50,000.",
+          "quote": "Option: Extended warranty (1 to 3 years), JPY 2,500 per unit x 20 = JPY 50,000.",
+          "where": "L17"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}

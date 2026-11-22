@@ -1,0 +1,194 @@
+{
+  "key": "a66c9e4620bd7bad7e679a9442735778efdea1c3ea7ea7e0419ef7afb77edce0",
+  "task": "extract",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "2.1",
+  "schema_version": "aca3b014f9db",
+  "recorded_at": "2026-11-22T13:37:53+00:00",
+  "meta": {
+    "case": "REQ-2026-0541",
+    "quote": "Q-0541-B",
+    "source": "simulator"
+  },
+  "usage": {
+    "input_tokens": 1554,
+    "output_tokens": 1505
+  },
+  "latency_ms": 3974,
+  "cost_jpy": 0.6343,
+  "response": {
+    "supplier_name": {
+      "found": true,
+      "value": "テクノリンク株式会社",
+      "quote": "テクノリンク株式会社",
+      "where": "p1 L4"
+    },
+    "quote_no": {
+      "found": true,
+      "value": "TL-261003-12",
+      "quote": "TL-261003-12",
+      "where": "p1 L2"
+    },
+    "issued_on": {
+      "found": true,
+      "value": "2026-10-02",
+      "quote": "2026年10月2日",
+      "where": "p1 L3"
+    },
+    "valid_until": {
+      "found": true,
+      "value": "2026-11-02",
+      "quote": "2026年11月2日",
+      "where": "p1 L12"
+    },
+    "currency": {
+      "found": true,
+      "value": "JPY",
+      "quote": "¥",
+      "where": "p1 L13"
+    },
+    "tax_basis": {
+      "found": true,
+      "value": "excluded",
+      "quote": "単価（税抜） 金額（税抜）",
+      "where": "p1 L14"
+    },
+    "lines": [
+      {
+        "description": {
+          "found": true,
+          "value": "24インチ液晶ディスプレイ USB Type-C入力 65W PD対応",
+          "quote": "24インチ液晶ディスプレイ USB Type-C入力 65W PD対応",
+          "where": "p1 L15"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20",
+          "where": "p1 L15"
+        },
+        "unit": {
+          "found": true,
+          "value": "台",
+          "quote": "台",
+          "where": "p1 L15"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "26500",
+          "quote": "26,500",
+          "where": "p1 L15"
+        },
+        "amount": {
+          "found": true,
+          "value": "530000",
+          "quote": "530,000",
+          "where": "p1 L15"
+        }
+      }
+    ],
+    "stated_subtotal": {
+      "found": true,
+      "value": "530000",
+      "quote": "530,000",
+      "where": "p1 L16"
+    },
+    "discount": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "shipping": {
+      "mode": "separate",
+      "amount": {
+        "found": true,
+        "value": "3300",
+        "quote": "3,300円（税抜）",
+        "where": "p1 L23"
+      },
+      "threshold": {
+        "found": false,
+        "value": "",
+        "quote": "",
+        "where": ""
+      },
+      "evidence": {
+        "found": true,
+        "value": "送料 3,300円（税抜）",
+        "quote": "送料 3,300円（税抜）",
+        "where": "p1 L23"
+      }
+    },
+    "delivery": {
+      "kind": "shipment",
+      "date": {
+        "found": true,
+        "value": "2026-10-22",
+        "quote": "2026年10月22日 出荷",
+        "where": "p1 L11"
+      },
+      "evidence": {
+        "found": true,
+        "value": "2026年10月22日 出荷",
+        "quote": "2026年10月22日 出荷",
+        "where": "p1 L11"
+      }
+    },
+    "min_order_qty": {
+      "found": false,
+      "value": "",
+      "quote": "",
+      "where": ""
+    },
+    "options": [
+      {
+        "name": {
+          "found": true,
+          "value": "延長保証（標準1年→3年）",
+          "quote": "延長保証（標準1年→3年）",
+          "where": "p1 L20"
+        },
+        "unit_price": {
+          "found": true,
+          "value": "1200",
+          "quote": "1,200 円",
+          "where": "p1 L20"
+        },
+        "quantity": {
+          "found": true,
+          "value": "20",
+          "quote": "20台",
+          "where": "p1 L20"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "id": "usbc",
+        "status": "base",
+        "option_name": "",
+        "evidence": {
+          "found": true,
+          "value": "24インチ液晶ディスプレイ USB Type-C入力 65W PD対応",
+          "quote": "USB Type-C入力 65W PD対応",
+          "where": "p1 L15"
+        }
+      },
+      {
+        "id": "warranty",
+        "status": "option",
+        "option_name": "延長保証（標準1年→3年）",
+        "evidence": {
+          "found": true,
+          "value": "延長保証（標準1年→3年） 1,200 円 × 20台 24,000",
+          "quote": "延長保証（標準1年→3年）",
+          "where": "p1 L20"
+        }
+      }
+    ],
+    "other_notes": []
+  }
+}
