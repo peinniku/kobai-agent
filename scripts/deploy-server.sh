@@ -34,12 +34,18 @@ if ! command -v docker >/dev/null; then
   sudo usermod -aG docker "$USER"
 fi
 
-# Oracle の Ubuntu は iptables で 80/443 を閉じている。開ける（再起動後も残す）
-if ! sudo iptables -C INPUT -p tcp --dport 80 -j ACCEPT 2>/dev/null; then
-  sudo iptables -I INPUT 6 -p tcp --dport 80 -j ACCEPT
-  sudo iptables -I INPUT 6 -p tcp --dport 443 -j ACCEPT
-  sudo iptables -I INPUT 6 -p udp --dport 443 -j ACCEPT
+# Oracle の Ubuntu は iptables で 80/443 を閉じている。開ける（Lightsail などでは何もしない）
+if sudo iptables -S INPUT 2>/dev/null | grep -q -- "-j REJECT" && ! sudo iptables -C INPUT -p tcp --dport 80 -j ACCEPT 2>/dev/null; then
+  sudo iptables -I INPUT 1 -p tcp --dport 80 -j ACCEPT
+  sudo iptables -I INPUT 1 -p tcp --dport 443 -j ACCEPT
+  sudo iptables -I INPUT 1 -p udp --dport 443 -j ACCEPT
   sudo sh -c 'command -v netfilter-persistent >/dev/null && netfilter-persistent save' || true
+fi
+
+# メモリが 4 GB 未満なら 2 GB のスワップを足す（画像を作るときに足りなくならないように）
+if [ "$(awk '/MemTotal/{print $2}' /proc/meminfo)" -lt 4000000 ] && ! swapon --show | grep -q /swapfile; then
+  sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
 fi
 
 # 秘密の値は初回にサーバで作る
@@ -61,7 +67,7 @@ C="sudo docker compose -f compose.yaml -f compose.prod.yaml"
 $C up -d --build
 # 毎朝 4 時（日本時間）にデモデータを作り直す
 CRON="0 19 * * * cd $DIR && $C exec -T api uv run --no-sync python -m app.seed.run --reset >> /var/tmp/kobai-reset.log 2>&1"
-( crontab -l 2>/dev/null | grep -v 'app.seed.run --reset' ; echo "$CRON" ) | crontab -
+( crontab -l 2>/dev/null | grep -v 'app.seed.run --reset' || true ; echo "$CRON" ) | crontab -
 $C ps
 REMOTE
 

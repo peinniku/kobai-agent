@@ -5,7 +5,7 @@ from functools import cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import AliasChoices, Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.domain.loader import DEFAULT_DOMAIN_DIR
@@ -55,6 +55,17 @@ class Settings(BaseSettings):
             "KOBAI_DEEPSEEK_API_KEY", "DEEPSEEK_API_KEY", "DEEP_SEEK_API_KEY"
         ),
     )
+
+    @field_validator("gemini_api_key", "anthropic_api_key", "deepseek_api_key", mode="before")
+    @classmethod
+    def _blank_is_none(cls, v: object) -> object:
+        """空のキー（.env の「GEMINI_API_KEY=」）は、キーなしとして扱う（空で API を呼ばない）。"""
+        if isinstance(v, str) and not v.strip():
+            return None
+        if isinstance(v, SecretStr) and not v.get_secret_value().strip():
+            return None
+        return v
+
     # メール（docs/m5_mail.md）：送信は Mailpit の SMTP、受信は Mailpit の API から。外には出さない
     smtp_host: str = "localhost"
     smtp_port: int = 1025

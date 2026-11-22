@@ -176,3 +176,15 @@ async def test_stream_retries_only_before_anything_is_shown(tmp_path: Path) -> N
     svc, _, slept = _svc(tmp_path, fake)
     text, _ = await _collect(svc.stream(_text_req()))
     assert text == "ok" and slept == [2.0]
+
+
+def test_blank_api_keys_mean_no_key(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """公開用サーバの .env の「GEMINI_API_KEY=」（空）は、キーなし＝記録済みの応答だけで動く。"""
+    from app.core.config import Settings
+    from app.llm.service import live_provider
+
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "  ")
+    s = Settings(llm_provider="auto")
+    assert s.gemini_api_key is None and s.deepseek_api_key is None
+    assert live_provider(s, "gemini-3.5-flash-lite") is None
