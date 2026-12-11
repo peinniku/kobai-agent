@@ -44,7 +44,7 @@ Work is split by its nature: AI reads messy quotes and drafts text; deterministi
 ## Evidence on Hand
 
 - Domain data and ground truth: `domain/` (8 benchmark cases, 15 suppliers, 2 years of generated purchase orders).
-- Evaluation numbers for this rebuild are in `docs/eval/` (summary: `docs/eval/summary.md`) — e.g. 100 generated quotes read with 0 silent errors, 9/9 past incidents caught before ordering. The original internship numbers must not be reused.
+- Evaluation numbers are in `docs/eval/` (summary: `docs/eval/summary.md`) — e.g. 100 generated quotes read with 0 silent errors, 9/9 past incidents caught before ordering.
 
 ## Product Principles
 
