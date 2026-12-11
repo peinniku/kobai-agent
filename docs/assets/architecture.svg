@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 756" width="1160" height="756" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Kobai Agent — System Architecture</title>
+  <desc id="arch-desc">Architecture diagram of Kobai Agent showing React desktop and mobile clients, Caddy reverse proxy, FastAPI backend with deterministic rules engine, LLM-assisted quote ingest and application drafting, PostgreSQL LISTEN/NOTIFY SSE broker, local Mailpit and Supplier Simulator sandbox, storage, domain YAML source of truth, and optional external LLM providers.</desc>
+  <defs>
+    <style>
+      .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; letter-spacing: -0.015em; }
+      .subtitle { font-size: 12.5px; font-weight: 400; fill: #475569; }
+      .sec-title { font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .sec-sub { font-size: 10.5px; font-weight: 500; fill: #64748b; }
+      .box-title { font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .box-path { font-size: 10px; font-weight: 600; fill: #475569; }
+      .box-body { font-size: 10.8px; font-weight: 400; fill: #334155; }
+      .badge-txt { font-size: 10px; font-weight: 600; }
+      .edge-lbl { font-size: 10px; font-weight: 600; fill: #475569; }
+      .edge-lbl-b { font-size: 10px; font-weight: 600; fill: #1d4ed8; }
+      .edge-lbl-v { font-size: 10px; font-weight: 600; fill: #6d28d9; }
+      .pill-txt { font-size: 10.5px; font-weight: 600; fill: #1e293b; }
+    </style>
+
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas background (ensures crisp legibility on both GitHub Light and Dark themes) -->
+  <rect x="0" y="0" width="1160" height="756" rx="16" fill="#ffffff"/>
+  <rect x="1" y="1" width="1158" height="754" rx="15" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="42" class="sans title">Kobai Agent — System Architecture</text>
+  <text x="36" y="62" class="sans subtitle">AI reads quotes &amp; drafts text  ·  Deterministic code calculates totals &amp; rules  ·  People decide &amp; approve</text>
+
+  <!-- Legend -->
+  <g transform="translate(700, 28)">
+    <rect x="0" y="0" width="134" height="26" rx="13" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+    <circle cx="14" cy="13" r="4" fill="#2563eb"/>
+    <text x="24" y="16.5" class="sans badge-txt" fill="#1d4ed8">Deterministic Code</text>
+
+    <rect x="144" y="0" width="144" height="26" rx="13" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1"/>
+    <circle cx="158" cy="13" r="4" fill="#7c3aed"/>
+    <text x="168" y="16.5" class="sans badge-txt" fill="#6d28d9">LLM + Code Verifier</text>
+
+    <rect x="298" y="0" width="126" height="26" rx="13" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+    <circle cx="312" cy="13" r="4" fill="#64748b"/>
+    <text x="322" y="16.5" class="sans badge-txt" fill="#475569">Sandbox / Optional</text>
+  </g>
+
+  <line x1="36" y1="76" x2="1124" y2="76" stroke="#f1f5f9" stroke-width="1.5"/>
+
+  <!-- ==================== ROW 1: CLIENTS & EDGE ==================== -->
+
+  <!-- Clients Box -->
+  <g>
+    <rect x="36" y="92" width="408" height="92" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="54" y="116" class="sans sec-title">Browser &amp; Mobile Web UI</text>
+    <text x="236" y="116" class="mono sec-sub">React 19 · TS · Vite</text>
+    <text x="54" y="136" class="sans box-body">Desktop: Buyer · Requester · Admin  |  Mobile: 4-Tier Approver</text>
+    <text x="54" y="154" class="sans box-body">TanStack Router &amp; Query · Tailwind CSS v4 · Typed OpenAPI client</text>
+    <text x="54" y="172" class="mono sec-sub">Per-tab sessionStorage tokens · Light &amp; Dark themes</text>
+  </g>
+
+  <!-- Arrow: Clients <-> Caddy -->
+  <line x1="448" y1="138" x2="508" y2="138" stroke="#2563eb" stroke-width="1.75" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+  <text x="478" y="122" text-anchor="middle" class="mono edge-lbl-b">HTTPS</text>
+  <text x="478" y="156" text-anchor="middle" class="mono edge-lbl-b">REST/SSE</text>
+
+  <!-- Caddy Reverse Proxy Box -->
+  <g>
+    <rect x="516" y="92" width="608" height="92" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="534" y="116" class="sans sec-title">Caddy 2 Edge Proxy &amp; Static Host</text>
+    <text x="772" y="116" class="mono sec-sub">web · :8080 (local) / :443 auto TLS (prod)</text>
+
+    <!-- Route pills -->
+    <rect x="534" y="132" width="132" height="36" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="600" y="148" text-anchor="middle" class="mono pill-txt">/*</text>
+    <text x="600" y="162" text-anchor="middle" class="sans sec-sub">Static SPA (/srv)</text>
+
+    <rect x="680" y="132" width="194" height="36" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+    <text x="777" y="148" text-anchor="middle" class="mono pill-txt" fill="#1d4ed8">/api/* → api:8000</text>
+    <text x="777" y="162" text-anchor="middle" class="sans sec-sub">flush_interval -1 (SSE)</text>
+
+    <rect x="888" y="132" width="218" height="36" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="997" y="148" text-anchor="middle" class="mono pill-txt">/sim/api/* → simulator:8100</text>
+    <text x="997" y="162" text-anchor="middle" class="sans sec-sub">Supplier Simulator UI API</text>
+  </g>
+
+  <!-- Vertical Connectors Row 1 -> Row 2 -->
+  <!-- /api/* -> Core Backend -->
+  <line x1="762" y1="184" x2="762" y2="218" stroke="#2563eb" stroke-width="1.75" marker-end="url(#arr-blue)"/>
+  <text x="752" y="206" text-anchor="end" class="mono edge-lbl-b">REST + SSE</text>
+
+  <!-- /sim/api/* -> Supplier Simulator -->
+  <line x1="997" y1="184" x2="997" y2="218" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <text x="1007" y="206" text-anchor="start" class="mono edge-lbl">REST</text>
+
+  <!-- ==================== ROW 2: CORE BACKEND & SANDBOX ==================== -->
+
+  <!-- Core Backend Outer Frame -->
+  <g>
+    <rect x="36" y="222" width="760" height="320" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="54" y="247" class="sans sec-title">Core Backend (api:8000)</text>
+    <text x="232" y="247" class="mono sec-sub">FastAPI · SQLAlchemy 2 Async · Alembic · Argon2 + SHA-256 Sessions</text>
+
+    <!-- Module 1: Quote Ingest & Verifier -->
+    <rect x="52" y="264" width="222" height="132" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
+    <text x="66" y="286" class="sans box-title">1. Quote Ingest &amp; Verifier</text>
+    <text x="66" y="302" class="mono box-path" fill="#6d28d9">app/ingest/ · LLM + Code</text>
+    <text x="66" y="322" class="sans box-body">• Preprocess 9 formats → text/JPEG</text>
+    <text x="66" y="339" class="sans box-body">• LLM extracts JSON + verbatim cites</text>
+    <text x="66" y="356" class="sans box-body">• Code checks citations &amp; arithmetic</text>
+    <text x="66" y="373" class="sans box-body">• Human reviews &amp; confirms values</text>
+    <text x="66" y="388" class="sans sec-sub">Auto-escalates on key issues (1 retry)</text>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="274" y1="330" x2="299" y2="330" stroke="#64748b" stroke-width="1.75" marker-end="url(#arr-slate)"/>
+
+    <!-- Module 2: Deterministic Rule & TCO Engine -->
+    <rect x="305" y="264" width="222" height="132" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="319" y="286" class="sans box-title">2. Rule &amp; TCO Engine</text>
+    <text x="319" y="302" class="mono box-path" fill="#1d4ed8">app/domain/ · Pure Code</text>
+    <text x="319" y="322" class="sans box-body">• Total Cost of Acquisition (TCO)</text>
+    <text x="319" y="339" class="sans box-body">• 14 regulation rules (R-A1–5, R-B1–9)</text>
+    <text x="319" y="356" class="sans box-body">• Deterministic recommendation (R-C1)</text>
+    <text x="319" y="373" class="sans box-body">• 4-tier approval routing (T1–T4)</text>
+    <text x="319" y="388" class="sans sec-sub">JP holidays &amp; business-day calendar</text>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="527" y1="330" x2="552" y2="330" stroke="#64748b" stroke-width="1.75" marker-end="url(#arr-slate)"/>
+
+    <!-- Module 3: Application Agent -->
+    <rect x="558" y="264" width="222" height="132" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
+    <text x="572" y="286" class="sans box-title">3. Application Agent</text>
+    <text x="572" y="302" class="mono box-path" fill="#6d28d9">app/application/ · LLM + Code</text>
+    <text x="572" y="322" class="sans box-body">• Fact Sheet (F1..Fn) as sole source</text>
+    <text x="572" y="339" class="sans box-body">• SSE streaming draft &amp; diff revision</text>
+    <text x="572" y="356" class="sans box-body">• Code verifier (R-D1): checks all</text>
+    <text x="580" y="371" class="sans box-body">numbers, dates, names &amp; [[Fn]]</text>
+    <text x="572" y="388" class="sans sec-sub">Leaves judgment blanks for human</text>
+
+    <!-- Module 4: Realtime Event Broker -->
+    <rect x="52" y="416" width="222" height="108" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="66" y="438" class="sans box-title">Realtime Event Broker</text>
+    <text x="66" y="454" class="mono box-path" fill="#1d4ed8">app/notify/ · SSE Stream</text>
+    <text x="66" y="474" class="sans box-body">• Single PG LISTEN kobai channel</text>
+    <text x="66" y="491" class="sans box-body">• RBAC-filtered GET /api/stream</text>
+    <text x="66" y="508" class="sans box-body">• Replays missed events (Last-Event-ID)</text>
+
+    <!-- Module 5: LLM Gateway -->
+    <rect x="305" y="416" width="222" height="108" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
+    <text x="319" y="438" class="sans box-title">LLM Gateway</text>
+    <text x="319" y="454" class="mono box-path" fill="#6d28d9">app/llm/ · Cache → Replay → API</text>
+    <text x="319" y="474" class="sans box-body">1. DB cache hit (llm_call, ¥0)</text>
+    <text x="319" y="491" class="sans box-body">2. Offline replay (domain/replays/, ¥0)</text>
+    <text x="319" y="508" class="sans box-body">3. Live API within daily JPY budget</text>
+
+    <!-- Module 6: Mail Intake & RFQ -->
+    <rect x="558" y="416" width="222" height="108" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="572" y="438" class="sans box-title">Mail Intake &amp; RFQ Engine</text>
+    <text x="572" y="454" class="mono box-path" fill="#1d4ed8">app/mail/ · SMTP + Webhook</text>
+    <text x="572" y="474" class="sans box-body">• Outbound RFQs &amp; missing-info mail</text>
+    <text x="572" y="491" class="sans box-body">• Deterministic In-Reply-To / tag route</text>
+    <text x="572" y="508" class="sans box-body">• Auto-triggers quote ingest &amp; answers</text>
+  </g>
+
+  <!-- Subtle internal connectors from Ingest/Agent to LLM Gateway -->
+  <path d="M 163 396 L 163 406 L 376 406 L 376 414" fill="none" stroke="#a78bfa" stroke-width="1.25" stroke-dasharray="3 2" marker-end="url(#arr-violet)"/>
+  <path d="M 669 396 L 669 406 L 456 406 L 456 414" fill="none" stroke="#a78bfa" stroke-width="1.25" stroke-dasharray="3 2" marker-end="url(#arr-violet)"/>
+
+  <!-- Local Mail & Demo Sandbox Outer Frame -->
+  <g>
+    <rect x="866" y="222" width="258" height="320" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="882" y="247" class="sans sec-title">Local Mail &amp; Demo Sandbox</text>
+
+    <!-- Supplier Simulator -->
+    <rect x="882" y="264" width="226" height="116" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="896" y="286" class="sans box-title">Supplier Simulator</text>
+    <text x="896" y="302" class="mono box-path">simulator:8100 · /simulator</text>
+    <text x="896" y="322" class="sans box-body">• Polls Mailpit every 2s</text>
+    <text x="896" y="339" class="sans box-body">• Auto (10s) or manual replies</text>
+    <text x="896" y="356" class="sans box-body">• Scenario switcher &amp; decline sim</text>
+    <text x="896" y="371" class="sans sec-sub">Syncs shifted date via /api/health</text>
+
+    <!-- Arrow Simulator <-> Mailpit -->
+    <line x1="995" y1="382" x2="995" y2="412" stroke="#64748b" stroke-width="1.5" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+    <text x="1005" y="401" class="mono sec-sub">REST / SMTP</text>
+
+    <!-- Mailpit -->
+    <rect x="882" y="416" width="226" height="108" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="896" y="438" class="sans box-title">Mailpit (Local Mail)</text>
+    <text x="896" y="454" class="mono box-path">SMTP :1025 · Web UI :8025</text>
+    <text x="896" y="474" class="sans box-body">• Captures all *.example.jp mail</text>
+    <text x="896" y="491" class="sans box-body">• Zero external delivery guaranteed</text>
+    <text x="896" y="508" class="sans box-body">• Fires Webhook on inbound mail</text>
+  </g>
+
+  <!-- Mail Intake <-> Mailpit horizontal arrows with clean white pill labels -->
+  <line x1="780" y1="452" x2="876" y2="452" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="807" y="434" width="48" height="15" rx="4" fill="#ffffff"/>
+  <text x="831" y="445" text-anchor="middle" class="mono edge-lbl-b">SMTP</text>
+
+  <line x1="882" y1="490" x2="786" y2="490" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <rect x="803" y="494" width="56" height="15" rx="4" fill="#ffffff"/>
+  <text x="831" y="505" text-anchor="middle" class="mono edge-lbl-b">Webhook</text>
+
+  <!-- ==================== ROW 3: DATA & EXTERNAL PROVIDERS ==================== -->
+
+  <!-- Vertical Connectors Row 2 -> Row 3 -->
+  <!-- Backend <-> PostgreSQL -->
+  <line x1="158" y1="544" x2="158" y2="606" stroke="#2563eb" stroke-width="1.75" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+  <text x="168" y="571" class="mono edge-lbl-b">asyncpg</text>
+  <text x="168" y="585" class="mono sec-sub">SQL + LISTEN</text>
+
+  <!-- Backend <-> File Storage -->
+  <line x1="364" y1="544" x2="364" y2="606" stroke="#64748b" stroke-width="1.5" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+  <text x="374" y="579" class="mono sec-sub">files</text>
+
+  <!-- Backend <-> Domain YAML & Replays -->
+  <line x1="654" y1="544" x2="654" y2="606" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr-slate)"/>
+  <rect x="661" y="578" width="96" height="16" rx="4" fill="#ffffff"/>
+  <text x="664" y="590" class="mono sec-sub">YAML / replays</text>
+
+  <!-- LLM Gateway -> External LLM Providers (routed cleanly at y=564 above YAML label) -->
+  <path d="M 468 524 L 468 564 L 995 564 L 995 606" fill="none" stroke="#7c3aed" stroke-width="1.75" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
+  <rect x="752" y="553" width="212" height="20" rx="4" fill="#ffffff"/>
+  <text x="858" y="567" text-anchor="middle" class="mono edge-lbl-v">HTTPS (cache/replay miss only)</text>
+
+  <!-- PostgreSQL 16 -->
+  <g>
+    <rect x="36" y="612" width="248" height="114" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="52" y="636" class="sans box-title">PostgreSQL 16 (db)</text>
+    <text x="52" y="652" class="mono box-path">Local :54329 · TZ Asia/Tokyo</text>
+    <text x="52" y="672" class="sans box-body">• Cases, quotes, applications, approvals</text>
+    <text x="52" y="689" class="sans box-body">• Audit log, work-time &amp; llm_call cache</text>
+    <text x="52" y="706" class="sans box-body">• LISTEN/NOTIFY for live notifications</text>
+  </g>
+
+  <!-- File Storage -->
+  <g>
+    <rect x="302" y="612" width="216" height="114" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="318" y="636" class="sans box-title">File Storage</text>
+    <text x="318" y="652" class="mono box-path">backend/var/storage/</text>
+    <text x="318" y="672" class="sans box-body">• Uploaded &amp; emailed quotes</text>
+    <text x="318" y="689" class="sans box-body">• Raw inbound .eml archives</text>
+    <text x="318" y="706" class="sans box-body">• SHA-256 content deduplication</text>
+  </g>
+
+  <!-- Domain SSoT -->
+  <g>
+    <rect x="536" y="612" width="260" height="114" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="552" y="636" class="sans box-title">Domain YAML &amp; Replay Store</text>
+    <text x="552" y="652" class="mono box-path">domain/ (Single Source of Truth)</text>
+    <text x="552" y="672" class="sans box-body">• Company, masters, cases &amp; incidents</text>
+    <text x="552" y="689" class="sans box-body">• Deterministic docgen quote fixtures</text>
+    <text x="552" y="706" class="sans box-body">• domain/replays/ (¥0 offline demo &amp; CI)</text>
+  </g>
+
+  <!-- Optional External LLM Providers -->
+  <g>
+    <rect x="866" y="612" width="258" height="114" rx="12" fill="#faf5ff" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="882" y="636" class="sans box-title" fill="#5b21b6">Optional External LLM APIs</text>
+    <text x="882" y="652" class="mono box-path" fill="#6d28d9">Pluggable · Daily JPY Budget Cap</text>
+    <text x="882" y="672" class="sans box-body">• Gemini 3.5 Flash-Lite (default)</text>
+    <text x="882" y="689" class="sans box-body">• Gemini 3.8 Flash (1x escalation)</text>
+    <text x="882" y="706" class="sans box-body">• Anthropic Claude / DeepSeek (opt.)</text>
+  </g>
+</svg>

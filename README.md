@@ -1,135 +1,359 @@
-# 購買稟議アシスタント
+日本語 | [English](README.en.md)
 
-間接材の購買で、**見積の比較から購買申請・決裁まで**を支援する Web アプリケーションです。
+# 購買稟議アシスタント（Kobai Agent）
 
-- **AI** が見積を読み取り、申請書の下書きを書く
-- **プログラム** が総調達コストを計算し、購買管理規程に照らして推薦する
-- **人** が根拠を確かめ、発注先を決めて承認する
+間接材（PC・周辺機器、什器、工具・消耗品、保護具など）の調達業務に向けて、**見積依頼から複数形式の見積比較、購買管理規程の判定、購買申請書の作成、多段階決裁まで**を一貫して支援するフルスタック Web アプリケーションです。
 
-> **English summary.** A procurement-approval assistant for indirect materials. An LLM reads supplier quotes in nine formats (Excel, PDF, scans, e-mail, Word, CSV, web) and attaches a verbatim citation to every value. Deterministic code then computes the total cost of acquisition, checks 14 rules from the purchasing regulation and recommends a supplier. An agent drafts the approval request from a numbered list of facts only, and code checks every number in it before it can be submitted. On 100 generated quotes, the default pipeline read every key field correctly with **zero silent errors**. It also caught **9 of 9** past incidents before the order was placed, including hidden shipping fees, a missing warranty, split orders and a shipping date misread as the arrival date. The company, the regulation and the suppliers are fictional, and the UI is in Japanese.
+- **AI は読む・書くに専念**：ばらばらな形式の見積書から値と原文引用を抽出し、根拠番号付きの購買申請書を起草・修正します。
+- **プログラムが決定論で計算・検証**：総調達コストの算出、購買管理規程 14 ルールの判定、推薦順位、そして申請書内の数値・日付・社名の全数照合はすべて決定論のコードが行います。
+- **人が根拠を確認して決断・承認**：引用を原本と突き合わせて確定し、最終的な発注先の選定と決裁（スマートフォン対応）を人が担います。
 
-**デモ：https://54-252-8-95.sslip.io** （ログイン画面で役割を選ぶだけ。データは毎朝 4 時に作り直します）
+> **公開デモ（AWS / Amazon Lightsail）**：[https://54-252-8-95.sslip.io](https://54-252-8-95.sslip.io)（ログイン画面で役割を選ぶだけで試せます。データは毎朝 4:00 JST に初期化されます）
+>
+> **架空データの注記**：登場する企業「朝凪精密工業株式会社」、購買管理規程、仕入先、案件データはすべて架空の業務設定であり、実在の組織・人物とは一切関係ありません。アプリ画面の UI 言語は日本語です。
 
-> 業務の設定（企業・規程・取引先・案件）はすべて架空です。実在の組織とは関係ありません。
+![見積比較から AI による申請書のストリーミング起草、コード検証、根拠パネル展開までの一連の操作](docs/assets/hero-workspace.gif)
 
-![案件の比較画面：見かけの最安ではなく、総調達コストと優先条件でアオバを推薦](docs/images/compare.png)
+---
 
-## 何が良くなるか
+## 目次
 
-架空の企業「朝凪精密工業」調達部（購買担当 5 人、年間 1,320 件の申請）の課題 4 つに、1 つずつ答えます（[課題の設定](docs/domain/01_company.md)）。
+- [解決する課題と評価結果](#解決する課題と評価結果)
+- [主な機能と画面](#主な機能と画面)
+- [クイックスタート](#クイックスタート)
+  - [方法 A：Docker Compose で一括起動（最短）](#方法-adocker-compose-で一括起動最短)
+  - [方法 B：ローカル開発環境で起動](#方法-bローカル開発環境で起動)
+  - [デモ用アカウントと操作の進め方](#デモ用アカウントと操作の進め方)
+- [システムアーキテクチャ](#システムアーキテクチャ)
+- [リポジトリ構成](#リポジトリ構成)
+- [コア設計のポイント](#コア設計のポイント)
+- [開発・テスト・評価・設定リファレンス](#開発テスト評価設定リファレンス)
+- [データ・プライバシー・セキュリティ・ライセンス](#データプライバシーセキュリティライセンス)
+- [詳細ドキュメント](#詳細ドキュメント)
 
-| 課題 | いま | このアプリで | 結果 |
+---
+
+## 解決する課題と評価結果
+
+架空の精密部品メーカー「朝凪精密工業」調達部（購買担当 5 名、年間申請 1,320 件・差し戻し 132 件、1 件あたり処理時間 80 分の想定）における 4 つの業務課題に対して設計・評価を行っています（[業務設定の詳細](docs/domain/01_company.md)）。
+
+| 課題 | 従来のボトルネック | 本アプリのアプローチ | 評価結果（[詳細](docs/eval/summary.md)） |
 |---|---|---|---|
-| ① 読む | 形式のばらばらな見積を探して転記（1 件 12 分） | AI が値ごとに原本の引用を付けて読み、引用が原本にあるか・計算が合うかをコードが確かめる。怪しい値は「要確認」で人へ | 生成した見積 100 通で主要項目 **100/100**、**黙った誤り 0**。1 通 約 3 秒・約 0.5 円 |
-| ② 判定・選定 | 見積金額だけで比べ、送料・保証の計上漏れや規程の除外を見落とす（差し戻しの 81% がここと③） | 総調達コストと規程 14 ルールを**プログラム**で計算し、推薦も決定論で出す | 生成データ 43 案件で判定・推薦まで **43/43**。基準案件のゴールデンテストは全件一致 |
-| ③ 書く | 選定理由・非選定理由の文章（1 件 20 分） | エージェントが**事実の一覧**だけを使って書き、本文の数字・日付・社名をすべてコードが照らす | 事実にない記述のすり抜け **0**。「それでもよい理由」は事実にないので書かずに人へ（設計どおり） |
-| ④ 防ぐ | 過去の失敗 9 件は、どれも発注後まで気づけなかった | 同じ状況を再現し、発注の前に止める | **9/9**（判定だけ・原本から読み取っても） |
+| **① 読む** | Excel・PDF・スキャン・メールなど書式がばらばらな見積からの手作業転記（1 件 12 分） | AI が値ごとに原文の引用を付けて抽出し、引用の実在と単価×数量の整合をコードが自動検証。怪しい値には「要確認」を付けて人へ回す | 生成見積 100 通で主要項目 **100/100**、基準・異常系 24 通で **24/24**、**黙った誤り 0**（約 3.1 秒・約 0.51 円/通） |
+| **② 判定・選定** | 見かけの見積金額だけで比較し、送料・必須保証・規程除外を見落とす（差し戻しの 81.1% が比較・申請段階） | 必須オプション・送料・最小発注数量の余剰を含む**総調達コスト**と規程 14 ルールを決定論のコードで算出し、推薦を自動決定 | 生成 43 案件で読み取りから推薦まで **43/43**、基準案件ゴールデンテスト全件一致 |
+| **③ 書く** | 選定理由・非選定理由の文章化に 1 件 20 分かかり、差し戻し原因にもなる | 番号付きの**事実一覧（F1, F2, …）**のみを根拠にエージェントがストリーミング起草。本文の数字・日付・社名をコードが全数照合 | 事実にない記述のすり抜け **0**。指示による修正 31 回で指示遵守 **30/31**・範囲外不変 **30/31**。事実にない判断は記入欄を残して人へ |
+| **④ 防ぐ** | 送料見落とし、保証欠落、分割発注、出荷日と着荷日の取り違えなど過去の失敗 9 事例を発注前に検知できなかった | 同じ状況を基準データで再現し、規程エンジンと検証ルールで提出・発注前に停止 | 過去失敗 9 事例の事前検知 **9/9**（判定単体・原本読み取り経由の双方）、異常系原本の誤通過 **0** |
 
-作業時間は画面で実測しています（As-Is は担当者の主観で 1 件 80 分）。結果は測り終えてからここに載せます。
+> 費用は有料 API 単価（[`backend/app/llm/pricing.yaml`](backend/app/llm/pricing.yaml)）に基づく推定値です。作業時間の実測機能（`監査 ＞ 作業時間`）は画面のアクティブ操作時間（直近 30 秒以内に操作がある前面タブのみ）を工程ごとに計測します。
 
-評価のまとめは [docs/eval/summary.md](docs/eval/summary.md)、使ったモデルの比較は [docs/eval/m7-models.md](docs/eval/m7-models.md) にあります。
+---
 
-## 画面
+## 主な機能と画面
 
-| 見積の確認 | 決裁者（スマホ・ダーク） |
+### 1. 案件ワークスペース（比較・選定と申請書の一体画面）
+
+見かけの最安（本体 204 万円）ではなく、必須の 3 年オンサイト保証と送料を含めた**総調達コスト**・予算判定・希望納期・優先条件を一目で比較できます。右側のトレードオフ図（コスト×着荷日）で全体像を把握しながら、画面下部のアクションバーの案内に沿って下書き作成・提出まで迷わず進められます。
+
+![案件 REQ-2026-0512 の比較ワークスペース：必須保証と送料を含めた総調達コストと納期優先条件でアオバ情報システムを推薦](docs/assets/compare-workspace.png)
+
+### 2. 見積原本の確認と引用ハイライト
+
+Excel・文字 PDF・スキャン PDF・画像（JPEG/PNG）・メール本文（日本語/英語）・Word・CSV・HTML の 9 形式に対応します。抽出した各項目を押すと原本上の該当箇所がハイライトされ、コードによる検証結果（原本引用の一致、出荷日からの着荷日 2 営業日換算、予算超過の警告など）と並べて確認・確定できます。
+
+![見積 Q-0512-02（PDF）の確認画面：原本上の出荷日ハイライトとコード検証の警告・総調達コスト内訳](docs/assets/quote-review.png)
+
+### 3. スマートフォン決裁・リアルタイム通知・メール連携
+
+| 決裁画面（スマートフォン・ダークテーマ） | 主な運用・ワークフロー機能 |
 |---|---|
-| ![原本と読み取った値を並べる。値ごとに原本の引用](docs/images/review.png) | ![決裁者のホーム](docs/images/mobile-approver.png) |
+| <img src="docs/assets/mobile-approver.png" alt="決裁者（購買課長）のスマートフォン承認画面（ダークテーマ）" width="280" /> | • **4 段階の決裁ルート**：金額帯（T1 購買課長〜T4 取締役）と分割発注合算に応じて自動決定。外出先でも根拠番号付きの申請書を確認し、ワンタップで「承認する」「差し戻す」を実行できます。<br>• **申請書の対話的修正**：プリセット（「簡潔に」「納期の根拠を先に」など）や自由記述（日本語以外のメモも可）、差し戻しコメントから範囲指定で修正し、差分を確認して採否を選べます。<br>• **見積依頼・照会メールの自動循環**：規程で絞り込んだ仕入先へメールで依頼・不足情報の照会を送信。返信の添付ファイルや照会回答を自動取り込みします。<br>• **リアルタイム更新と監査**：PostgreSQL `LISTEN/NOTIFY` ＋ SSE による即時通知・トースト表示、全操作の監査ログ、マスタ変更（取引停止など）の進行中案件への事前影響プレビューを備えます。 |
 
-- **案件のワークスペース**：比較表と「選定と申請書」のパネルを 1 画面に並べ、下の操作バーがいまやることを 1 文で示します。
-- **見積の確認**：原本（Excel・PDF・画像・メール）と読み取った値を並べ、値ごとの引用を原本の中で示します。確定は人です。
-- **申請書**：本文の文ごとに根拠の番号が付き、押すと事実が開きます。「簡潔に」「納期の根拠を先に」などの指示や差し戻しコメントで直し、差分で採否を選べます。
-- **メール**：見積依頼・照会を仕入先に送り、返信の添付を自動で取り込みます。照会の回答は AI が読み、値を引用と照らしてから補います。
-- **通知・ホーム・監査**：ロールごとのホーム、リアルタイムの通知、誰がいつ何をしたかの記録、マスタを直す前の影響の確認。決裁者はスマホで承認できます。
+---
 
-デモの流れは [docs/demo.md](docs/demo.md)（5 分版と 15 分版の台本）にあります。
+## クイックスタート
 
-## すぐに動かす
+### 方法 A：Docker Compose で一括起動（最短）
 
-Docker があれば、次の 1 行で全体が起動します。
+**前提環境**
+- Docker Engine / Docker Desktop（Docker Compose v2 対応）
+
+**1. リポジトリを取得して起動**
 
 ```bash
+git clone https://github.com/peinniku/kobai-agent.git
+cd kobai-agent
 docker compose up -d --build
 ```
 
-http://localhost:8080 を開き、ログイン画面の「デモ用アカウント」から選んでください（共通パスワード `kobai-demo`）。
-購買担当・決裁者・依頼者・システム管理者の 4 つのロールがあり、タブごとに別のアカウントで開けます。
+初回起動時にマイグレーション（Alembic）とデモデータ投入（営業日ベースの日付シフト付き）が自動で完了します。
 
-- **API キーなし**でも動きます。デモの案件は、記録済みの読み取り・下書き（`domain/replays/`）で最後まで流れます。新しい原本だけが人の入力になります。
-- 新しい原本を実際に読ませるには、`backend/.env` に `GEMINI_API_KEY` を入れます。1 日の上限額（推定、既定 100 円）の中でだけ API を呼び、同じ原本は二度と呼びません。
-- 仕入先とのメールはすべて手元の Mailpit（http://localhost:8025）に届き、外には一通も出ません（宛先はすべて `*.example.jp`）。仕入先の返信は「デモ ＞ 仕入先シミュレータ」が代わりに書きます。
+**2. ブラウザでアクセス**
 
-## 仕組み
+| サービス | URL | 用途 |
+|---|---|---|
+| **Web アプリ** | http://localhost:8080 | メイン画面（ログイン画面からデモアカウントを選択） |
+| **仕入先シミュレータ** | http://localhost:8080/simulator | 見積依頼・照会メールへの自動／手動返信の制御 |
+| **Mailpit（ローカル受信箱）** | http://localhost:8025 | 送信・返信メールの閲覧（外部には一切送信されません） |
 
-```
-見積の原本 ─▶ 前処理（9 形式 → テキスト・表・画像）─▶ AI：値と引用 ─▶ コード：引用の照合・計算の整合 ─▶ 人：確定
-                                                                                   │
-案件・マスタ・規程 ──────────────────────────────────────────▶ 判定エンジン（14 ルール・総調達コスト・推薦）
-                                                                                   │
-                                          事実の一覧（F1, F2, …）─▶ AI：申請書 ─▶ コード：全数照合 ─▶ 提出 ─▶ 決裁
-```
+> **API キーなしですぐに動きます**：デモ案件の読み取り・申請書起草・照会回答はすべてリポジトリ同梱の記録済み応答（`domain/replays/`）で完結します。
+>
+> **新しい見積原本を実際の LLM で読み取る場合**：`.env.example` を `.env` にコピーし、`GEMINI_API_KEY` を設定して再起動してください。1 日の上限額（既定 `KOBAI_LLM_DAILY_BUDGET_JPY=100` 円）の範囲内でのみ API を呼び出し、同じ原本は DB キャッシュから返します。
 
-- **AI は読む・書くだけ**。推薦も決裁ルートもプログラムが出し、AI の出力はすべて原文と条文までたどれます。
-- **AI に自己評価させない**。読み取りは引用が原本に実在するか・単価×数量が合うかを、申請書は数字・日付・社名が事実の一覧にあるかを、コードが確かめます。
-- **止まるべきところで止まる**。「見積 1 社でもよい理由」など事実にない判断は、AI は書かずに記入欄を残します。
-- 使うモデルは用途ごとに、同じ評価データで比べて決めています（[比較の詳細](docs/eval/m7-models.md)）。
+---
 
-| 用途 | Gemini Flash-Lite（既定） | Gemini Flash | DeepSeek Flash |
-|---|---|---|---|
-| 見積の読み取り（生成 100 通 × 2 回・基準 24 通） | 全問正答、黙った誤り 0、3.1 秒・0.51 円/通 | 黙った誤り 1、17.8 秒・1.77 円/通 | 全問正答、黙った誤り 0、3.5 秒・0.35 円/通 |
-| 申請書（指示での直し 31 回：従った・範囲の外を変えなかった） | 30/31・30/31、5.4 秒 | 28/31・31/31、15.8 秒 | 27/31・31/31、2.0 秒 |
-| 照会の回答（12 件） | 12/12 | 12/12 | 12/12 |
+### 方法 B：ローカル開発環境で起動
 
-## 構成
+フロントエンドとバックエンドをホットリロード付きで動かす手順です。
 
-```
-frontend/   React 19 + TypeScript + Vite、TanStack Router / Query、Tailwind CSS v4
-backend/    FastAPI + SQLAlchemy 2（非同期）+ Alembic、PostgreSQL 16
-domain/     業務設定の唯一のデータ源（YAML）。シード・判定・評価はここから作る
-docs/       設計文書と評価
-deploy/     Caddy（HTTPS・配信）、PostgreSQL の初期化
-```
+**前提環境**
+- Docker（PostgreSQL 16 と Mailpit 用）
+- Python `>=3.13` と [uv](https://docs.astral.sh/uv/)
+- Node.js `24` と `npm`
 
-- API の型は FastAPI の OpenAPI から画面側へ自動生成し、CI で生成物のずれを検出します。
-- 通知は PostgreSQL の `LISTEN/NOTIFY` から Server-Sent Events で画面へ流します。
-- デモデータは基準日（2026-10-01）の世界で作り、投入時に**営業日の数を保ったまま**当日へ写します。祝日に当たらず、判定結果も変わりません。
-- 仕入先の納期遵守率と科目別の執行額は、2 年分の発注履歴（約 2,500 件）から計算した値が業務設定の数字と一致するように生成しています。
-
-## 開発
-
-必要なもの：Docker、[uv](https://docs.astral.sh/uv/)、Node.js 24
+**1. 依存パッケージのインストールと環境変数ファイル作成**
 
 ```bash
-make db     # PostgreSQL と Mailpit（手元だけのメールサーバ）を起動
-make api    # API（:8000）。マイグレーションとシードも行う
-make web    # 画面（:5173）
-make sim    # 仕入先シミュレータ（:8100、画面は /simulator）
-make demo-mail-reset  # メールのデモ（見積依頼・照会）を最初からやり直す
-make test   # テスト
-make lint   # 静的検査
-(cd frontend && npm run e2e)  # スマホで決裁を最後まで通す（承認待ちが 1 件あるとき）
+# バックエンド
+cd backend
+cp .env.example .env
+uv sync --frozen
+
+# フロントエンド
+cd ../frontend
+npm ci
 ```
 
-API の仕様は http://localhost:8000/api/docs で見られます。
+**2. サービスを起動（別々のターミナルで実行）**
 
-### 評価を走らせる
+```bash
+# ターミナル 1：PostgreSQL (:54329) と Mailpit (:1025 / :8025) を起動
+make db
 
-記録済みの応答で走らせれば費用は 0 円です（CI でも毎回走ります）。`--mode live` で実際に API を呼びます。
+# ターミナル 2：FastAPI バックエンド (:8000、マイグレーション＆シード自動実行)
+make api
+
+# ターミナル 3：仕入先シミュレータ (:8100)
+make sim
+
+# ターミナル 4：Vite フロントエンド (:5173、/api と /sim/api を自動プロキシ)
+make web
+```
+
+起動後、画面は http://localhost:5173 、OpenAPI ドキュメント（Swagger UI）は http://localhost:8000/api/docs で確認できます。
+
+---
+
+### デモ用アカウントと操作の進め方
+
+ログイン画面の「デモで試す」から役割をクリックするだけでログインできます（ID・パスワード入力時の共通パスワードは `kobai-demo`）。認証トークンはブラウザの `sessionStorage` にタブ単位で保持されるため、**複数タブで購買担当・決裁者・管理者を同時に開いて操作**できます。
+
+| ロール | 代表アカウント（ログイン ID） | 主な担当範囲 |
+|---|---|---|
+| **購買担当** (`buyer`) | 水野 遥 (`mizuno`)、北村 蓮 (`kitamura`) | 見積依頼、原本確認、比較・選定、申請書作成・提出 |
+| **決裁者** (`approver`) | 岡田 千尋 (`okada` / T1)、石田 恭介 (`ishida` / T2)、松浦 美紀 (`matsuura` / T3)、堀 正和 (`hori` / T4) | 金額帯に応じた申請書の承認・差し戻し（モバイル最適化） |
+| **依頼者** (`requester`) | 原田 翔太 (`harada`) ほか 4 名 | 自部門の購買依頼の進捗確認 |
+| **システム管理者** (`admin`) | 森 健一 (`mori`) | アカウント管理、監査ログ・作業時間確認、システム状態、マスタ編集 |
+
+**おすすめの初回体験ルート（約 5 分）**
+1. **購買担当**（`mizuno`）でログインし、**案件 `REQ-2026-0512`（ノート PC 14 インチ）**を開く。
+2. 比較表で「本体最安のテクノリンクが必須保証＋送料で予算超過により除外され、納期優先でアオバ情報システムが推薦される」根拠を確認する。
+3. 下部の**「アオバ情報システムで下書きを作る」**を押し、ストリーミング起草 → コード照合 → **「広げる」**（`⌘ .` / `Ctrl .`）で根拠番号と事実一覧の連動を体験する。
+4. 申請書を提出し、別タブで**決裁者**（`ishida` または `okada`）としてログインして承認／差し戻しを試す。
+5. メール連携を試す場合は **案件 `REQ-2026-0541`**（見積依頼）や **`REQ-2026-0525`**（不足情報の仕入先照会）と、左メニューの**「デモ ＞ 仕入先シミュレータ」**を併用してください（やり直すときは `make demo-mail-reset`）。詳しい台本は [docs/demo.md](docs/demo.md) にあります。
+
+**キーボードショートカット**
+
+| ショートカット | 動作 |
+|---|---|
+| `⌘ \` / `Ctrl \` | サイドバーの開閉 |
+| `⌘ .` / `Ctrl .` | 案件ワークスペースの「広げる / 比較と並べる」切替 |
+| `⌘ Enter` | 申請書の修正指示を送信 |
+| `Esc` | ストリーミング起草・修正の中断 |
+
+---
+
+## システムアーキテクチャ
+
+![Kobai Agent System Architecture](docs/assets/architecture.svg)
+
+### 設計原則：役割の分離と検証の徹底
+
+1. **AI に判定させない**：総調達コスト、14 の規程ルール、推薦順位、決裁ルートはすべて純粋関数（`backend/app/domain/rules.py`）として実装し、同一入力に対して常に同一結果を保証します。
+2. **AI に自己評価させない**：抽出結果の「引用が原本に実在するか・単価×数量が合うか」も、申請書本文の「すべての数字・日付・社名が事実一覧にあるか」も、決定論の検証コードが独立してチェックします。
+3. **判断不能な箇所で止まる**：「1 社見積でもよい理由」や規程例外の正当化など事実データに存在しない判断は、AI が捏造せず `【理由を書いてください】` の記入欄を残して人に委ねます。
+
+### 用途別のモデル選定（同一評価データによる比較）
+
+既定モデルは「黙った誤りが 0 のモデル群から、主指標が最良の 1 ポイント以内であれば低コスト側、同水準なら高速側を採用する」という固定基準で比較しています（[モデル比較の詳細](docs/eval/m7-models.md)）。
+
+| 用途 | Gemini 3.5 Flash-Lite（既定） | Gemini 3.8 Flash（再試行先） | DeepSeek Flash |
+|---|---|---|---|
+| **見積読み取り**（生成 100 通×2 回＋基準・異常系 24 通） | 全問正答、黙った誤り **0**、3.1 秒・0.51 円/通 | 基準 22/24・黙った誤り 1、17.8 秒・1.77 円/通 | 全問正答、黙った誤り **0**、3.5 秒・0.35 円/通 |
+| **申請書修正**（指示 31 回：指示遵守 / 範囲外不変） | **30/31**・30/31、5.4 秒 | 28/31・31/31、15.8 秒 | 27/31・31/31、2.0 秒 |
+| **照会回答の読み取り**（12 件） | **12/12** | **12/12** | **12/12** |
+
+---
+
+## リポジトリ構成
+
+| ディレクトリ / ファイル | 技術スタック・役割 |
+|---|---|
+| [`frontend/`](frontend/) | React 19 + TypeScript + Vite 8、TanStack Router / Query、Tailwind CSS v4、Radix UI、Sonner。FastAPI の OpenAPI から生成した型安全クライアント（`openapi-fetch`）を使用 |
+| [`backend/app/domain/`](backend/app/domain/) | DB・LLM に依存しない純粋な購買管理規程エンジン（14 ルール、総調達コスト、推薦、日本の祝日対応営業日カレンダー） |
+| [`backend/app/ingest/`](backend/app/ingest/) | 9 形式の見積前処理（位置付きテキスト／JPEG 化）、構造化抽出、引用実在・算術整合の検証・正規化、上位モデル再試行 |
+| [`backend/app/application/`](backend/app/application/) | 番号付き事実一覧（`FactSheet`）の生成、ストリーミング起草・範囲指定修正エージェント、コード検証器（`R-D1`）、オフライン定型文フォールバック |
+| [`backend/app/llm/`](backend/app/llm/) | 統一 LLM ゲートウェイ（DB キャッシュ → リプレイ → 日次予算付き実 API）、Gemini / Anthropic / DeepSeek プロバイダ、費用推定 |
+| [`backend/app/mail/`](backend/app/mail/) | Mailpit 向け SMTP 送信、Webhook 受信、`In-Reply-To` / `[REQ-xxxx]` による決定論的メール振り分け、照会回答の取り込み |
+| [`backend/app/notify/`](backend/app/notify/) | 単一の PostgreSQL `LISTEN kobai` 接続から権限フィルタ付き SSE（`/api/stream`）へ配信するリアルタイムブローカー |
+| [`backend/app/simulator/`](backend/app/simulator/) | 独立プロセス（`:8100`）の仕入先シミュレータ。Mailpit をポーリングし、自動／手動での見積返信・シナリオ切替・辞退を再現 |
+| [`backend/app/seed/`](backend/app/seed/) | 営業日数を保った日付シフタ（`DateMapper`）、2 年分（約 2,500 件）の発注履歴生成とマスタ数値整合シード |
+| [`backend/app/docgen/`](backend/app/docgen/) | YAML 定義から毎回同一バイト列（ハッシュ不変）で 9 形式の見積原本を生成する決定論的ジェネレータ |
+| [`backend/app/eval/`](backend/app/eval/) | 抽出・生成見積・過去失敗事例・申請書起草・照会回答・モデル比較の自動評価スイート |
+| [`domain/`](domain/) | 企業・規程・マスタ・基準案件・異常系・過去事例の唯一のデータ源（YAML）、生成済み見積原本（`documents/`）、オフライン実行用リプレイ（`replays/`） |
+| [`deploy/`](deploy/) & [`scripts/`](scripts/) | Caddy 2 設定（自動 HTTPS・SSE 非バッファ配信）、PostgreSQL 初期化 SQL、単一サーバ本番デプロイスクリプト |
+| [`docs/`](docs/) | 業務ドメイン仕様、各サブシステム設計書、評価レポート、デモ台本、およびドキュメント用素材（`docs/assets/`） |
+
+---
+
+## コア設計のポイント
+
+### 1. 原本前処理と「引用グラウンディング」による見積抽出
+
+テキスト抽出可能な形式（Excel・文字 PDF・Word・CSV・HTML・EML）は、`[御見積書!F21]` や `[p1 L23]` のような**位置情報付きテキスト**（PDF はハイライト用バウンディングボックス付き）に変換して LLM へ渡します。文字層のないスキャン PDF と画像のみ JPEG 化します。抽出後、`normalize.py` が以下を決定論で検証します。
+
+- 抽出値が引用文字列の中に実際に含まれるか（`value_not_in_quote`）
+- 引用文字列が原本テキストに実在するか（`not_in_document`）
+- 明細の `単価 × 数量 == 金額`、発行日と有効期限の前後関係、税込→税抜換算、通貨・単位・数量の整合
+- 重要項目に問題があれば自動的に上位モデル（`gemini-3.8-flash`）で 1 回のみ再抽出し、残る懸念は「要確認」として人へ提示します。
+
+### 2. 決定論の総調達コスト計算と購買管理規程 14 ルール
+
+`backend/app/domain/rules.py` は以下の式で総調達コストを算出し、案件レベル 5 ルール（`R-A1`〜`R-A5`）および見積レベル 9 ルール（`R-B1`〜`R-B9`）を毎回全体再計算します。
+
+```text
+発注数量     = max(依頼数量, 最小発注数量)
+本体金額     = Σ 明細（単価 × 発注数量）        ※見積書の記載小計ではなく明細から算出
+必須付帯費用 = Σ 必須条件を満たすオプション費 ＋ 送料（別途の場合）＋ 必須設置費
+総調達コスト = 本体金額 ＋ 必須付帯費用 − 値引  （税抜）
+```
+
+- **分割発注の検知（`R-A4` / 第 16 条）**：同一依頼部門・同一品類で起票日が 30 日以内の他案件を合算し、決裁区分が上がる場合は警告と上位決裁者への自動引き上げを行います。
+- **出荷日の着荷換算（`R-B3` / 第 11 条）**：見積に「出荷日」しか記載がない場合、日本の祝日カレンダー（`holidays`）を用いて **＋2 営業日** を着荷予定日とみなし警告を出します。
+- **順位に影響するときだけ推薦を保留（`R-C1` / 第 13 条）**：情報不足（`missing`）の見積が「判明済みの値だけでも現在の推薦を上回りうる場合」に限って推薦を保留し、仕入先への照会フローを促します。
+
+### 3. 事実一覧のみに基づく申請書エージェントと全数照合
+
+申請書生成では、比較結果・規程判定・依頼書から生成した番号付き事実一覧（`F1`, `F2`, …）のみをコンテキストとして渡し、SSE でストリーミング出力します。出力完了後、コード検証器（`app/application/verify.py` / `R-D1`）が以下を検査し、不合格箇所があれば指摘を添えて 1 回だけ自動修正します。
+
+- 本文中の**すべての数字・日付**が事実一覧に存在するか
+- 案件の見積に存在しない**取引先名**や、別社の項目を取り違えた記述（誤帰属）がないか
+- すべての `[[Fn]]` 引用番号が有効で、規程が求める特別理由欄や非選定理由欄に漏れがないか
+- 未承認の段階での「承認済み」「了承済み」といった虚偽主張がないか
+
+### 4. キャッシュ → リプレイ → 日次予算上限の 3 段 LLM ゲートウェイ
+
+`LLMService` はリクエストのハッシュ鍵に対し **① PostgreSQL `llm_call` キャッシュ → ② `domain/replays/` 記録ファイル → ③ 実 API（日次上限 `KOBAI_LLM_DAILY_BUDGET_JPY` 以内、429/5xx は 2 秒・8 秒のバックオフで最大 2 回再試行）** の順で解決します。リプレイ時も `replay_stream_cps`（既定 260 文字/秒）でストリーミング再生するため、API キーなしの環境でも本番と同一の UX・CI 回帰テストを実現します。
+
+### 5. 型契約・営業日日付シフト・リアルタイム通知
+
+- **OpenAPI 型同期**：`backend` の FastAPI スキーマから `frontend/src/api/schema.d.ts` を自動生成し、CI で差分ゼロを強制します。
+- **営業日保持の日付シフト**：デモデータは基準日 `2026-10-01` で定義され、シード時に `DateMapper` が日本の営業日数を保ったまま当日へ写像するため、いつの日付で起動しても祝日に重ならず判定結果が不変です。
+- **2 年分の整合発注履歴**：約 2,500 件の過去発注をシード時に生成し、仕入先の納期遵守率や科目別予算執行額がマスタ設定値と数学的に一致するよう構成しています。
+- **単一 `LISTEN/NOTIFY` SSE ブローカー**：DB トリガー／通知イベントを 1 本の `asyncpg` 接続で購読し、接続中タブの権限に応じて配信します（再接続時は `Last-Event-ID` で最大 200 件を再送）。
+
+---
+
+## 開発・テスト・評価・設定リファレンス
+
+### Make コマンド一覧
+
+| コマンド | 内容 |
+|---|---|
+| `make db` | 開発用 PostgreSQL（`:54329`）と Mailpit（`:1025` / `:8025`）を Docker で起動 |
+| `make api` | マイグレーション・シード実行後、FastAPI（`:8000`）をホットリロード起動 |
+| `make web` | Vite 開発サーバ（`:5173`）を起動 |
+| `make sim` | 仕入先シミュレータ（`:8100`）をホットリロード起動 |
+| `make seed` | DB の全テーブルを初期化してデモデータを再投入（`--reset`） |
+| `make demo-mail-reset` | メールデモ（`REQ-2026-0541`・`REQ-2026-0525`）を初期状態へリセット |
+| `make measure-cases` | 作業時間実測用の案件セットを作成（`BUYER=kitamura SETS=2` で変更可） |
+| `make test` | バックエンド（`pytest`）およびフロントエンド（`vitest`）の全テストを実行 |
+| `make lint` | `ruff check` / `ruff format --check` / `pyright` / `oxlint` / `tsc --noEmit` を実行 |
+| `make gen-api` | FastAPI の OpenAPI から `frontend/openapi.json` と `src/api/schema.d.ts` を再生成 |
+| `make up` / `make down` | 本番構成の Docker Compose を起動（`:8080`）／停止 |
+
+**その他のテスト・検証コマンド**
+
+```bash
+# スマートフォン幅での決裁 E2E テスト（承認待ちが 1 件以上ある状態で実行）
+cd frontend && npm run e2e
+
+# 見積原本ファイルが生成器の決定論的出力と完全一致するか確認（CI 項目）
+cd backend && uv run python -m app.docgen --check
+```
+
+### 評価スイートの実行
+
+既定の `--mode replay` は記録済み応答を使うため API 費用 0 円で実行できます。実際の API で評価する場合は `--mode live` を指定します。
 
 ```bash
 cd backend
 uv run python -m app.eval.extraction --mode replay  # 基準案件・異常系の原本 24 通
-uv run python -m app.eval.generated --oracle        # 生成した見積 100 通（理想の読み取り手で、生成器と採点を確かめる）
-uv run python -m app.eval.incidents                 # 過去事例 9 件
-uv run python -m app.eval.drafting --mode replay    # 申請書の下書きと修正
-uv run python -m app.eval.inquiry                   # 照会の回答 12 件
-uv run python -m app.eval.models_report             # モデル比較の表
-uv run python -m app.seed.measure                   # 作業時間の実測に使う案件を作る
+uv run python -m app.eval.generated --oracle        # 生成見積 100 通のオラクル検証
+uv run python -m app.eval.incidents                 # 過去失敗 9 事例の再現テスト
+uv run python -m app.eval.drafting --mode replay    # 申請書の下書き・修正評価
+uv run python -m app.eval.inquiry                   # 仕入先照会回答 12 件の評価
+uv run python -m app.eval.models_report             # モデル比較表（docs/eval/m7-models.md）の生成
 ```
 
-## ドキュメント
+### 主な環境変数
 
-- [業務ドメインの設定](docs/domain/README.md)：企業、購買管理規程、マスタ、ルールカタログ、基準案件、過去の失敗事例
-- [開発計画と決定事項](docs/plan.md)
-- 設計：[M3 見積の取り込みと LLM 層](docs/m3_ingest.md) · [M4 申請書エージェントと決裁](docs/m4_application.md) · [M4b 案件のワークスペース](docs/m4b_workspace.md) · [M5 メール](docs/m5_mail.md) · [M6 運用](docs/m6_operations.md) · [M7 評価](docs/m7_evaluation.md)
-- 評価：[まとめ](docs/eval/summary.md) · [読み取り](docs/eval/m3-extraction.md) · [申請書](docs/eval/m4-drafting.md) · [メール](docs/eval/m5-mail.md) · [過去事例と異常系](docs/eval/m7-incidents.md) · [モデル比較](docs/eval/m7-models.md)
-- [デモ台本](docs/demo.md)
+バックエンドは `.env` および環境変数（接頭辞 `KOBAI_`、API キーのみ標準名も受付）を読み込みます（[`backend/app/core/config.py`](backend/app/core/config.py)）。
+
+| 変数名 | 既定値 | 説明 |
+|---|---|---|
+| `KOBAI_ENV` | `dev` | 実行環境（`dev` / `test` / `prod`） |
+| `KOBAI_DATABASE_URL` | `postgresql+asyncpg://kobai:kobai@localhost:54329/kobai` | PostgreSQL 非同期接続 URL |
+| `KOBAI_DEMO_PASSWORD` | `kobai-demo` | デモ用アカウントの共通パスワード |
+| `KOBAI_DEMO_LOGIN_HINT` | `true` | ログイン画面にデモアカウント一覧・パスワードを表示するか |
+| `KOBAI_LLM_PROVIDER` | `auto` | `auto`（キーがあれば実 API）／`replay`（記録のみ）／`gemini`／`anthropic`／`fake` |
+| `GEMINI_API_KEY` | 未設定 | Gemini API キー（`ANTHROPIC_API_KEY` / `DEEPSEEK_API_KEY` も利用可） |
+| `KOBAI_LLM_MODEL_EXTRACT` | `gemini-3.5-flash-lite` | 見積読み取りの既定モデル（再試行先は `KOBAI_LLM_MODEL_EXTRACT_ESCALATE=gemini-3.8-flash`） |
+| `KOBAI_LLM_MODEL_DRAFT` | `gemini-3.5-flash-lite` | 申請書の起草・修正モデル |
+| `KOBAI_LLM_DAILY_BUDGET_JPY` | `100.0` | 1 日（東京時間）の実 API 呼び出し推定上限額（円） |
+| `KOBAI_FIXED_TODAY` | 未設定 | テスト・再現用に「今日」を固定（例：`2026-10-01`）。未設定時は東京の当日 |
+| `KOBAI_SMTP_HOST` / `KOBAI_MAILPIT_URL` | `localhost` / `http://localhost:8025` | Mailpit 接続先（Compose 内では `mailpit`） |
+| `KOBAI_MAIL_WEBHOOK_TOKEN` | 空 | Mailpit Webhook 検証用トークン（本番ではランダム文字列を設定） |
+| `SITE_ADDRESS` | `:80` | Caddy の配信アドレス。ドメイン設定時（例：`kobai.example.com`）は HTTPS 証明書を自動取得 |
+| `WEB_PORT` / `DB_PORT` | `8080` / `54329` | ローカル Docker Compose の公開ポート |
+
+### 単一サーバへの本番デプロイ（AWS Lightsail 等）
+
+公開デモは **Amazon Lightsail**（Ubuntu・2 vCPU / 2 GB RAM・`ap-southeast-2`・静的 IP、ファイアウォールで TCP `80`/`443` および HTTP/3 用 UDP `443` を開放）の 1 台構成で稼働しています。
+
+`compose.prod.yaml` と `scripts/deploy-server.sh` を使うと、任意の Ubuntu サーバ 1 台に以下を一括構成できます。
+
+- Docker の初回導入と 80/443 開放（メモリ 4 GB 未満の場合はビルド用に 2 GB スワップを自動追加）
+- Caddy 2 による自動 HTTPS 証明書取得（`<IP>.sslip.io` または `SITE_ADDRESS` の独自ドメイン、HTTP/3 対応）
+- サーバ側 `.env` の秘密鍵自動生成と、毎朝 4:00 JST のデモデータ初期化 cron 登録
+
+```bash
+scripts/deploy-server.sh <サーバ IP> [SSH 秘密鍵のパス]
+```
+
+---
+
+## データ・プライバシー・セキュリティ・ライセンス
+
+- **データの完全分離**：業務設定・取引先・メールアドレス（`*.example.jp`）はすべて架空です。メール送受信はすべて手元の Mailpit で完結し、外部へ送信されることはありません。
+- **外部 API 送信の制御**：API キー未設定または `KOBAI_LLM_PROVIDER=replay` の場合、外部 LLM サービスへの通信は一切発生しません。実 API を有効にした場合も、DB キャッシュと日次予算上限により意図しない課金を防ぎ、API キーは `SecretStr` としてログや UI に出力されません。
+- **認証とセッション保護**：パスワードは Argon2（`pwdlib[argon2]`）でハッシュ化し、256 ビットのセッショントークンは SHA-256 ダイジェストのみを PostgreSQL に保存します。Caddy 側で `X-Frame-Options: DENY`・`X-Content-Type-Options: nosniff`・厳格な `Permissions-Policy` を付与しています。
+- **ライセンス**：本リポジトリ全体に対するオープンソースライセンスファイル（`LICENSE`）は現在設定されていません。なお、見積原本生成（PDF）に同梱している日本語フォント `BIZUDPGothic-Regular.ttf` は SIL Open Font License 1.1 に基づき配布されています（[`backend/app/docgen/fonts/OFL.txt`](backend/app/docgen/fonts/OFL.txt)）。
+
+---
+
+## 詳細ドキュメント
+
+- **業務ドメイン仕様**：[概要](docs/domain/README.md) · [企業と課題](docs/domain/01_company.md) · [購買管理規程](docs/domain/02_regulation.md) · [マスタ](docs/domain/03_masters.md) · [ルールカタログ](docs/domain/04_rules.md) · [基準案件](docs/domain/05_cases.md) · [過去の失敗事例](docs/domain/06_incidents.md)
+- **設計ドキュメント**：[全体計画と決定事項](docs/plan.md) · [見積取り込みと LLM 層](docs/m3_ingest.md) · [申請書エージェントと決裁](docs/m4_application.md) · [案件ワークスペース](docs/m4b_workspace.md) · [メールとシミュレータ](docs/m5_mail.md) · [運用・通知・監査](docs/m6_operations.md) · [評価設計](docs/m7_evaluation.md)
+- **評価レポート**：[評価まとめ](docs/eval/summary.md) · [見積読み取り](docs/eval/m3-extraction.md) · [申請書起草・修正](docs/eval/m4-drafting.md) · [メール・照会](docs/eval/m5-mail.md) · [過去事例と異常系](docs/eval/m7-incidents.md) · [モデル比較](docs/eval/m7-models.md)
+- **デモ進行ガイド**：[5 分版・15 分版デモ台本](docs/demo.md)
