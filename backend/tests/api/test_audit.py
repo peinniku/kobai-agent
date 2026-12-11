@@ -9,6 +9,9 @@ from app.core.db import get_sessionmaker
 from app.models import Case, Notification, User
 from tests.api.conftest import login
 
+# デモデータの日付は基準日に固定だが、監査の期間は実際の今日から数える。日が経っても落ちないよう全期間で見る
+ALL = 3650
+
 
 async def test_audit_is_admin_only_and_filters(client: AsyncClient) -> None:
     mizuno = await login(client, "mizuno")
@@ -16,19 +19,23 @@ async def test_audit_is_admin_only_and_filters(client: AsyncClient) -> None:
     h = await login(client, "mori")
     page = (
         await client.get(
-            "/api/admin/audit/events", params={"kind": "approval", "limit": 5}, headers=h
+            "/api/admin/audit/events",
+            params={"kind": "approval", "limit": 5, "days": ALL},
+            headers=h,
         )
     ).json()
     assert len(page["items"]) == 5 and all(e["type"].startswith("approval.") for e in page["items"])
     assert page["next_before"] is not None
     more = (await client.get("/api/admin/audit/events",
-                             params={"kind": "approval", "limit": 5, "before": page["next_before"]}, headers=h)).json()  # fmt: skip
+                             params={"kind": "approval", "limit": 5, "days": ALL, "before": page["next_before"]}, headers=h)).json()  # fmt: skip
     assert max(e["at"] for e in more["items"]) <= min(e["at"] for e in page["items"])
     assert not {e["id"] for e in more["items"]} & {e["id"] for e in page["items"]}
     ats = [e["at"] for e in page["items"]]
     assert ats == sorted(ats, reverse=True)  # 日時の新しい順
     one = (
-        await client.get("/api/admin/audit/events", params={"case_no": "REQ-2026-0525"}, headers=h)
+        await client.get(
+            "/api/admin/audit/events", params={"case_no": "REQ-2026-0525", "days": ALL}, headers=h
+        )
     ).json()
     assert {e["case_no"] for e in one["items"]} == {"REQ-2026-0525"}
     llm = (await client.get("/api/admin/audit/llm", headers=h)).json()
